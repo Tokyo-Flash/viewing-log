@@ -409,21 +409,6 @@
       color: var(--primary);
     }
 
-    .badge-tier {
-      background: #f3f4f6;
-      color: #374151;
-    }
-
-    .badge-tier-0 {
-      background: #fef3c7;
-      color: #92400e;
-    }
-
-    .badge-tier-1 {
-      background: #ede9fe;
-      color: #5b21b6;
-    }
-
     .badge-status-done {
       background: var(--success-soft);
       color: var(--success);
@@ -771,7 +756,7 @@
     <header class="header">
       <div class="header-title">
         <h1>📺 시청 기록 아카이브</h1>
-        <p>작품별 티어·평점, 시청 시기, 정확한 시청 날짜 및 중도 하차 여부를 한곳에서 관리합니다.</p>
+        <p>작품별 별점, 시청 시기, 정확한 시청 날짜 및 중도 하차 여부를 한곳에서 관리합니다.</p>
       </div>
       <div class="header-actions">
         <span class="sync-status" id="syncStatus" aria-live="polite"></span>
@@ -869,19 +854,7 @@
               </div>
 
               <div class="form-group">
-                <label for="tierInput">티어</label>
-                <select id="tierInput">
-                  <option value="미지정">미지정 (별점 없음)</option>
-                  <option value="0티어">0티어 (★★★★★)</option>
-                  <option value="1티어">1티어 (★★★★)</option>
-                  <option value="2티어">2티어 (★★★)</option>
-                  <option value="3티어">3티어 (★★)</option>
-                  <option value="4티어">4티어 (★)</option>
-                </select>
-              </div>
-
-              <div class="form-group">
-                <label>별점 <span class="hint">(티어와 자동 연동)</span></label>
+                <label>별점</label>
                 <div class="star-picker" id="addStarPicker">
                   <button type="button" class="star-btn" data-star="1" aria-label="별 1개">★</button>
                   <button type="button" class="star-btn" data-star="2" aria-label="별 2개">★</button>
@@ -936,18 +909,18 @@
               <option value="시청 예정">시청 예정</option>
               <option value="중도 하차">중도 하차</option>
             </select>
-            <select id="tierFilter" aria-label="티어 필터">
-              <option value="전체">모든 티어</option>
-              <option value="0티어">0티어 (★★★★★)</option>
-              <option value="1티어">1티어 (★★★★)</option>
-              <option value="2티어">2티어 (★★★)</option>
-              <option value="3티어">3티어 (★★)</option>
-              <option value="4티어">4티어 (★)</option>
+            <select id="ratingFilter" aria-label="별점 필터">
+              <option value="전체">모든 별점</option>
+              <option value="5">5점 (★★★★★)</option>
+              <option value="4">4점 (★★★★)</option>
+              <option value="3">3점 (★★★)</option>
+              <option value="2">2점 (★★)</option>
+              <option value="1">1점 (★)</option>
               <option value="미지정">미지정</option>
             </select>
             <select id="sortSelect" aria-label="정렬">
               <option value="periodDesc">시청 시기 최신순</option>
-              <option value="tierAsc">티어 높은순</option>
+              <option value="ratingDesc">별점 높은순</option>
               <option value="titleAsc">제목 가나다순</option>
               <option value="createdDesc">최근 등록순</option>
             </select>
@@ -991,17 +964,6 @@
               <option value="시청 중">시청 중</option>
               <option value="시청 예정">시청 예정</option>
               <option value="중도 하차">중도 하차</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label for="editTierInput">티어</label>
-            <select id="editTierInput">
-              <option value="미지정">미지정 (별점 없음)</option>
-              <option value="0티어">0티어 (★★★★★)</option>
-              <option value="1티어">1티어 (★★★★)</option>
-              <option value="2티어">2티어 (★★★)</option>
-              <option value="3티어">3티어 (★★)</option>
-              <option value="4티어">4티어 (★)</option>
             </select>
           </div>
           <div class="form-group">
@@ -1069,21 +1031,14 @@
       const CONTENTS_URL = `${API_BASE}/contents/${FILE_PATH}`;
       const TOKEN_KEY = 'viewing_log_gh_token';
 
-      const TIER_TO_STARS = {
+      // 예전 데이터(티어 표기)를 가져올 때만 별점으로 변환한다. 새 기록에는 티어를 저장하지 않는다.
+      const LEGACY_TIER_TO_RATING = {
         '0티어': 5,
         '1티어': 4,
         '2티어': 3,
         '3티어': 2,
         '4티어': 1,
         '미지정': null
-      };
-
-      const STARS_TO_TIER = {
-        5: '0티어',
-        4: '1티어',
-        3: '2티어',
-        2: '3티어',
-        1: '4티어'
       };
 
       const STATUS_OPTIONS = ['시청 완료', '시청 중', '시청 예정', '중도 하차'];
@@ -1151,15 +1106,18 @@
         return typeof str === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(str.trim());
       }
 
-      function normalizeTierAndRating(tierInput, ratingInput) {
-        if (tierInput && Object.prototype.hasOwnProperty.call(TIER_TO_STARS, tierInput)) {
-          return { tier: tierInput, rating: TIER_TO_STARS[tierInput] };
+      // 별점(1~5) 또는 null만 쓴다. rating이 없고 예전 tier 값만 있으면 별점으로 변환한다.
+      function normalizeRating(raw) {
+        const ratingInput = raw.rating;
+        if (ratingInput !== null && ratingInput !== undefined && ratingInput !== '') {
+          const numRating = Number(ratingInput);
+          if (Number.isInteger(numRating) && numRating >= 1 && numRating <= 5) return numRating;
         }
-        const numRating = Number(ratingInput);
-        if (Number.isInteger(numRating) && numRating >= 1 && numRating <= 5) {
-          return { tier: STARS_TO_TIER[numRating], rating: numRating };
+        const legacyTier = typeof raw.tier === 'string' ? raw.tier.trim() : '';
+        if (legacyTier && Object.prototype.hasOwnProperty.call(LEGACY_TIER_TO_RATING, legacyTier)) {
+          return LEGACY_TIER_TO_RATING[legacyTier];
         }
-        return { tier: '미지정', rating: null };
+        return null;
       }
 
       function normalizeRecord(raw, idx) {
@@ -1172,7 +1130,7 @@
         const watchDate = isValidDateStr(rawDate) ? rawDate : '';
         const watchPeriod = String(raw.watchPeriod || raw.period || '').trim();
         const status = normalizeStatus(raw.status, raw.dropped);
-        const { tier, rating } = normalizeTierAndRating(raw.tier, raw.rating);
+        const rating = normalizeRating(raw);
 
         return {
           id: raw.id || generateId() + '_' + idx,
@@ -1180,7 +1138,6 @@
           type,
           watchPeriod,
           watchDate,
-          tier,
           rating,
           status,
           createdAt: Number(raw.createdAt) || Date.now() - idx
@@ -1379,30 +1336,26 @@
         showToast._timer = setTimeout(() => toast.classList.remove('show'), 2600);
       }
 
-      function syncStarPicker(pickerEl, tierValue) {
-        const stars = TIER_TO_STARS[tierValue] || 0;
+      function setPickerRating(pickerEl, rating) {
+        const value = Number.isInteger(rating) && rating >= 1 && rating <= 5 ? rating : 0;
+        pickerEl.dataset.rating = value ? String(value) : '';
         pickerEl.querySelectorAll('.star-btn').forEach((btn) => {
           const s = Number(btn.dataset.star);
-          btn.classList.toggle('active', s <= stars);
+          btn.classList.toggle('active', s <= value);
         });
       }
 
-      function setupTierStarSync(tierSelectEl, pickerEl, clearBtnEl) {
-        tierSelectEl.addEventListener('change', () => {
-          syncStarPicker(pickerEl, tierSelectEl.value);
-        });
+      function getPickerRating(pickerEl) {
+        const value = Number(pickerEl.dataset.rating);
+        return Number.isInteger(value) && value >= 1 && value <= 5 ? value : null;
+      }
+
+      function setupStarPicker(pickerEl, clearBtnEl) {
         pickerEl.querySelectorAll('.star-btn').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            const starVal = Number(btn.dataset.star);
-            tierSelectEl.value = STARS_TO_TIER[starVal] || '미지정';
-            syncStarPicker(pickerEl, tierSelectEl.value);
-          });
+          btn.addEventListener('click', () => setPickerRating(pickerEl, Number(btn.dataset.star)));
         });
-        clearBtnEl.addEventListener('click', () => {
-          tierSelectEl.value = '미지정';
-          syncStarPicker(pickerEl, '미지정');
-        });
-        syncStarPicker(pickerEl, tierSelectEl.value);
+        clearBtnEl.addEventListener('click', () => setPickerRating(pickerEl, null));
+        setPickerRating(pickerEl, null);
       }
 
       function parsePeriodScore(periodStr) {
@@ -1412,11 +1365,6 @@
         const y = Number(m[1]);
         const mo = m[2] ? Number(m[2]) : 0;
         return y * 100 + mo;
-      }
-
-      function tierRank(tier) {
-        const order = { '0티어': 0, '1티어': 1, '2티어': 2, '3티어': 3, '4티어': 4, '미지정': 9 };
-        return Object.prototype.hasOwnProperty.call(order, tier) ? order[tier] : 9;
       }
 
       function escapeHtml(str) {
@@ -1430,7 +1378,7 @@
 
       function renderStarsHtml(rating) {
         if (!rating) {
-          return '<span class="stars-unrated">평점 미지정</span>';
+          return '<span class="stars-unrated">별점 미지정</span>';
         }
         return `<span class="stars-display" aria-label="별점 ${rating}점">${'★'.repeat(rating)}</span>`;
       }
@@ -1453,13 +1401,17 @@
       function getFilteredRecords() {
         const query = document.getElementById('searchInput').value.trim().toLowerCase();
         const statusFilter = document.getElementById('statusFilter').value;
-        const tierFilter = document.getElementById('tierFilter').value;
+        const ratingFilter = document.getElementById('ratingFilter').value;
         const sortBy = document.getElementById('sortSelect').value;
 
         const filtered = records.filter((r) => {
           if (selectedType !== '전체' && r.type !== selectedType) return false;
           if (statusFilter !== '전체' && r.status !== statusFilter) return false;
-          if (tierFilter !== '전체' && r.tier !== tierFilter) return false;
+          if (ratingFilter === '미지정') {
+            if (r.rating !== null) return false;
+          } else if (ratingFilter !== '전체' && String(r.rating) !== ratingFilter) {
+            return false;
+          }
           if (query) {
             const hay = `${r.title} ${r.watchPeriod} ${r.watchDate} ${r.type}`.toLowerCase();
             if (!hay.includes(query)) return false;
@@ -1473,8 +1425,8 @@
             if (diff !== 0) return diff;
             return b.createdAt - a.createdAt;
           }
-          if (sortBy === 'tierAsc') {
-            const diff = tierRank(a.tier) - tierRank(b.tier);
+          if (sortBy === 'ratingDesc') {
+            const diff = (b.rating || 0) - (a.rating || 0);
             if (diff !== 0) return diff;
             return a.title.localeCompare(b.title, 'ko');
           }
@@ -1509,7 +1461,6 @@
 
         listEl.innerHTML = filtered.map((r) => {
           const isDropped = r.status === '중도 하차';
-          const tierClass = r.tier === '0티어' ? 'badge-tier-0' : r.tier === '1티어' ? 'badge-tier-1' : 'badge-tier';
           const statusClass = statusBadgeClass(r.status);
           const periodText = r.watchPeriod ? `시기: ${escapeHtml(r.watchPeriod)}` : '시기 미지정';
           const dateText = isValidDateStr(r.watchDate) ? `날짜: ${escapeHtml(r.watchDate)}` : '날짜 미지정';
@@ -1520,7 +1471,6 @@
                 <div class="record-title-row">
                   <span class="record-title">${escapeHtml(r.title)}</span>
                   <span class="badge badge-type">${escapeHtml(r.type)}</span>
-                  <span class="badge ${tierClass}">${escapeHtml(r.tier)}</span>
                   <span class="badge ${statusClass}">${escapeHtml(r.status)}</span>
                 </div>
                 <div class="record-meta">
@@ -1616,8 +1566,6 @@
                 <span class="badge ${statusBadgeClass(r.status)}">${escapeHtml(r.status)}</span>
               </div>
               <div class="record-meta">
-                <span>${escapeHtml(r.tier)}</span>
-                <span>·</span>
                 ${renderStarsHtml(r.rating)}
               </div>
             </div>
@@ -1641,10 +1589,9 @@
         document.getElementById('editTitleInput').value = target.title;
         document.getElementById('editTypeInput').value = target.type;
         document.getElementById('editStatusInput').value = target.status;
-        document.getElementById('editTierInput').value = target.tier;
         document.getElementById('editPeriodInput').value = target.watchPeriod || '';
         document.getElementById('editDateInput').value = target.watchDate || '';
-        syncStarPicker(document.getElementById('editStarPicker'), target.tier);
+        setPickerRating(document.getElementById('editStarPicker'), target.rating);
         document.getElementById('editModalBackdrop').classList.add('open');
       }
 
@@ -1653,16 +1600,8 @@
       }
 
       // Event Listeners
-      setupTierStarSync(
-        document.getElementById('tierInput'),
-        document.getElementById('addStarPicker'),
-        document.getElementById('addStarClearBtn')
-      );
-      setupTierStarSync(
-        document.getElementById('editTierInput'),
-        document.getElementById('editStarPicker'),
-        document.getElementById('editStarClearBtn')
-      );
+      setupStarPicker(document.getElementById('addStarPicker'), document.getElementById('addStarClearBtn'));
+      setupStarPicker(document.getElementById('editStarPicker'), document.getElementById('editStarClearBtn'));
 
       document.getElementById('addRecordForm').addEventListener('submit', (e) => {
         e.preventDefault();
@@ -1675,8 +1614,7 @@
 
         const type = document.getElementById('typeInput').value;
         const status = document.getElementById('statusInput').value;
-        const tier = document.getElementById('tierInput').value;
-        const rating = TIER_TO_STARS[tier];
+        const rating = getPickerRating(document.getElementById('addStarPicker'));
         const watchPeriod = document.getElementById('periodInput').value.trim();
         const rawDate = document.getElementById('dateInput').value.trim();
         const watchDate = isValidDateStr(rawDate) ? rawDate : '';
@@ -1697,7 +1635,6 @@
             type,
             watchPeriod,
             watchDate,
-            tier,
             rating,
             status,
             createdAt: now + idx
@@ -1730,7 +1667,7 @@
         renderRecordList();
       });
 
-      ['searchInput', 'statusFilter', 'tierFilter', 'sortSelect'].forEach((id) => {
+      ['searchInput', 'statusFilter', 'ratingFilter', 'sortSelect'].forEach((id) => {
         const el = document.getElementById(id);
         el.addEventListener(id === 'searchInput' ? 'input' : 'change', renderRecordList);
       });
@@ -1804,8 +1741,7 @@
         }
         const type = document.getElementById('editTypeInput').value;
         const status = document.getElementById('editStatusInput').value;
-        const tier = document.getElementById('editTierInput').value;
-        const rating = TIER_TO_STARS[tier];
+        const rating = getPickerRating(document.getElementById('editStarPicker'));
         const watchPeriod = document.getElementById('editPeriodInput').value.trim();
         const rawDate = document.getElementById('editDateInput').value.trim();
         const watchDate = isValidDateStr(rawDate) ? rawDate : '';
@@ -1815,7 +1751,6 @@
           title,
           type,
           status,
-          tier,
           rating,
           watchPeriod,
           watchDate

@@ -5,7 +5,6 @@
     "type": "드라마",
     "watchPeriod": "2026",
     "watchDate": "2026-11-23",
-    "tier": "0티어",
     "rating": 5,
     "status": "시청 완료",
     "createdAt": 1796811267173
@@ -16,7 +15,6 @@
     "type": "드라마",
     "watchPeriod": "2026",
     "watchDate": "2026-12-01",
-    "tier": "1티어",
     "rating": 4,
     "status": "시청 완료",
     "createdAt": 1796811267183
@@ -27,7 +25,6 @@
     "type": "드라마",
     "watchPeriod": "2026",
     "watchDate": "2026-12-04",
-    "tier": "1티어",
     "rating": 4,
     "status": "시청 완료",
     "createdAt": 1796811267193
@@ -38,7 +35,6 @@
     "type": "애니메이션",
     "watchPeriod": "2023.12",
     "watchDate": "",
-    "tier": "1티어",
     "rating": 4,
     "status": "시청 완료",
     "createdAt": 1796811267203
@@ -49,7 +45,6 @@
     "type": "애니메이션",
     "watchPeriod": "2024",
     "watchDate": "",
-    "tier": "1티어",
     "rating": 4,
     "status": "시청 완료",
     "createdAt": 1796811267213
@@ -60,7 +55,6 @@
     "type": "애니메이션",
     "watchPeriod": "2025",
     "watchDate": "",
-    "tier": "1티어",
     "rating": 4,
     "status": "시청 완료",
     "createdAt": 1796811267223
@@ -71,7 +65,6 @@
     "type": "애니메이션",
     "watchPeriod": "2025",
     "watchDate": "",
-    "tier": "1티어",
     "rating": 4,
     "status": "시청 완료",
     "createdAt": 1796811267233
@@ -82,7 +75,6 @@
     "type": "애니메이션",
     "watchPeriod": "2025",
     "watchDate": "",
-    "tier": "1티어",
     "rating": 4,
     "status": "시청 완료",
     "createdAt": 1796811267243
@@ -93,7 +85,6 @@
     "type": "애니메이션",
     "watchPeriod": "2025",
     "watchDate": "",
-    "tier": "4티어",
     "rating": 1,
     "status": "시청 완료",
     "createdAt": 1796811267253
@@ -104,7 +95,6 @@
     "type": "애니메이션",
     "watchPeriod": "2025",
     "watchDate": "",
-    "tier": "2티어",
     "rating": 3,
     "status": "시청 완료",
     "createdAt": 1796811267263
@@ -115,7 +105,6 @@
     "type": "애니메이션",
     "watchPeriod": "2025",
     "watchDate": "",
-    "tier": "2티어",
     "rating": 3,
     "status": "시청 완료",
     "createdAt": 1796811267273
@@ -126,7 +115,6 @@
     "type": "애니메이션",
     "watchPeriod": "2025",
     "watchDate": "",
-    "tier": "3티어",
     "rating": 2,
     "status": "시청 완료",
     "createdAt": 1796811267283
@@ -137,7 +125,6 @@
     "type": "애니메이션",
     "watchPeriod": "2025",
     "watchDate": "",
-    "tier": "3티어",
     "rating": 2,
     "status": "시청 완료",
     "createdAt": 1796811267293
@@ -148,7 +135,6 @@
     "type": "애니메이션",
     "watchPeriod": "2025",
     "watchDate": "",
-    "tier": "3티어",
     "rating": 2,
     "status": "시청 완료",
     "createdAt": 1796811267303
@@ -159,7 +145,6 @@
     "type": "애니메이션",
     "watchPeriod": "2025",
     "watchDate": "",
-    "tier": "3티어",
     "rating": 2,
     "status": "시청 완료",
     "createdAt": 1796811267313
@@ -170,7 +155,6 @@
     "type": "애니메이션",
     "watchPeriod": "2025",
     "watchDate": "",
-    "tier": "3티어",
     "rating": 2,
     "status": "중도 하차",
     "createdAt": 1796811267323
@@ -181,7 +165,6 @@
     "type": "애니메이션",
     "watchPeriod": "2025",
     "watchDate": "",
-    "tier": "3티어",
     "rating": 2,
     "status": "시청 완료",
     "createdAt": 1796811267333
@@ -192,7 +175,6 @@
     "type": "애니메이션",
     "watchPeriod": "2025",
     "watchDate": "",
-    "tier": "2티어",
     "rating": 3,
     "status": "시청 완료",
     "createdAt": 1796811267343
@@ -203,7 +185,6 @@
     "type": "애니메이션",
     "watchPeriod": "2025",
     "watchDate": "",
-    "tier": "미지정",
     "rating": null,
     "status": "중도 하차",
     "createdAt": 1796811267353
@@ -214,7 +195,6 @@
     "type": "애니메이션",
     "watchPeriod": "2026",
     "watchDate": "2026-04-10",
-    "tier": "0티어",
     "rating": 5,
     "status": "시청 완료",
     "createdAt": 1796811267363
@@ -225,7 +205,6 @@
     "type": "애니메이션",
     "watchPeriod": "2026",
     "watchDate": "2026-07-06",
-    "tier": "3티어",
     "rating": 2,
     "status": "시청 완료",
     "createdAt": 1796811267373
@@ -236,7 +215,6 @@
     "type": "애니메이션",
     "watchPeriod": "2026",
     "watchDate": "2026-06-29",
-    "tier": "2티어",
     "rating": 3,
     "status": "시청 완료",
     "createdAt": 1796811267383
@@ -247,7 +225,6 @@
     "type": "애니메이션",
     "watchPeriod": "2026",
     "watchDate": "2026-06-08",
-    "tier": "0티어",
     "rating": 5,
     "status": "시청 완료",
     "createdAt": 1796811267393
@@ -258,7 +235,6 @@
     "type": "애니메이션",
     "watchPeriod": "2026",
     "watchDate": "2026-07-13",
-    "tier": "2티어",
     "rating": 3,
     "status": "시청 완료",
     "createdAt": 1796811267403
@@ -269,7 +245,6 @@
     "type": "애니메이션",
     "watchPeriod": "2026",
     "watchDate": "2026-07-20",
-    "tier": "1티어",
     "rating": 4,
     "status": "시청 완료",
     "createdAt": 1796811267413
@@ -280,7 +255,6 @@
     "type": "애니메이션",
     "watchPeriod": "2026",
     "watchDate": "2026-08-24",
-    "tier": "4티어",
     "rating": 1,
     "status": "시청 완료",
     "createdAt": 1796811267423
@@ -291,7 +265,6 @@
     "type": "애니메이션",
     "watchPeriod": "2026",
     "watchDate": "2026-08-17",
-    "tier": "2티어",
     "rating": 3,
     "status": "시청 완료",
     "createdAt": 1796811267433
