@@ -1872,7 +1872,7 @@
           throw err;
         }
         const data = await res.json();
-        if (!data || !data.permissions || data.permissions.push !== true) {
+        if (!data || !data.permissions || data.permissions.push === false) {
           const err = new Error('이 토큰에는 viewing-log 저장소 쓰기(push) 권한이 없습니다.');
           err.status = 403;
           throw err;
