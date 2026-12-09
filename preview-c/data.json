@@ -268,5 +268,13 @@
     "rating": 3,
     "status": "시청 완료",
     "createdAt": 1796811267433
-  }
+  },
+  {  "id": "rec_mxfz1b3n_5431xu_27",
+    "title": "테스트 사항, 내가 고쳐봄",
+    "type": "애니메이션",
+    "watchPeriod": "2026",
+    "watchDate": "2026-12-08",
+    "rating": 5,
+    "status": "시청 완료",
+    "createdAt": 1796811267433
 ]
