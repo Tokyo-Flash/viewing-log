@@ -3,16 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="드라마·애니메이션 시청 기록 아카이브. 작품별 별점, 시청 날짜, 시청 상태를 한곳에서 관리합니다." />
+  <meta name="description" content="드라마·애니메이션 Watchlist. 작품별 별점, 시청 날짜, 시청 상태를 한곳에서 관리합니다." />
   <meta name="robots" content="index, follow" />
   <meta name="google-site-verification" content="lVM3pWuEcfrztRC3gtB-I_K-XL2TiiXlfY2x2NL_46o" />
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="시청 기록 아카이브 (Viewing Log)" />
-  <meta property="og:description" content="작품별 별점, 시청 날짜 및 시청 상태를 기록하고 관리하는 아카이브" />
+  <meta property="og:title" content="Watchlist" />
+  <meta property="og:description" content="드라마·애니메이션 Watchlist. 작품별 별점, 시청 날짜, 시청 상태를 한곳에서 관리합니다." />
   <meta property="og:url" content="https://tokyo-flash.github.io/viewing-log/" />
   <link rel="canonical" href="https://tokyo-flash.github.io/viewing-log/" />
   <link rel="sitemap" type="application/xml" href="sitemap.xml" />
-  <title>시청 기록 아카이브 (Viewing Log v3)</title>
+  <title>Watchlist</title>
   <style>
     :root {
       --bg: #f6f7fb;
@@ -764,8 +764,8 @@
   <div class="app-container">
     <header class="header">
       <div class="header-title">
-        <h1>📺 시청 기록 아카이브</h1>
-        <p>작품별 별점, 시청 날짜 및 중도 하차 여부를 한곳에서 관리합니다.</p>
+        <h1>📺 Watchlist</h1>
+        <p>작품별 별점, 시청 날짜 및 시청 상태를 한곳에서 관리합니다.</p>
       </div>
       <div class="header-actions">
         <span class="sync-status" id="syncStatus" aria-live="polite"></span>
@@ -821,7 +821,7 @@
       <div class="selected-date-box" id="selectedDateBox">
         <h3 id="selectedDateTitle">날짜를 선택하세요</h3>
         <div id="selectedDateRecords">
-          <div class="empty-state">달력에서 날짜를 클릭하면 해당 날짜의 시청 기록을 확인할 수 있습니다.</div>
+          <div class="empty-state">달력에서 날짜를 클릭하면 해당 날짜에 본 작품을 확인할 수 있습니다.</div>
         </div>
       </div>
     </section>
@@ -891,7 +891,7 @@
         <!-- Record List -->
         <section class="panel" aria-labelledby="listTitle">
           <h2 class="panel-title" id="listTitle">
-            <span>시청 기록 목록</span>
+            <span>작품 목록</span>
             <span class="hint" id="filteredCountLabel">0개 표시 중</span>
           </h2>
 
@@ -1200,7 +1200,7 @@
         const content = utf8ToBase64(JSON.stringify(records, null, 2) + '\n');
         const bodyFor = (sha) =>
           JSON.stringify({
-            message: `시청 기록 동기화 (${records.length}개)`,
+            message: `Watchlist 동기화 (${records.length}개)`,
             content,
             branch: 'main',
             ...(sha ? { sha } : {})
@@ -1473,7 +1473,7 @@
         document.getElementById('filteredCountLabel').textContent = `${filtered.length}개 표시 중`;
 
         if (filtered.length === 0) {
-          listEl.innerHTML = '<div class="empty-state">조건에 맞는 시청 기록이 없습니다.</div>';
+          listEl.innerHTML = '<div class="empty-state">조건에 맞는 작품이 없습니다.</div>';
           return;
         }
 
@@ -1561,15 +1561,15 @@
 
         if (!selectedDate) {
           titleEl.textContent = '날짜를 선택하세요';
-          containerEl.innerHTML = '<div class="empty-state">달력에서 날짜를 클릭하면 해당 날짜의 시청 기록을 확인할 수 있습니다.</div>';
+          containerEl.innerHTML = '<div class="empty-state">달력에서 날짜를 클릭하면 해당 날짜에 본 작품을 확인할 수 있습니다.</div>';
           return;
         }
 
-        titleEl.textContent = `${selectedDate} 시청 기록`;
+        titleEl.textContent = `${selectedDate} 작품`;
         const matched = records.filter((r) => r.watchDate === selectedDate);
 
         if (matched.length === 0) {
-          containerEl.innerHTML = '<div class="empty-state">이 날짜에 등록된 시청 기록이 없습니다.</div>';
+          containerEl.innerHTML = '<div class="empty-state">이 날짜에 등록된 작품이 없습니다.</div>';
           return;
         }
 
