@@ -500,21 +500,10 @@
     "type": "영화",
     "watchPeriod": "",
     "watchDate": "2017-12-11",
-    "rating": null,
+    "rating": 4,
     "status": "시청 완료",
     "memo": "",
     "createdAt": 1796828654417
-  },
-  {
-    "id": "movie_20171213_020",
-    "title": "엑스맨: 데이즈 오브 퓨처 패스트",
-    "type": "영화",
-    "watchPeriod": "",
-    "watchDate": "2017-12-13",
-    "rating": null,
-    "status": "시청 완료",
-    "memo": "",
-    "createdAt": 1796828654418
   },
   {
     "id": "movie_20171219_023",
