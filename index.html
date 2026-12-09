@@ -618,7 +618,6 @@
       opacity: 0.85;
       white-space: nowrap;
     }
-
     .cal-event.dropped {
       background: var(--warning-soft);
       color: var(--warning);
@@ -816,10 +815,18 @@
         padding: 0 4px;
       }
       .cal-event {
+        display: block;
         font-size: 0.62rem;
         line-height: 1.25;
         padding: 1px 3px;
         border-radius: 4px;
+      }
+      .cal-event-title,
+      .cal-event-type {
+        display: block;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
       }
       .cal-event-type {
         font-size: 0.56rem;
@@ -1624,7 +1631,7 @@
           const isToday = todayStr === dateStr;
           const visibleItems = items.slice(0, 3);
           const eventsHtml = visibleItems.map((it) =>
-            `<div class="cal-event ${typeClass(it.type)}${it.status === '중도 하차' ? ' dropped' : ''}" title="${escapeHtml(it.title)} (${escapeHtml(it.type)})">${escapeHtml(it.title)}<span class="cal-event-type"> (${escapeHtml(typeLabel(it.type))})</span></div>`
+            `<div class="cal-event ${typeClass(it.type)}${it.status === '중도 하차' ? ' dropped' : ''}" title="${escapeHtml(it.title)} (${escapeHtml(it.type)})"><span class="cal-event-title">${escapeHtml(it.title)}</span><span class="cal-event-type"> (${escapeHtml(typeLabel(it.type))})</span></div>`
           ).join('');
           const moreHtml = items.length > 3 ? `<div class="cal-more">+${items.length - 3}개 더보기</div>` : '';
           const countHtml = items.length > 0 ? `<span class="cal-count">${items.length}</span>` : '';
