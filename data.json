@@ -874,7 +874,7 @@
     "type": "영화",
     "watchPeriod": "",
     "watchDate": "2019-08-10",
-    "rating": null,
+    "rating": 3,
     "status": "시청 완료",
     "memo": "",
     "createdAt": 1796828654451
@@ -885,7 +885,7 @@
     "type": "영화",
     "watchPeriod": "",
     "watchDate": "2019-09-14",
-    "rating": null,
+    "rating": 3,
     "status": "시청 완료",
     "memo": "",
     "createdAt": 1796828654452
