@@ -786,7 +786,7 @@
     "type": "영화",
     "watchPeriod": "",
     "watchDate": "2019-04-24",
-    "rating": null,
+    "rating": 4,
     "status": "시청 완료",
     "memo": "",
     "createdAt": 1796828654443
