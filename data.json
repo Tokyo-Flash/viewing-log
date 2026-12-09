@@ -715,17 +715,6 @@
     "createdAt": 1796828654436
   },
   {
-    "id": "movie_20180412_039",
-    "title": "엣지 오브 투모로우",
-    "type": "영화",
-    "watchPeriod": "",
-    "watchDate": "2018-04-12",
-    "rating": null,
-    "status": "시청 완료",
-    "memo": "",
-    "createdAt": 1796828654437
-  },
-  {
     "id": "movie_20180415_040",
     "title": "투모로우",
     "type": "영화",
