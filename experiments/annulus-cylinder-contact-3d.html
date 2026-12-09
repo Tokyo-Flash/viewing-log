@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="theme-color" content="#080d18">
+<title>ANNULUS / CYLINDER — 3D Contact Lab</title>
+<style>
+:root{color-scheme:dark;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;background:#080d18;color:#eaf2ff}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -15%,#1b3151 0,#0b1424 48%,#070b13 100%);padding:22px}
+.shell{max-width:1240px;margin:auto}
+header{display:flex;justify-content:space-between;align-items:flex-end;gap:18px;margin:8px 2px 18px}
+.eyebrow{font-size:11px;letter-spacing:.22em;color:#65d9ff;font-weight:800}
+h1{font-size:clamp(24px,4vw,42px);letter-spacing:-.04em;margin:7px 0 5px}
+.sub{color:#93a8c4;font-size:14px;margin:0;line-height:1.5}
+.pill{border:1px solid #254866;border-radius:99px;padding:8px 12px;color:#7ee7ff;font-size:11px;letter-spacing:.12em;white-space:nowrap}
+.layout{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(280px,.8fr);gap:16px}
+.stage,.panel{background:linear-gradient(145deg,#111d30ed,#0b1422f5);border:1px solid #22354e;border-radius:20px;box-shadow:0 20px 60px #0006;overflow:hidden}
+.stage-top{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px solid #203149;color:#9eb2cd;font-size:12px}
+.live{color:#74f0c2;letter-spacing:.1em;font-weight:800}.live:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#58e6b0;box-shadow:0 0 12px #58e6b0;margin-right:8px}
+#view{width:100%;height:min(65vw,620px);min-height:360px;display:block;touch-action:none}
+.hint{padding:0 18px 15px;color:#7188a6;font-size:12px}
+.panel{padding:20px}
+.section-label{font-size:10px;letter-spacing:.2em;color:#69dfff;font-weight:800;margin-bottom:14px}
+.control{margin:0 0 23px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px}
+label{font-size:13px;color:#dce8fa;font-weight:650}
+.value{font-variant-numeric:tabular-nums;color:#7ee7ff;font-size:14px;font-weight:800}
+input[type=range]{width:100%;accent-color:#5ce1ff;cursor:pointer}
+input[type=number]{width:88px;background:#0a1321;border:1px solid #2b4563;border-radius:8px;padding:7px 9px;color:#eaf2ff;font:inherit}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:8px 0 20px}
+button{border:1px solid #31516e;border-radius:10px;background:#14263b;color:#dcecff;padding:11px 10px;font:600 12px inherit;cursor:pointer}
+button.primary{background:linear-gradient(100deg,#087eae,#236bd2);border-color:#3bb9ed;color:white;box-shadow:0 5px 20px #087eae40}
+button:active{transform:translateY(1px)}
+.metrics{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.metric{background:#0a1422;border:1px solid #20354d;border-radius:12px;padding:12px}
+.metric span{display:block;color:#7f96b4;font-size:10px;letter-spacing:.08em;margin-bottom:7px}
+.metric strong{font-size:19px;font-variant-numeric:tabular-nums;color:#f3f8ff}
+.metric.accent strong{color:#70e7ff}
+.formula{margin-top:14px;padding:13px;border-radius:12px;background:#0b1929;border:1px solid #1e3d56;color:#a8bdd8;font-size:12px;line-height:1.7}
+.formula b{color:#80e9ff}
+.footer{color:#6f86a4;font-size:11px;line-height:1.6;margin:14px 3px}
+@media(max-width:850px){body{padding:12px}.layout{grid-template-columns:1fr}#view{height:64vw;min-height:330px;max-height:520px}.panel{padding:17px}header{align-items:flex-start}.pill{display:none}}
+</style>
+</head>
+<body>
+<div class="shell">
+<header>
+ <div><div class="eyebrow">GEOMETRY / INTERACTIVE STUDY</div><h1>Annulus × Cylinder</h1><p class="sub">원 껍질과 원통의 접촉 길이를 입체 공간에서 관찰하는 실험실</p></div>
+ <div class="pill">3D CONTACT LAB · 01</div>
+</header>
+<div class="layout">
+ <section class="stage">
+  <div class="stage-top"><span>SPATIAL MODEL / PERSPECTIVE VIEW</span><span class="live">LIVE MODEL</span></div>
+  <div id="view" aria-label="회전 가능한 3차원 원통과 원 껍질 모델"></div>
+  <div class="hint">화면을 드래그해 회전 · 두 손가락으로 확대/축소 · 접촉선은 주황색으로 강조됨</div>
+ </section>
+ <aside class="panel">
+  <div class="section-label">PARAMETERS / 변수 설정</div>
+  <div class="control">
+   <div class="row"><label for="r">바깥 원 지름 r</label><span class="value" id="rOut">10.0</span></div>
+   <input id="r" type="range" min="4" max="20" step=".1" value="10">
+  </div>
+  <div class="control">
+   <div class="row"><label for="d">중심과 접촉선 거리 d</label><span class="value" id="dOut">4.25</span></div>
+   <input id="d" type="range" min="0" max=".5" step=".001" value=".425">
+   <div class="row" style="margin-top:8px"><span class="sub">상대 거리 d/r</span><span class="value" id="ratioOut">0.425</span></div>
+  </div>
+  <div class="actions">
+   <button class="primary" id="max">최대 접촉 위치</button>
+   <button id="center">중심 위치 (d=0)</button>
+   <button id="reset">시점 초기화</button>
+   <button id="spin">자동 회전 시작</button>
+  </div>
+  <div class="section-label">MEASUREMENTS / 실시간 측정</div>
+  <div class="metrics">
+   <div class="metric accent"><span>현재 접촉 길이 L</span><strong id="current">—</strong></div>
+   <div class="metric"><span>최대 접촉 길이</span><strong id="maximum">—</strong></div>
+   <div class="metric"><span>최대 대비 비율</span><strong id="percent">—</strong></div>
+   <div class="metric"><span>최적 거리 d/r</span><strong>0.425</strong></div>
+  </div>
+  <div class="formula">
+   <b>기하 조건</b><br>
+   바깥 반지름 R = 0.5r<br>
+   안쪽 반지름 a = 0.425r<br>
+   최적 조건 d = a<br>
+   <b>Lmax = 2√(R² − a²) ≈ 0.5268r</b>
+  </div>
+ </aside>
+</div>
+<p class="footer">모델 가정: 원 껍질은 수평 평면에 놓이고, 원통의 축은 그 평면과 평행하며 원통의 옆면이 평면에 접함. 주황색 선분은 원통과 원 껍질이 맞닿는 직선 중 고리 영역에 포함되는 부분을 나타냄. 시각화는 설명용 3D 모델이며 길이 계산은 위의 정확한 단면 기하식으로 수행함.</p>
+</div>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+const host=document.getElementById('view');
+const scene=new THREE.Scene(); scene.background=new THREE.Color(0x0b1422);
+const camera=new THREE.PerspectiveCamera(42,1,.1,200); camera.position.set(13,11,16);
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2)); renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.15;
+host.appendChild(renderer.domElement);
+const controls=new OrbitControls(camera,renderer.domElement); controls.enableDamping=true; controls.dampingFactor=.07; controls.target.set(0,0,1.1);
+controls.minDistance=7;controls.maxDistance=45;controls.maxPolarAngle=Math.PI*.88;
+scene.add(new THREE.HemisphereLight(0xb9ddff,0x18243b,2.0));
+const key=new THREE.DirectionalLight(0xffffff,3.0);key.position.set(7,12,10);scene.add(key);
+const rim=new THREE.PointLight(0x24bfff,32,30);rim.position.set(-7,4,7);scene.add(rim);
+const grid=new THREE.GridHelper(28,28,0x24405b,0x172b40);grid.rotation.x=Math.PI/2;grid.position.z=-.12;scene.add(grid);
+const axes=new THREE.AxesHelper(2.5);axes.position.set(-6,-5,-.1);scene.add(axes);
+const group=new THREE.Group();scene.add(group);
+const ringMat=new THREE.MeshPhysicalMaterial({color:0x1d9bdb,metalness:.55,roughness:.23,clearcoat:.8,clearcoatRoughness:.16,side:THREE.DoubleSide});
+const cylinderMat=new THREE.MeshPhysicalMaterial({color:0x6a8fb5,metalness:.68,roughness:.2,transparent:true,opacity:.34,side:THREE.DoubleSide,depthWrite:false});
+const edgeMat=new THREE.LineBasicMaterial({color:0x69ddff,transparent:true,opacity:.85});
+const contactMat=new THREE.LineBasicMaterial({color:0xffa044});
+let ringMesh,cylinderMesh,outerEdge,innerEdge,contactGroup,centerDot;
+function circleLine(radius,z,color,opacity=1){const pts=[];for(let i=0;i<=160;i++){const t=i/160*Math.PI*2;pts.push(new THREE.Vector3(Math.cos(t)*radius,Math.sin(t)*radius,z));}const g=new THREE.BufferGeometry().setFromPoints(pts);return new THREE.Line(g,new THREE.LineBasicMaterial({color,transparent:opacity<1,opacity}));}
+function makeAnnulus(R,a,depth){const s=new THREE.Shape();s.absarc(0,0,R,0,Math.PI*2,false);const h=new THREE.Path();h.absarc(0,0,a,0,Math.PI*2,true);s.holes.push(h);const geo=new THREE.ExtrudeGeometry(s,{depth,bevelEnabled:true,bevelSegments:2,steps:1,bevelSize:.018,bevelThickness:.012,curveSegments:96});geo.translate(0,0,-depth/2);return geo;}
+function clearGroup(g){while(g.children.length){const o=g.children.pop();if(o.geometry)o.geometry.dispose();if(o.material){if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());else o.material.dispose();}}}
+function build(){
+ const r=Number(document.getElementById('r').value),R=r*.5,a=r*.425,d=Number(document.getElementById('d').value)*r;
+ if(ringMesh){group.remove(ringMesh);ringMesh.geometry.dispose();}
+ if(cylinderMesh){group.remove(cylinderMesh);cylinderMesh.geometry.dispose();}
+ if(outerEdge){group.remove(outerEdge);outerEdge.geometry.dispose();outerEdge.material.dispose();}
+ if(innerEdge){group.remove(innerEdge);innerEdge.geometry.dispose();innerEdge.material.dispose();}
+ if(contactGroup){group.remove(contactGroup);clearGroup(contactGroup);}
+ ringMesh=new THREE.Mesh(makeAnnulus(R,a,.055),ringMat);ringMesh.position.y=d;ringMesh.castShadow=true;ringMesh.receiveShadow=true;group.add(ringMesh);
+ outerEdge=circleLine(R,.04,0x7ce6ff,.9);outerEdge.position.y=d;group.add(outerEdge);
+ innerEdge=circleLine(a,.04,0x7ce6ff,.58);innerEdge.position.y=d;group.add(innerEdge);
+ const cylGeo=new THREE.CylinderGeometry(R,R,r*2.8,96,1,true);
+ cylinderMesh=new THREE.Mesh(cylGeo,cylinderMat);cylinderMesh.rotation.z=Math.PI/2;cylinderMesh.position.set(0,0,R);group.add(cylinderMesh);
+ const capGeo=new THREE.CircleGeometry(R,96);const capMat=new THREE.MeshPhysicalMaterial({color:0x47759d,metalness:.55,roughness:.25,transparent:true,opacity:.22,side:THREE.DoubleSide});
+ const cap1=new THREE.Mesh(capGeo,capMat);cap1.rotation.y=Math.PI/2;cap1.position.x=-r*1.4;cap1.position.z=R;group.add(cap1);
+ const cap2=cap1.clone();cap2.position.x=r*1.4;group.add(cap2);
+ contactGroup=new THREE.Group();group.add(contactGroup);
+ const ho=Math.sqrt(Math.max(0,R*R-d*d));
+ const hi=d<a?Math.sqrt(Math.max(0,a*a-d*d)):0;
+ const ranges=hi>1e-6?[[-ho,-hi],[hi,ho]]:[[-ho,ho]];
+ for(const [x1,x2] of ranges){const geo=new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(x1,0,.035),new THREE.Vector3(x2,0,.035)]);const line=new THREE.Line(geo,new THREE.LineBasicMaterial({color:0xffa044}));contactGroup.add(line);}
+ const glow=new THREE.PointLight(0xff8c36,3,5);glow.position.set(0,0,.22);contactGroup.add(glow);
+ updateReadout(r,R,a,d,ho,hi);
+}
+function updateReadout(r,R,a,d,ho,hi){const L=2*ho-2*hi,Lmax=2*Math.sqrt(R*R-a*a);document.getElementById('rOut').textContent=r.toFixed(1);document.getElementById('dOut').textContent=d.toFixed(3);document.getElementById('ratioOut').textContent=(d/r).toFixed(3);document.getElementById('current').textContent=L.toFixed(4);document.getElementById('maximum').textContent=Lmax.toFixed(4);document.getElementById('percent').textContent=(100*L/Lmax).toFixed(1)+'%';}
+document.getElementById('r').addEventListener('input',build);
+document.getElementById('d').addEventListener('input',build);
+document.getElementById('max').addEventListener('click',()=>{document.getElementById('d').value='.425';build();});
+document.getElementById('center').addEventListener('click',()=>{document.getElementById('d').value='0';build();});
+document.getElementById('reset').addEventListener('click',()=>{camera.position.set(13,11,16);controls.target.set(0,0,1.1);controls.update();});
+let spinning=false;document.getElementById('spin').addEventListener('click',e=>{spinning=!spinning;e.currentTarget.textContent=spinning?'자동 회전 멈춤':'자동 회전 시작';});
+function resize(){const w=host.clientWidth,h=host.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
+new ResizeObserver(resize).observe(host);resize();build();
+function animate(){requestAnimationFrame(animate);if(spinning)group.rotation.z+=.0025;controls.update();renderer.render(scene,camera);}animate();
+</script>
+</body>
+</html>
