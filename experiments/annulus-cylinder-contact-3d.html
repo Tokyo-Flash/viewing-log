@@ -131,10 +131,7 @@ function build(){
  outerEdge=circleLine(R,.04,0x7ce6ff,.9);outerEdge.position.y=d;group.add(outerEdge);
  innerEdge=circleLine(a,.04,0x7ce6ff,.58);innerEdge.position.y=d;group.add(innerEdge);
  const cylGeo=new THREE.CylinderGeometry(R,R,r*2.8,96,1,true);
- cylinderMesh=new THREE.Mesh(cylGeo,cylinderMat);cylinderMesh.rotation.z=Math.PI/2;cylinderMesh.position.set(0,0,R);group.add(cylinderMesh);
- const capGeo=new THREE.CircleGeometry(R,96);const capMat=new THREE.MeshPhysicalMaterial({color:0x47759d,metalness:.55,roughness:.25,transparent:true,opacity:.22,side:THREE.DoubleSide});
- const cap1=new THREE.Mesh(capGeo,capMat);cap1.rotation.y=Math.PI/2;cap1.position.x=-r*1.4;cap1.position.z=R;group.add(cap1);
- const cap2=cap1.clone();cap2.position.x=r*1.4;group.add(cap2);
+ cylinderMesh=new THREE.Mesh(cylGeo,cylinderMat);cylinderMesh.rotation.z=Math.PI/2;cylinderMesh.position.set(0,0,R+.028);group.add(cylinderMesh);
  contactGroup=new THREE.Group();group.add(contactGroup);
  const ho=Math.sqrt(Math.max(0,R*R-d*d));
  const hi=d<a?Math.sqrt(Math.max(0,a*a-d*d)):0;
