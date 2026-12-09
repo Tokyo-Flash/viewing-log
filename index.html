@@ -494,6 +494,75 @@
       display: flex;
       align-items: center;
       gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .memo-btn.has-memo {
+      background: #eff6ff;
+      color: #1d4ed8;
+      border-color: #bfdbfe;
+    }
+
+    .memo-btn.has-memo:hover {
+      background: #dbeafe;
+    }
+
+    .record-memo-preview {
+      margin-top: 5px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+
+    .memo-meta-line {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+
+    .memo-readonly-box {
+      background: var(--surface-alt, #f8fafc);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      font-size: 0.9rem;
+      line-height: 1.6;
+      white-space: pre-wrap;
+      word-break: break-word;
+      min-height: 100px;
+      color: var(--text);
+    }
+
+    .memo-readonly-box.empty {
+      color: var(--text-muted);
+    }
+
+    .memo-textarea {
+      width: 100%;
+      min-height: 150px;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font: inherit;
+      font-size: 0.9rem;
+      line-height: 1.6;
+      resize: vertical;
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    .memo-textarea:focus {
+      outline: 2px solid var(--primary);
+      outline-offset: -1px;
+    }
+
+    .memo-hint {
+      margin-top: 10px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
     }
 
     /* Calendar */
@@ -1084,6 +1153,32 @@
     </div>
   </div>
 
+  <!-- Memo Modal -->
+  <div class="modal-backdrop" id="memoModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="memoModalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="memoModalTitle">작품 메모</h2>
+        <button type="button" class="btn btn-secondary btn-sm" id="closeMemoModalBtn">닫기</button>
+      </div>
+      <div class="memo-meta-line" id="memoModalMeta"></div>
+      <div id="memoReadonlyWrap">
+        <div class="memo-readonly-box" id="memoReadonlyBox"></div>
+        <p class="memo-hint">메모를 작성하거나 수정하려면 상단 '🔒 관리자'에서 잠금을 해제하세요.</p>
+      </div>
+      <form id="memoEditForm" style="display: none;">
+        <input type="hidden" id="memoIdInput" />
+        <div class="form-group full">
+          <label for="memoTextarea">메모 / 기억해 둘 장면·정보</label>
+          <textarea id="memoTextarea" class="memo-textarea" rows="6" placeholder="기억해 두고 싶은 장면, 명대사, 감상평 등을 자유롭게 적어 보세요."></textarea>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" id="clearMemoBtn">내용 비우기</button>
+          <button type="submit" class="btn btn-primary">저장하기</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Admin Token Modal -->
   <div class="modal-backdrop" id="adminModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="adminModalTitle">
     <div class="modal">
@@ -1280,6 +1375,7 @@
         const watchPeriod = String(raw.watchPeriod || raw.period || '').trim();
         const status = normalizeStatus(raw.status, raw.dropped);
         const rating = normalizeRating(raw);
+        const memo = String(raw.memo || '').trim();
 
         return {
           id: raw.id || generateId() + '_' + idx,
@@ -1289,6 +1385,7 @@
           watchDate,
           rating,
           status,
+          memo,
           createdAt: Number(raw.createdAt) || Date.now() - idx
         };
       }
@@ -1683,11 +1780,15 @@
                   ${renderStarsHtml(r.rating)}
                   <span>· ${dateText}</span>
                 </div>
+                ${r.memo ? `<div class="record-memo-preview">📝 ${escapeHtml(r.memo)}</div>` : ''}
               </div>
-              ${isAdmin ? `<div class="record-actions">
+              <div class="record-actions">
+                <button type="button" class="btn btn-secondary btn-sm memo-btn ${r.memo ? 'has-memo' : ''}" data-id="${escapeHtml(r.id)}">📝 메모${r.memo ? ' · 있음' : ''}</button>
+                ${isAdmin ? `
                 <button type="button" class="btn btn-secondary btn-sm edit-btn" data-id="${escapeHtml(r.id)}">수정</button>
                 <button type="button" class="btn btn-danger-ghost delete-btn" data-id="${escapeHtml(r.id)}">삭제</button>
-              </div>` : ''}
+                ` : ''}
+              </div>
             </article>
           `;
         }).join('');
@@ -1774,10 +1875,12 @@
                 ${renderStarsHtml(r.rating)}
                 <span>· ${formatWatchDate(r)}</span>
               </div>
+              ${r.memo ? `<div class="record-memo-preview">📝 ${escapeHtml(r.memo)}</div>` : ''}
             </div>
-            ${isAdmin ? `<div class="record-actions">
-              <button type="button" class="btn btn-secondary btn-sm edit-btn" data-id="${escapeHtml(r.id)}">수정</button>
-            </div>` : ''}
+            <div class="record-actions">
+              <button type="button" class="btn btn-secondary btn-sm memo-btn ${r.memo ? 'has-memo' : ''}" data-id="${escapeHtml(r.id)}">📝 메모${r.memo ? ' · 있음' : ''}</button>
+              ${isAdmin ? `<button type="button" class="btn btn-secondary btn-sm edit-btn" data-id="${escapeHtml(r.id)}">수정</button>` : ''}
+            </div>
           </div>
         `).join('')}</div>`;
       }
@@ -1802,6 +1905,40 @@
 
       function closeEditModal() {
         document.getElementById('editModalBackdrop').classList.remove('open');
+      }
+
+      function openMemoModal(id) {
+        const target = records.find((r) => r.id === id);
+        if (!target) return;
+        document.getElementById('memoModalTitle').textContent = `📝 ${target.title}`;
+        const ratingLabel = target.rating ? `★ ${target.rating}점` : '별점 미지정';
+        document.getElementById('memoModalMeta').textContent = `${target.type} · ${target.status} · ${formatWatchDate(target)} · ${ratingLabel}`;
+
+        const readonlyWrap = document.getElementById('memoReadonlyWrap');
+        const readonlyBox = document.getElementById('memoReadonlyBox');
+        const editForm = document.getElementById('memoEditForm');
+
+        if (isAdmin) {
+          readonlyWrap.style.display = 'none';
+          editForm.style.display = 'block';
+          document.getElementById('memoIdInput').value = target.id;
+          document.getElementById('memoTextarea').value = target.memo || '';
+        } else {
+          editForm.style.display = 'none';
+          readonlyWrap.style.display = 'block';
+          if (target.memo) {
+            readonlyBox.textContent = target.memo;
+            readonlyBox.classList.remove('empty');
+          } else {
+            readonlyBox.textContent = '아직 작성된 메모가 없습니다.';
+            readonlyBox.classList.add('empty');
+          }
+        }
+        document.getElementById('memoModalBackdrop').classList.add('open');
+      }
+
+      function closeMemoModal() {
+        document.getElementById('memoModalBackdrop').classList.remove('open');
       }
 
       // Event Listeners
@@ -1885,6 +2022,11 @@
           commitToGitHub('다시 저장');
           return;
         }
+        const memoBtn = e.target.closest('.memo-btn');
+        if (memoBtn) {
+          openMemoModal(memoBtn.dataset.id);
+          return;
+        }
         const editBtn = e.target.closest('.edit-btn');
         if (editBtn) {
           openEditModal(editBtn.dataset.id);
@@ -1928,6 +2070,26 @@
       document.getElementById('closeEditModalBtn').addEventListener('click', closeEditModal);
       document.getElementById('editModalBackdrop').addEventListener('click', (e) => {
         if (e.target === e.currentTarget) closeEditModal();
+      });
+      document.getElementById('closeMemoModalBtn').addEventListener('click', closeMemoModal);
+      document.getElementById('memoModalBackdrop').addEventListener('click', (e) => {
+        if (e.target === e.currentTarget) closeMemoModal();
+      });
+      document.getElementById('clearMemoBtn').addEventListener('click', () => {
+        document.getElementById('memoTextarea').value = '';
+      });
+      document.getElementById('memoEditForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const id = document.getElementById('memoIdInput').value;
+        const idx = records.findIndex((r) => r.id === id);
+        if (idx === -1) return;
+        const memo = document.getElementById('memoTextarea').value.trim();
+        records[idx] = {
+          ...records[idx],
+          memo
+        };
+        closeMemoModal();
+        commitToGitHub(`"${records[idx].title}" 메모 저장`);
       });
       document.getElementById('clearEditDateBtn').addEventListener('click', () => {
         document.getElementById('editDateInput').value = '';
