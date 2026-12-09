@@ -1094,7 +1094,7 @@
     "type": "영화",
     "watchPeriod": "",
     "watchDate": "2022-12-15",
-    "rating": null,
+    "rating": 5,
     "status": "시청 완료",
     "memo": "",
     "createdAt": 1796828654471
