@@ -929,7 +929,7 @@
     "type": "영화",
     "watchPeriod": "",
     "watchDate": "2020-04-11",
-    "rating": null,
+    "rating": 4,
     "status": "시청 완료",
     "memo": "",
     "createdAt": 1796828654456
@@ -940,7 +940,7 @@
     "type": "영화",
     "watchPeriod": "",
     "watchDate": "2020-06-20",
-    "rating": null,
+    "rating": 3,
     "status": "시청 완료",
     "memo": "",
     "createdAt": 1796828654457
