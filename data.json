@@ -528,17 +528,6 @@
     "createdAt": 1796828654419
   },
   {
-    "id": "movie_20171217_022",
-    "title": "로건",
-    "type": "영화",
-    "watchPeriod": "",
-    "watchDate": "2017-12-17",
-    "rating": null,
-    "status": "시청 완료",
-    "memo": "",
-    "createdAt": 1796828654420
-  },
-  {
     "id": "movie_20171219_023",
     "title": "어벤져스",
     "type": "영화",
