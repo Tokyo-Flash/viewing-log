@@ -484,17 +484,6 @@
     "createdAt": 1796828654415
   },
   {
-    "id": "movie_20171209_018",
-    "title": "엑스맨: 퍼스트 클래스",
-    "type": "영화",
-    "watchPeriod": "",
-    "watchDate": "2017-12-09",
-    "rating": null,
-    "status": "시청 완료",
-    "memo": "",
-    "createdAt": 1796828654416
-  },
-  {
     "id": "movie_20171211_019",
     "title": "더 울버린",
     "type": "영화",
