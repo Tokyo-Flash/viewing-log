@@ -429,6 +429,17 @@
       color: var(--success);
     }
 
+    .badge-status-watching {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .badge-status-planned {
+      background: var(--surface-muted);
+      color: var(--text-muted);
+      box-shadow: inset 0 0 0 1px var(--border);
+    }
+
     .badge-status-dropped {
       background: var(--warning-soft);
       color: var(--warning);
@@ -779,7 +790,7 @@
         <div class="stat-sub" id="statTypeBreakdown">드라마 0 · 애니 0</div>
       </div>
       <div class="stat-card">
-        <div class="stat-label">감상 완료</div>
+        <div class="stat-label">시청 완료</div>
         <div class="stat-value" id="statDone">0</div>
         <div class="stat-sub">완료된 작품 수</div>
       </div>
@@ -848,9 +859,11 @@
               </div>
 
               <div class="form-group">
-                <label for="statusInput">감상 상태</label>
+                <label for="statusInput">시청 상태</label>
                 <select id="statusInput">
-                  <option value="감상 완료">감상 완료</option>
+                  <option value="시청 완료">시청 완료</option>
+                  <option value="시청 중">시청 중</option>
+                  <option value="시청 예정">시청 예정</option>
                   <option value="중도 하차">중도 하차</option>
                 </select>
               </div>
@@ -916,9 +929,11 @@
 
           <div class="filter-bar">
             <input type="text" id="searchInput" placeholder="작품명 또는 시청 시기 검색..." />
-            <select id="statusFilter" aria-label="상태 필터">
+            <select id="statusFilter" aria-label="시청 상태 필터">
               <option value="전체">모든 상태</option>
-              <option value="감상 완료">감상 완료</option>
+              <option value="시청 완료">시청 완료</option>
+              <option value="시청 중">시청 중</option>
+              <option value="시청 예정">시청 예정</option>
               <option value="중도 하차">중도 하차</option>
             </select>
             <select id="tierFilter" aria-label="티어 필터">
@@ -970,9 +985,11 @@
             </select>
           </div>
           <div class="form-group">
-            <label for="editStatusInput">감상 상태</label>
+            <label for="editStatusInput">시청 상태</label>
             <select id="editStatusInput">
-              <option value="감상 완료">감상 완료</option>
+              <option value="시청 완료">시청 완료</option>
+              <option value="시청 중">시청 중</option>
+              <option value="시청 예정">시청 예정</option>
               <option value="중도 하차">중도 하차</option>
             </select>
           </div>
@@ -1069,6 +1086,26 @@
         1: '4티어'
       };
 
+      const STATUS_OPTIONS = ['시청 완료', '시청 중', '시청 예정', '중도 하차'];
+      const STATUS_BADGE_CLASS = {
+        '시청 완료': 'badge-status-done',
+        '시청 중': 'badge-status-watching',
+        '시청 예정': 'badge-status-planned',
+        '중도 하차': 'badge-status-dropped'
+      };
+      const LEGACY_STATUS_MAP = { '감상 완료': '시청 완료' };
+
+      function normalizeStatus(status, dropped) {
+        if (status === '중도 하차' || dropped === true) return '중도 하차';
+        if (STATUS_OPTIONS.indexOf(status) !== -1) return status;
+        if (LEGACY_STATUS_MAP[status]) return LEGACY_STATUS_MAP[status];
+        return '시청 완료';
+      }
+
+      function statusBadgeClass(status) {
+        return STATUS_BADGE_CLASS[status] || STATUS_BADGE_CLASS['시청 완료'];
+      }
+
       let records = [];
       let fileSha = null;
       let adminToken = '';
@@ -1134,7 +1171,7 @@
         const rawDate = String(raw.watchDate || raw.date || '').trim();
         const watchDate = isValidDateStr(rawDate) ? rawDate : '';
         const watchPeriod = String(raw.watchPeriod || raw.period || '').trim();
-        const status = raw.status === '중도 하차' || raw.dropped === true ? '중도 하차' : '감상 완료';
+        const status = normalizeStatus(raw.status, raw.dropped);
         const { tier, rating } = normalizeTierAndRating(raw.tier, raw.rating);
 
         return {
@@ -1402,7 +1439,7 @@
         const total = records.length;
         const dramaCount = records.filter((r) => r.type === '드라마').length;
         const aniCount = records.filter((r) => r.type === '애니메이션').length;
-        const doneCount = records.filter((r) => r.status === '감상 완료').length;
+        const doneCount = records.filter((r) => r.status === '시청 완료').length;
         const droppedCount = records.filter((r) => r.status === '중도 하차').length;
         const datedCount = records.filter((r) => isValidDateStr(r.watchDate)).length;
 
@@ -1473,7 +1510,7 @@
         listEl.innerHTML = filtered.map((r) => {
           const isDropped = r.status === '중도 하차';
           const tierClass = r.tier === '0티어' ? 'badge-tier-0' : r.tier === '1티어' ? 'badge-tier-1' : 'badge-tier';
-          const statusClass = isDropped ? 'badge-status-dropped' : 'badge-status-done';
+          const statusClass = statusBadgeClass(r.status);
           const periodText = r.watchPeriod ? `시기: ${escapeHtml(r.watchPeriod)}` : '시기 미지정';
           const dateText = isValidDateStr(r.watchDate) ? `날짜: ${escapeHtml(r.watchDate)}` : '날짜 미지정';
 
@@ -1576,7 +1613,7 @@
               <div class="record-title-row">
                 <span class="record-title">${escapeHtml(r.title)}</span>
                 <span class="badge badge-type">${escapeHtml(r.type)}</span>
-                <span class="badge ${r.status === '중도 하차' ? 'badge-status-dropped' : 'badge-status-done'}">${escapeHtml(r.status)}</span>
+                <span class="badge ${statusBadgeClass(r.status)}">${escapeHtml(r.status)}</span>
               </div>
               <div class="record-meta">
                 <span>${escapeHtml(r.tier)}</span>
