@@ -1441,44 +1441,20 @@
         return btoa(binary);
       }
 
-      async function backupPreviousRecords() {
-        const backupPath = 'data.backup.json';
-        const backupUrl = `${API_BASE}/contents/${backupPath}`;
-        const metaRes = await fetch(`${backupUrl}?t=${Date.now()}`, {
-          headers: authHeaders(),
-          cache: 'no-store'
-        });
-        let backupSha = null;
-        if (metaRes.ok) {
-          const meta = await metaRes.json();
-          backupSha = meta && meta.sha ? meta.sha : null;
-        } else if (metaRes.status !== 404) {
-          throw new Error(`기존 기록 백업 정보를 가져오지 못했습니다 (HTTP ${metaRes.status})`);
-        }
-        const backupContent = utf8ToBase64(JSON.stringify(lastSavedRecords, null, 2) + '\n');
-        const backupRes = await fetch(backupUrl, {
-          method: 'PUT',
-          headers: authHeaders({ 'Content-Type': 'application/json' }),
-          body: JSON.stringify({
-            message: 'Watchlist 이전 데이터 자동 백업',
-            content: backupContent,
-            branch: 'main',
-            ...(backupSha ? { sha: backupSha } : {})
-          })
-        });
-        if (!backupRes.ok) {
-          let detail = `HTTP ${backupRes.status}`;
-          try {
-            const errBody = await backupRes.json();
-            if (errBody && errBody.message) detail = `${backupRes.status} · ${errBody.message}`;
-          } catch (e) {}
-          throw new Error(`기존 기록 백업 실패: ${detail}`);
+      function backupPreviousRecords() {
+        try {
+          localStorage.setItem('viewing_log_backup_records', JSON.stringify({
+            savedAt: new Date().toISOString(),
+            records: lastSavedRecords
+          }));
+        } catch (e) {
+          // localStorage 용량 초과 등은 본 저장을 막지 않는다.
         }
       }
 
       async function pushRecordsToGitHub() {
         if (!adminToken) throw new Error('관리자 토큰이 없습니다.');
-        await backupPreviousRecords();
+        backupPreviousRecords();
         const content = utf8ToBase64(JSON.stringify(records, null, 2) + '\n');
         const bodyFor = (sha) =>
           JSON.stringify({
