@@ -643,7 +643,7 @@
     "type": "영화",
     "watchPeriod": "",
     "watchDate": "2018-03-12",
-    "rating": null,
+    "rating": 4,
     "status": "시청 완료",
     "memo": "",
     "createdAt": 1796828654430
@@ -654,7 +654,7 @@
     "type": "영화",
     "watchPeriod": "",
     "watchDate": "2018-03-15",
-    "rating": null,
+    "rating": 3,
     "status": "시청 완료",
     "memo": "",
     "createdAt": 1796828654431
@@ -665,7 +665,7 @@
     "type": "영화",
     "watchPeriod": "",
     "watchDate": "2018-03-17",
-    "rating": null,
+    "rating": 3,
     "status": "시청 완료",
     "memo": "",
     "createdAt": 1796828654432
