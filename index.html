@@ -756,7 +756,7 @@
     <header class="header">
       <div class="header-title">
         <h1>📺 시청 기록 아카이브</h1>
-        <p>작품별 별점, 시청 시기, 정확한 시청 날짜 및 중도 하차 여부를 한곳에서 관리합니다.</p>
+        <p>작품별 별점, 시청 날짜 및 중도 하차 여부를 한곳에서 관리합니다.</p>
       </div>
       <div class="header-actions">
         <span class="sync-status" id="syncStatus" aria-live="polite"></span>
@@ -787,7 +787,7 @@
       <div class="stat-card">
         <div class="stat-label">달력 기록 날짜</div>
         <div class="stat-value" id="statDated">0</div>
-        <div class="stat-sub">정확한 날짜가 등록된 작품</div>
+        <div class="stat-sub">시청 날짜가 등록된 작품</div>
       </div>
     </section>
 
@@ -795,7 +795,7 @@
     <section class="panel calendar-panel" aria-labelledby="calendarTitle">
       <h2 class="panel-title" id="calendarTitle">
         <span>월간 시청 달력</span>
-        <span class="hint">정확한 날짜가 있는 작품만 제목과 함께 표시</span>
+        <span class="hint">시청 날짜가 있는 작품만 제목과 함께 표시</span>
       </h2>
 
       <div class="calendar-header">
@@ -866,12 +866,7 @@
               </div>
 
               <div class="form-group">
-                <label for="periodInput">시청 시기 <span class="hint">(예: 2023.12, 2025, 2026)</span></label>
-                <input type="text" id="periodInput" placeholder="연도 또는 연도.월 (선택)" />
-              </div>
-
-              <div class="form-group">
-                <label for="dateInput">정확한 시청 날짜 <span class="hint">(모르면 비워두기)</span></label>
+                <label for="dateInput">시청 날짜 <span class="hint">(모르면 비워두기)</span></label>
                 <input type="date" id="dateInput" />
               </div>
 
@@ -901,7 +896,7 @@
           </div>
 
           <div class="filter-bar">
-            <input type="text" id="searchInput" placeholder="작품명 또는 시청 시기 검색..." />
+            <input type="text" id="searchInput" placeholder="작품명 또는 시청 날짜 검색..." />
             <select id="statusFilter" aria-label="시청 상태 필터">
               <option value="전체">모든 상태</option>
               <option value="시청 완료">시청 완료</option>
@@ -919,7 +914,7 @@
               <option value="미지정">미지정</option>
             </select>
             <select id="sortSelect" aria-label="정렬">
-              <option value="periodDesc">시청 시기 최신순</option>
+              <option value="dateDesc">시청 날짜 최신순</option>
               <option value="ratingDesc">별점 높은순</option>
               <option value="titleAsc">제목 가나다순</option>
               <option value="createdDesc">최근 등록순</option>
@@ -978,11 +973,7 @@
             </div>
           </div>
           <div class="form-group">
-            <label for="editPeriodInput">시청 시기</label>
-            <input type="text" id="editPeriodInput" placeholder="예: 2023.12, 2025, 2026" />
-          </div>
-          <div class="form-group">
-            <label for="editDateInput">정확한 시청 날짜</label>
+            <label for="editDateInput">시청 날짜</label>
             <input type="date" id="editDateInput" />
           </div>
         </div>
@@ -1376,6 +1367,24 @@
           .replace(/'/g, '&#39;');
       }
 
+      // 카드에 보여줄 시청 날짜: 정확한 날짜가 있으면 그 날짜, 없으면 기록된 연·월을 날짜로 표시
+      function formatWatchDate(r) {
+        if (isValidDateStr(r.watchDate)) return `날짜: ${escapeHtml(r.watchDate)}`;
+        if (r.watchPeriod) return `날짜: ${escapeHtml(r.watchPeriod)}`;
+        return '날짜 미지정';
+      }
+
+      // 정렬용 점수: 정확한 날짜가 있으면 일 단위, 없으면 연·월 단위를 같은 자릿수로 맞춘다
+      function watchDateScore(r) {
+        if (isValidDateStr(r.watchDate)) {
+          const parts = r.watchDate.split('-').map(Number);
+          return parts[0] * 10000 + parts[1] * 100 + parts[2];
+        }
+        const p = parsePeriodScore(r.watchPeriod);
+        if (!p) return 0;
+        return Math.floor(p / 100) * 10000 + (p % 100) * 100;
+      }
+
       function renderStarsHtml(rating) {
         if (!rating) {
           return '<span class="stars-unrated">별점 미지정</span>';
@@ -1420,8 +1429,8 @@
         });
 
         filtered.sort((a, b) => {
-          if (sortBy === 'periodDesc') {
-            const diff = parsePeriodScore(b.watchPeriod) - parsePeriodScore(a.watchPeriod);
+          if (sortBy === 'dateDesc') {
+            const diff = watchDateScore(b) - watchDateScore(a);
             if (diff !== 0) return diff;
             return b.createdAt - a.createdAt;
           }
@@ -1462,8 +1471,7 @@
         listEl.innerHTML = filtered.map((r) => {
           const isDropped = r.status === '중도 하차';
           const statusClass = statusBadgeClass(r.status);
-          const periodText = r.watchPeriod ? `시기: ${escapeHtml(r.watchPeriod)}` : '시기 미지정';
-          const dateText = isValidDateStr(r.watchDate) ? `날짜: ${escapeHtml(r.watchDate)}` : '날짜 미지정';
+          const dateText = formatWatchDate(r);
 
           return `
             <article class="record-card ${isDropped ? 'dropped' : ''}" data-id="${escapeHtml(r.id)}">
@@ -1475,7 +1483,6 @@
                 </div>
                 <div class="record-meta">
                   ${renderStarsHtml(r.rating)}
-                  <span>· ${periodText}</span>
                   <span>· ${dateText}</span>
                 </div>
               </div>
@@ -1567,6 +1574,7 @@
               </div>
               <div class="record-meta">
                 ${renderStarsHtml(r.rating)}
+                <span>· ${formatWatchDate(r)}</span>
               </div>
             </div>
             ${isAdmin ? `<div class="record-actions">
@@ -1589,7 +1597,6 @@
         document.getElementById('editTitleInput').value = target.title;
         document.getElementById('editTypeInput').value = target.type;
         document.getElementById('editStatusInput').value = target.status;
-        document.getElementById('editPeriodInput').value = target.watchPeriod || '';
         document.getElementById('editDateInput').value = target.watchDate || '';
         setPickerRating(document.getElementById('editStarPicker'), target.rating);
         document.getElementById('editModalBackdrop').classList.add('open');
@@ -1615,7 +1622,6 @@
         const type = document.getElementById('typeInput').value;
         const status = document.getElementById('statusInput').value;
         const rating = getPickerRating(document.getElementById('addStarPicker'));
-        const watchPeriod = document.getElementById('periodInput').value.trim();
         const rawDate = document.getElementById('dateInput').value.trim();
         const watchDate = isValidDateStr(rawDate) ? rawDate : '';
 
@@ -1633,7 +1639,7 @@
             id: generateId() + '_' + idx,
             title,
             type,
-            watchPeriod,
+            watchPeriod: '',
             watchDate,
             rating,
             status,
@@ -1742,9 +1748,10 @@
         const type = document.getElementById('editTypeInput').value;
         const status = document.getElementById('editStatusInput').value;
         const rating = getPickerRating(document.getElementById('editStarPicker'));
-        const watchPeriod = document.getElementById('editPeriodInput').value.trim();
         const rawDate = document.getElementById('editDateInput').value.trim();
         const watchDate = isValidDateStr(rawDate) ? rawDate : '';
+        // 연·월만 기록된 예전 항목은 수정 시에도 그 값을 그대로 보존한다(표시는 날짜가 우선).
+        const watchPeriod = records[idx].watchPeriod || '';
 
         records[idx] = {
           ...records[idx],
