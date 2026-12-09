@@ -490,6 +490,33 @@
       font-size: 0.8rem;
     }
 
+    .inline-star-picker {
+      display: inline-flex;
+      align-items: center;
+      gap: 1px;
+      vertical-align: middle;
+    }
+
+    .inline-star-btn {
+      border: none;
+      background: transparent;
+      padding: 2px 1px;
+      margin: 0;
+      font-size: 0.95rem;
+      line-height: 1;
+      color: #cbd5e1;
+      cursor: pointer;
+      transition: color 0.12s ease, transform 0.12s ease;
+    }
+
+    .inline-star-btn:hover {
+      transform: scale(1.12);
+    }
+
+    .inline-star-btn.preview {
+      color: var(--star);
+    }
+
     .record-actions {
       display: flex;
       align-items: center;
@@ -1656,8 +1683,13 @@
         return Math.floor(p / 100) * 10000 + (p % 100) * 100;
       }
 
-      function renderStarsHtml(rating) {
+      function renderStarsHtml(rating, id) {
         if (!rating) {
+          if (isAdmin && id) {
+            return `<span class="inline-star-picker" data-id="${escapeHtml(id)}" role="group" aria-label="별점 바로 매기기">${[1, 2, 3, 4, 5]
+              .map((n) => `<button type="button" class="inline-star-btn" data-id="${escapeHtml(id)}" data-value="${n}" aria-label="${n}점">★</button>`)
+              .join('')}</span>`;
+          }
           return '<span class="stars-unrated">별점 미지정</span>';
         }
         return `<span class="stars-display" aria-label="별점 ${rating}점">${'★'.repeat(rating)}</span>`;
@@ -1753,7 +1785,7 @@
                   <span class="badge ${statusClass}">${escapeHtml(r.status)}</span>
                 </div>
                 <div class="record-meta">
-                  ${renderStarsHtml(r.rating)}
+                  ${renderStarsHtml(r.rating, r.id)}
                   <span>· ${dateText}</span>
                 </div>
                 ${r.memo ? `<div class="record-memo-preview">📝 ${escapeHtml(r.memo)}</div>` : ''}
@@ -1848,7 +1880,7 @@
                 <span class="badge ${statusBadgeClass(r.status)}">${escapeHtml(r.status)}</span>
               </div>
               <div class="record-meta">
-                ${renderStarsHtml(r.rating)}
+                ${renderStarsHtml(r.rating, r.id)}
                 <span>· ${formatWatchDate(r)}</span>
               </div>
               ${r.memo ? `<div class="record-memo-preview">📝 ${escapeHtml(r.memo)}</div>` : ''}
@@ -1998,6 +2030,18 @@
           commitToGitHub('다시 저장');
           return;
         }
+        const inlineStarBtn = e.target.closest('.inline-star-btn');
+        if (inlineStarBtn) {
+          if (!isAdmin) return;
+          const id = inlineStarBtn.dataset.id;
+          const value = Number(inlineStarBtn.dataset.value);
+          const target = records.find((r) => r.id === id);
+          if (!target || target.rating || !Number.isInteger(value) || value < 1 || value > 5) return;
+          target.rating = value;
+          showToast(`"${target.title}" ★${value}점 저장 중...`);
+          commitToGitHub(`"${target.title}" 별점 ${value}점 등록`);
+          return;
+        }
         const memoBtn = e.target.closest('.memo-btn');
         if (memoBtn) {
           openMemoModal(memoBtn.dataset.id);
@@ -2023,6 +2067,26 @@
           selectedDate = calDayBtn.dataset.date;
           renderCalendar();
         }
+      });
+
+      document.addEventListener('mouseover', (e) => {
+        const starBtn = e.target.closest('.inline-star-btn');
+        if (!starBtn) return;
+        const picker = starBtn.closest('.inline-star-picker');
+        if (!picker) return;
+        const val = Number(starBtn.dataset.value);
+        picker.querySelectorAll('.inline-star-btn').forEach((btn) => {
+          btn.classList.toggle('preview', Number(btn.dataset.value) <= val);
+        });
+      });
+
+      document.addEventListener('mouseout', (e) => {
+        const starBtn = e.target.closest('.inline-star-btn');
+        if (!starBtn) return;
+        const picker = starBtn.closest('.inline-star-picker');
+        if (!picker) return;
+        if (e.relatedTarget && picker.contains(e.relatedTarget)) return;
+        picker.querySelectorAll('.inline-star-btn').forEach((btn) => btn.classList.remove('preview'));
       });
 
       document.getElementById('prevMonthBtn').addEventListener('click', () => {
