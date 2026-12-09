@@ -594,17 +594,6 @@
     "createdAt": 1796828654425
   },
   {
-    "id": "movie_20171231_028",
-    "title": "스파이더맨 3",
-    "type": "영화",
-    "watchPeriod": "",
-    "watchDate": "2017-12-31",
-    "rating": 3,
-    "status": "시청 완료",
-    "memo": "",
-    "createdAt": 1796828654426
-  },
-  {
     "id": "movie_20180103_029",
     "title": "어메이징 스파이더맨",
     "type": "영화",
