@@ -517,17 +517,6 @@
     "createdAt": 1796828654418
   },
   {
-    "id": "movie_20171215_021",
-    "title": "엑스맨: 아포칼립스",
-    "type": "영화",
-    "watchPeriod": "",
-    "watchDate": "2017-12-15",
-    "rating": null,
-    "status": "시청 완료",
-    "memo": "",
-    "createdAt": 1796828654419
-  },
-  {
     "id": "movie_20171219_023",
     "title": "어벤져스",
     "type": "영화",
