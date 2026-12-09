@@ -177,7 +177,12 @@
       font-weight: 400;
     }
 
+    [hidden] {
+      display: none !important;
+    }
+
     input[type="text"],
+    input[type="password"],
     input[type="date"],
     select,
     textarea {
@@ -669,6 +674,68 @@
       transform: translateY(0);
     }
 
+    /* Admin / GitHub Sync */
+    .main-grid.read-only {
+      grid-template-columns: 1fr;
+    }
+
+    .sync-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 30px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .sync-status.syncing {
+      color: var(--warning);
+    }
+
+    .sync-status.ok {
+      color: var(--success);
+    }
+
+    .sync-status.error {
+      color: var(--danger);
+    }
+
+    .admin-note {
+      margin: 0 0 14px;
+      font-size: 0.83rem;
+      line-height: 1.65;
+      color: var(--text-muted);
+    }
+
+    .admin-note code {
+      background: var(--surface-muted);
+      padding: 1px 5px;
+      border-radius: 5px;
+      font-size: 0.79rem;
+    }
+
+    .admin-state {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 12px;
+      padding: 8px 11px;
+      border-radius: var(--radius-sm);
+      background: var(--success-soft);
+      color: var(--success);
+      font-size: 0.83rem;
+      font-weight: 600;
+    }
+
+    .admin-error {
+      min-height: 1.1em;
+      margin: 8px 0 0;
+      font-size: 0.81rem;
+      font-weight: 600;
+      color: var(--danger);
+    }
+
     @media (max-width: 960px) {
       .main-grid {
         grid-template-columns: 1fr;
@@ -696,8 +763,11 @@
         <p>작품별 티어·평점, 시청 시기, 정확한 감상 날짜 및 중도 하차 여부를 한곳에서 관리합니다.</p>
       </div>
       <div class="header-actions">
+        <span class="sync-status" id="syncStatus" aria-live="polite"></span>
+        <button type="button" class="btn btn-secondary btn-sm" id="adminBtn">🔒 관리자</button>
+        <button type="button" class="btn btn-secondary btn-sm" id="logoutBtn" hidden>로그아웃</button>
         <button type="button" class="btn btn-secondary btn-sm" id="exportJsonBtn">JSON 내보내기</button>
-        <button type="button" class="btn btn-secondary btn-sm" id="importJsonBtn">JSON 가져오기</button>
+        <button type="button" class="btn btn-secondary btn-sm" id="importJsonBtn" hidden>JSON 가져오기</button>
         <input type="file" id="importFileInput" accept=".json,application/json" style="display:none;" />
       </div>
     </header>
@@ -751,8 +821,8 @@
       </div>
     </section>
 
-    <div class="main-grid">
-      <div>
+    <div class="main-grid" id="mainGrid">
+      <div id="addPanelWrap" hidden>
         <!-- Add Form -->
         <section class="panel" aria-labelledby="addFormTitle">
           <h2 class="panel-title" id="addFormTitle">
@@ -945,13 +1015,42 @@
     </div>
   </div>
 
+  <!-- Admin Token Modal -->
+  <div class="modal-backdrop" id="adminModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="adminModalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="adminModalTitle">🔒 관리자 연결</h2>
+        <button type="button" class="btn btn-secondary btn-sm" id="closeAdminModalBtn">닫기</button>
+      </div>
+      <form id="adminTokenForm">
+        <p class="admin-note">
+          GitHub Personal Access Token을 연결하면 이 브라우저에서만 기록을 추가·수정·삭제할 수 있습니다.
+          토큰은 이 브라우저의 <code>localStorage</code>에만 저장되고, GitHub API 호출에만 사용됩니다.
+        </p>
+        <div class="admin-state" id="adminConnectedState" hidden>✅ 관리자 모드 활성화됨</div>
+        <div class="form-group full">
+          <label for="tokenInput">GitHub 토큰 <span class="hint">viewing-log 저장소 Contents 읽기/쓰기 권한 토큰</span></label>
+          <input type="password" id="tokenInput" autocomplete="off" spellcheck="false" placeholder="ghp_... / github_pat_..." />
+        </div>
+        <p class="admin-error" id="adminError"></p>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" id="logoutBtnModal" hidden>로그아웃</button>
+          <button type="submit" class="btn btn-primary" id="adminConnectBtn">연결하기</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script>
     (function () {
-      const STORAGE_KEY = 'viewing_log_items';
-      const LEGACY_KEYS = ['viewing_log_v2', 'viewing_logs', 'viewingLog', 'watchLog', 'media_logs'];
-      const SEED_FLAG_KEY = 'viewing_log_v3_seeded_backup_27';
+      const OWNER = 'Tokyo-Flash';
+      const REPO = 'viewing-log';
+      const FILE_PATH = 'data.json';
+      const API_BASE = `https://api.github.com/repos/${OWNER}/${REPO}`;
+      const CONTENTS_URL = `${API_BASE}/contents/${FILE_PATH}`;
+      const TOKEN_KEY = 'viewing_log_gh_token';
 
       const TIER_TO_STARS = {
         '0티어': 5,
@@ -970,37 +1069,14 @@
         1: '4티어'
       };
 
-      const INITIAL_ITEMS = [
-        {"title": "실연 쇼콜라티에", "type": "드라마", "watchPeriod": "2026", "watchDate": "2026-11-23", "tier": "0티어", "status": "감상 완료"},
-        {"title": "언내추럴", "type": "드라마", "watchPeriod": "2026", "watchDate": "2026-12-01", "tier": "1티어", "status": "감상 완료"},
-        {"title": "리치맨, 푸어우먼", "type": "드라마", "watchPeriod": "2026", "watchDate": "2026-12-04", "tier": "1티어", "status": "감상 완료"},
-        {"title": "진격거", "type": "애니메이션", "watchPeriod": "2023.12", "watchDate": "", "tier": "1티어", "status": "감상 완료"},
-        {"title": "주술회전", "type": "애니메이션", "watchPeriod": "2024", "watchDate": "", "tier": "1티어", "status": "감상 완료"},
-        {"title": "데스노트", "type": "애니메이션", "watchPeriod": "2025", "watchDate": "", "tier": "1티어", "status": "감상 완료"},
-        {"title": "체인소맨", "type": "애니메이션", "watchPeriod": "2025", "watchDate": "", "tier": "1티어", "status": "감상 완료"},
-        {"title": "싸이버펑크", "type": "애니메이션", "watchPeriod": "2025", "watchDate": "", "tier": "1티어", "status": "감상 완료"},
-        {"title": "귀멸의 칼날", "type": "애니메이션", "watchPeriod": "2025", "watchDate": "", "tier": "4티어", "status": "감상 완료"},
-        {"title": "너의 이름은", "type": "애니메이션", "watchPeriod": "2025", "watchDate": "", "tier": "2티어", "status": "감상 완료"},
-        {"title": "날씨의 아이", "type": "애니메이션", "watchPeriod": "2025", "watchDate": "", "tier": "2티어", "status": "감상 완료"},
-        {"title": "목소리의 형태", "type": "애니메이션", "watchPeriod": "2025", "watchDate": "", "tier": "3티어", "status": "감상 완료"},
-        {"title": "사카모토 데이즈", "type": "애니메이션", "watchPeriod": "2025", "watchDate": "", "tier": "3티어", "status": "감상 완료"},
-        {"title": "괴수8호", "type": "애니메이션", "watchPeriod": "2025", "watchDate": "", "tier": "3티어", "status": "감상 완료"},
-        {"title": "최애의 아이", "type": "애니메이션", "watchPeriod": "2025", "watchDate": "", "tier": "3티어", "status": "감상 완료"},
-        {"title": "스파이패밀리", "type": "애니메이션", "watchPeriod": "2025", "watchDate": "", "tier": "3티어", "status": "중도 하차"},
-        {"title": "향기로운 꽃은 늠름하게 핀다", "type": "애니메이션", "watchPeriod": "2025", "watchDate": "", "tier": "3티어", "status": "감상 완료"},
-        {"title": "그 비스크 돌은 사랑을 한다", "type": "애니메이션", "watchPeriod": "2025", "watchDate": "", "tier": "2티어", "status": "감상 완료"},
-        {"title": "지옥락", "type": "애니메이션", "watchPeriod": "2025", "watchDate": "", "tier": "미지정", "status": "중도 하차"},
-        {"title": "슈타인즈 게이트", "type": "애니메이션", "watchPeriod": "2026", "watchDate": "2026-04-10", "tier": "0티어", "status": "감상 완료"},
-        {"title": "룩백", "type": "애니메이션", "watchPeriod": "2026", "watchDate": "2026-07-06", "tier": "3티어", "status": "감상 완료"},
-        {"title": "기생수", "type": "애니메이션", "watchPeriod": "2026", "watchDate": "2026-06-29", "tier": "2티어", "status": "감상 완료"},
-        {"title": "에반게리온", "type": "애니메이션", "watchPeriod": "2026", "watchDate": "2026-06-08", "tier": "0티어", "status": "감상 완료"},
-        {"title": "너에게 닿기를", "type": "애니메이션", "watchPeriod": "2026", "watchDate": "2026-07-13", "tier": "2티어", "status": "감상 완료"},
-        {"title": "코드기어스", "type": "애니메이션", "watchPeriod": "2026", "watchDate": "2026-07-20", "tier": "1티어", "status": "감상 완료"},
-        {"title": "이누야시키", "type": "애니메이션", "watchPeriod": "2026", "watchDate": "2026-08-24", "tier": "4티어", "status": "감상 완료"},
-        {"title": "4월은 너의 거짓말", "type": "애니메이션", "watchPeriod": "2026", "watchDate": "2026-08-17", "tier": "2티어", "status": "감상 완료"}
-      ];
-
       let records = [];
+      let fileSha = null;
+      let adminToken = '';
+      let isAdmin = false;
+      let syncing = false;
+      let isLoadingData = false;
+      let loadError = '';
+      let syncStatusTimer = null;
       let selectedType = '전체';
       let calendarYear = new Date().getFullYear();
       let calendarMonth = new Date().getMonth(); // 0-11
@@ -1021,6 +1097,12 @@
         } catch (e) {
           return false;
         }
+      }
+
+      function safeRemoveStorage(key) {
+        try {
+          window.localStorage.removeItem(key);
+        } catch (e) {}
       }
 
       function generateId() {
@@ -1067,65 +1149,181 @@
         };
       }
 
-      function loadAndMigrateRecords() {
-        let loaded = [];
-        const primaryRaw = safeGetStorage(STORAGE_KEY);
-        if (primaryRaw) {
-          try {
-            const parsed = JSON.parse(primaryRaw);
-            if (Array.isArray(parsed)) {
-              loaded = parsed.map((item, idx) => normalizeRecord(item, idx)).filter(Boolean);
-            }
-          } catch (e) {}
-        }
-
-        // Migrate any legacy keys without overwriting existing primary records
-        for (const legacyKey of LEGACY_KEYS) {
-          const legacyRaw = safeGetStorage(legacyKey);
-          if (!legacyRaw) continue;
-          try {
-            const parsed = JSON.parse(legacyRaw);
-            if (Array.isArray(parsed)) {
-              parsed.forEach((item, idx) => {
-                const norm = normalizeRecord(item, idx);
-                if (!norm) return;
-                const exists = loaded.some(
-                  (r) => r.title.trim() === norm.title.trim() && r.type === norm.type
-                );
-                if (!exists) loaded.push(norm);
-              });
-            }
-          } catch (e) {}
-        }
-
-        // Seed initial 27 items once (deduplicating by title + type)
-        const alreadySeeded = safeGetStorage(SEED_FLAG_KEY) === 'true';
-        if (!alreadySeeded) {
-          const now = Date.now();
-          INITIAL_ITEMS.forEach((item, idx) => {
-            const existing = loaded.find(
-              (r) => r.title.trim() === item.title.trim() && r.type === item.type
-            );
-            if (!existing) {
-              const norm = normalizeRecord({ ...item, createdAt: now - (INITIAL_ITEMS.length - idx) * 10 }, idx);
-              if (norm) loaded.push(norm);
-            } else {
-              if (!existing.watchDate && item.watchDate) existing.watchDate = item.watchDate;
-              if (existing.tier === '미지정' && item.tier !== '미지정') {
-                existing.tier = item.tier;
-                existing.rating = TIER_TO_STARS[item.tier];
-              }
-            }
-          });
-          safeSetStorage(SEED_FLAG_KEY, 'true');
-        }
-
-        records = loaded;
-        saveRecords();
+      // ---------- GitHub 동기화 ----------
+      function authHeaders(extra) {
+        const headers = Object.assign({ Accept: 'application/vnd.github+json' }, extra || {});
+        if (adminToken) headers.Authorization = `Bearer ${adminToken}`;
+        return headers;
       }
 
-      function saveRecords() {
-        safeSetStorage(STORAGE_KEY, JSON.stringify(records));
+      // 원본 data.json을 GitHub API에서 직접 읽는다 (Pages 리빌드 대기 없이 최신 반영)
+      async function fetchDataFromApi() {
+        const res = await fetch(`${CONTENTS_URL}?t=${Date.now()}`, {
+          headers: authHeaders({ Accept: 'application/vnd.github.raw+json' }),
+          cache: 'no-store'
+        });
+        if (!res.ok) throw new Error(`GitHub API ${res.status}`);
+        const text = await res.text();
+        const parsed = JSON.parse(text);
+        if (!Array.isArray(parsed)) throw new Error('data.json 형식이 올바르지 않습니다.');
+        return parsed;
+      }
+
+      // API 실패·호출 제한 시 GitHub Pages 정적 파일로 대체
+      async function fetchDataFromPages() {
+        const res = await fetch(`./data.json?t=${Date.now()}`, { cache: 'no-store' });
+        if (!res.ok) throw new Error(`data.json ${res.status}`);
+        const parsed = await res.json();
+        if (!Array.isArray(parsed)) throw new Error('data.json 형식이 올바르지 않습니다.');
+        return parsed;
+      }
+
+      async function fetchRemoteSha() {
+        const res = await fetch(`${CONTENTS_URL}?t=${Date.now()}`, {
+          headers: authHeaders(),
+          cache: 'no-store'
+        });
+        if (!res.ok) throw new Error(`data.json 정보를 가져오지 못했습니다 (${res.status})`);
+        const data = await res.json();
+        if (!data || !data.sha) throw new Error('data.json의 SHA를 확인할 수 없습니다.');
+        fileSha = data.sha;
+        return fileSha;
+      }
+
+      function utf8ToBase64(text) {
+        const bytes = new TextEncoder().encode(text);
+        let binary = '';
+        const chunkSize = 0x8000;
+        for (let i = 0; i < bytes.length; i += chunkSize) {
+          binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunkSize));
+        }
+        return btoa(binary);
+      }
+
+      async function pushRecordsToGitHub() {
+        if (!adminToken) throw new Error('관리자 토큰이 없습니다.');
+        const content = utf8ToBase64(JSON.stringify(records, null, 2) + '\n');
+        const bodyFor = (sha) =>
+          JSON.stringify({
+            message: `시청 기록 동기화 (${records.length}개)`,
+            content,
+            branch: 'main',
+            ...(sha ? { sha } : {})
+          });
+        const send = (sha) =>
+          fetch(CONTENTS_URL, {
+            method: 'PUT',
+            headers: authHeaders({ 'Content-Type': 'application/json' }),
+            body: bodyFor(sha)
+          });
+
+        let sha = fileSha || (await fetchRemoteSha());
+        let res = await send(sha);
+
+        if (res.status === 409) {
+          // SHA 충돌: 최신 SHA를 다시 받아 한 번만 재시도
+          sha = await fetchRemoteSha();
+          res = await send(sha);
+        }
+
+        if (!res.ok) {
+          let detail = `HTTP ${res.status}`;
+          try {
+            const errBody = await res.json();
+            if (errBody && errBody.message) detail = `${res.status} · ${errBody.message}`;
+          } catch (e) {}
+          throw new Error(detail);
+        }
+
+        const data = await res.json();
+        if (data && data.content && data.content.sha) fileSha = data.content.sha;
+        return data;
+      }
+
+      function setSyncStatus(state, detail) {
+        const el = document.getElementById('syncStatus');
+        if (!el) return;
+        clearTimeout(syncStatusTimer);
+        el.classList.remove('syncing', 'ok', 'error');
+        el.textContent = '';
+        if (state === 'syncing') {
+          el.textContent = '동기화 중...';
+          el.classList.add('syncing');
+        } else if (state === 'done') {
+          el.textContent = 'GitHub에 저장 완료!';
+          el.classList.add('ok');
+          syncStatusTimer = setTimeout(() => {
+            el.textContent = '';
+            el.classList.remove('ok');
+          }, 5000);
+        } else if (state === 'error') {
+          el.textContent = `저장 실패: ${detail || '알 수 없는 오류'}`;
+          el.classList.add('error');
+          const retry = document.createElement('button');
+          retry.type = 'button';
+          retry.className = 'btn btn-secondary btn-sm';
+          retry.id = 'retrySyncBtn';
+          retry.textContent = '다시 저장';
+          el.appendChild(retry);
+        }
+      }
+
+      function updateAdminUi() {
+        document.body.classList.toggle('admin-mode', isAdmin);
+        document.body.classList.toggle('read-only', !isAdmin);
+        document.getElementById('mainGrid').classList.toggle('read-only', !isAdmin);
+        document.getElementById('addPanelWrap').hidden = !isAdmin;
+        document.getElementById('importJsonBtn').hidden = !isAdmin;
+        document.getElementById('logoutBtn').hidden = !isAdmin;
+        const adminBtn = document.getElementById('adminBtn');
+        adminBtn.textContent = !isAdmin ? '🔒 관리자' : syncing ? '🔓 관리자 (동기화 중)' : '🔓 관리자';
+        adminBtn.title = isAdmin ? '관리자 모드가 켜져 있습니다. 기록 변경은 GitHub에 자동 저장됩니다.' : 'GitHub 토큰으로 관리자 모드를 엽니다.';
+      }
+
+      async function commitToGitHub(label) {
+        if (!isAdmin) {
+          renderAll();
+          showToast('관리자 모드에서만 기록을 변경할 수 있습니다.');
+          return false;
+        }
+        renderAll();
+        syncing = true;
+        updateAdminUi();
+        setSyncStatus('syncing');
+        try {
+          await pushRecordsToGitHub();
+          setSyncStatus('done');
+          showToast(`${label} · GitHub에 저장 완료!`);
+          return true;
+        } catch (err) {
+          setSyncStatus('error', err && err.message ? err.message : '알 수 없는 오류');
+          showToast(`GitHub 저장 실패: ${err && err.message ? err.message : '알 수 없는 오류'}`);
+          return false;
+        } finally {
+          syncing = false;
+          updateAdminUi();
+        }
+      }
+
+      async function loadRecords() {
+        isLoadingData = true;
+        loadError = '';
+        renderAll();
+        try {
+          let raw;
+          try {
+            raw = await fetchDataFromApi();
+          } catch (apiErr) {
+            raw = await fetchDataFromPages();
+          }
+          records = raw.map((item, idx) => normalizeRecord(item, idx)).filter(Boolean);
+        } catch (err) {
+          records = [];
+          loadError = err && err.message ? err.message : '알 수 없는 오류';
+        } finally {
+          isLoadingData = false;
+          renderAll();
+        }
       }
 
       function showToast(msg) {
@@ -1246,6 +1444,16 @@
 
       function renderRecordList() {
         const listEl = document.getElementById('recordList');
+        if (isLoadingData) {
+          document.getElementById('filteredCountLabel').textContent = '불러오는 중';
+          listEl.innerHTML = '<div class="empty-state">기록을 불러오는 중입니다…</div>';
+          return;
+        }
+        if (loadError) {
+          document.getElementById('filteredCountLabel').textContent = '0개 표시 중';
+          listEl.innerHTML = `<div class="empty-state">기록을 불러오지 못했습니다.<br><span style="font-size:0.78rem;">${escapeHtml(loadError)}</span><br><br><button type="button" class="btn btn-secondary btn-sm" id="retryLoadBtn">다시 시도</button></div>`;
+          return;
+        }
         const filtered = getFilteredRecords();
         document.getElementById('filteredCountLabel').textContent = `${filtered.length}개 표시 중`;
 
@@ -1276,10 +1484,10 @@
                   <span>· ${dateText}</span>
                 </div>
               </div>
-              <div class="record-actions">
+              ${isAdmin ? `<div class="record-actions">
                 <button type="button" class="btn btn-secondary btn-sm edit-btn" data-id="${escapeHtml(r.id)}">수정</button>
                 <button type="button" class="btn btn-danger-ghost delete-btn" data-id="${escapeHtml(r.id)}">삭제</button>
-              </div>
+              </div>` : ''}
             </article>
           `;
         }).join('');
@@ -1368,9 +1576,9 @@
                 ${renderStarsHtml(r.rating)}
               </div>
             </div>
-            <div class="record-actions">
+            ${isAdmin ? `<div class="record-actions">
               <button type="button" class="btn btn-secondary btn-sm edit-btn" data-id="${escapeHtml(r.id)}">수정</button>
-            </div>
+            </div>` : ''}
           </div>
         `).join('')}</div>`;
       }
@@ -1452,21 +1660,21 @@
           addedCount++;
         });
 
-        saveRecords();
-        renderAll();
-
-        if (addedCount > 0) {
-          document.getElementById('titleInput').value = '';
-          document.getElementById('dateInput').value = '';
-        }
-
-        if (addedCount > 0 && skippedCount > 0) {
-          showToast(`${addedCount}개 등록 완료 (중복 ${skippedCount}개 제외)`);
-        } else if (addedCount > 0) {
-          showToast(`${addedCount}개 작품이 등록되었습니다.`);
-        } else {
+        if (addedCount === 0) {
+          renderAll();
           showToast('이미 동일한 종류로 등록된 작품입니다.');
+          return;
         }
+
+        document.getElementById('titleInput').value = '';
+        document.getElementById('dateInput').value = '';
+
+        if (skippedCount > 0) {
+          showToast(`${addedCount}개 등록 (중복 ${skippedCount}개 제외)`);
+        } else {
+          showToast(`${addedCount}개 작품이 등록되었습니다.`);
+        }
+        commitToGitHub(`${addedCount}개 작품 등록`);
       });
 
       document.getElementById('typeTabs').addEventListener('click', (e) => {
@@ -1483,6 +1691,14 @@
       });
 
       document.addEventListener('click', (e) => {
+        if (e.target.closest('#retryLoadBtn')) {
+          loadRecords();
+          return;
+        }
+        if (e.target.closest('#retrySyncBtn')) {
+          commitToGitHub('다시 저장');
+          return;
+        }
         const editBtn = e.target.closest('.edit-btn');
         if (editBtn) {
           openEditModal(editBtn.dataset.id);
@@ -1494,9 +1710,7 @@
           const target = records.find((r) => r.id === id);
           if (!target) return;
           records = records.filter((r) => r.id !== id);
-          saveRecords();
-          renderAll();
-          showToast(`"${target.title}" 기록을 삭제했습니다.`);
+          commitToGitHub(`"${target.title}" 삭제`);
           return;
         }
         const calDayBtn = e.target.closest('.cal-day[data-date]');
@@ -1562,10 +1776,8 @@
           watchDate
         };
 
-        saveRecords();
         closeEditModal();
-        renderAll();
-        showToast('작품 기록이 수정되었습니다.');
+        commitToGitHub('작품 기록 수정');
       });
 
       // JSON Export / Import
@@ -1604,9 +1816,13 @@
                 added++;
               }
             });
-            saveRecords();
-            renderAll();
+            if (added === 0) {
+              renderAll();
+              showToast('추가할 새 기록이 없습니다.');
+              return;
+            }
             showToast(`가져오기 완료: ${added}개 작품이 추가되었습니다.`);
+            commitToGitHub(`가져오기 ${added}개`);
           } catch (err) {
             showToast('올바른 JSON 파일이 아닙니다.');
           }
@@ -1615,8 +1831,134 @@
         e.target.value = '';
       });
 
-      loadAndMigrateRecords();
-      renderAll();
+      // ---------- 관리자 모드 ----------
+      function openAdminModal() {
+        document.getElementById('adminError').textContent = '';
+        document.getElementById('tokenInput').value = '';
+        document.getElementById('adminConnectedState').hidden = !isAdmin;
+        document.getElementById('logoutBtnModal').hidden = !isAdmin;
+        document.getElementById('adminModalBackdrop').classList.add('open');
+        if (!isAdmin) {
+          setTimeout(() => document.getElementById('tokenInput').focus(), 40);
+        }
+      }
+
+      function closeAdminModal() {
+        document.getElementById('adminModalBackdrop').classList.remove('open');
+        document.getElementById('tokenInput').value = '';
+        document.getElementById('adminError').textContent = '';
+      }
+
+      async function validateToken(token) {
+        let res;
+        try {
+          res = await fetch(`${API_BASE}?t=${Date.now()}`, {
+            headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json' },
+            cache: 'no-store'
+          });
+        } catch (e) {
+          const netErr = new Error('네트워크 오류로 GitHub에 연결하지 못했습니다.');
+          netErr.status = 0;
+          throw netErr;
+        }
+        if (!res.ok) {
+          const messages = {
+            401: '토큰이 올바르지 않거나 만료되었습니다.',
+            403: '토큰 권한이 부족합니다. Contents 읽기/쓰기 권한을 확인해주세요.',
+            404: '저장소를 찾을 수 없습니다. 토큰이 Tokyo-Flash/viewing-log에 접근할 수 있는지 확인해주세요.'
+          };
+          const err = new Error(messages[res.status] || `GitHub 응답 오류 (${res.status})`);
+          err.status = res.status;
+          throw err;
+        }
+        const data = await res.json();
+        if (!data || !data.permissions || data.permissions.push !== true) {
+          const err = new Error('이 토큰에는 viewing-log 저장소 쓰기(push) 권한이 없습니다.');
+          err.status = 403;
+          throw err;
+        }
+        return data;
+      }
+
+      function logout() {
+        safeRemoveStorage(TOKEN_KEY);
+        adminToken = '';
+        isAdmin = false;
+        fileSha = null;
+        closeAdminModal();
+        updateAdminUi();
+        setSyncStatus('idle');
+        showToast('관리자 모드에서 로그아웃했습니다. 읽기 전용으로 전환됩니다.');
+        loadRecords();
+      }
+
+      document.getElementById('adminBtn').addEventListener('click', openAdminModal);
+      document.getElementById('closeAdminModalBtn').addEventListener('click', closeAdminModal);
+      document.getElementById('adminModalBackdrop').addEventListener('click', (e) => {
+        if (e.target === e.currentTarget) closeAdminModal();
+      });
+      document.getElementById('logoutBtn').addEventListener('click', logout);
+      document.getElementById('logoutBtnModal').addEventListener('click', logout);
+
+      document.getElementById('adminTokenForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const input = document.getElementById('tokenInput');
+        const errorEl = document.getElementById('adminError');
+        const submitBtn = document.getElementById('adminConnectBtn');
+        const token = input.value.trim();
+        if (!token) {
+          errorEl.textContent = '토큰을 입력해주세요.';
+          return;
+        }
+        errorEl.textContent = '';
+        submitBtn.disabled = true;
+        submitBtn.textContent = '확인 중...';
+        try {
+          await validateToken(token);
+          adminToken = token;
+          safeSetStorage(TOKEN_KEY, token);
+          isAdmin = true;
+          fileSha = null;
+          closeAdminModal();
+          updateAdminUi();
+          await loadRecords();
+          showToast('관리자 모드로 연결되었습니다.');
+        } catch (err) {
+          errorEl.textContent = err && err.message ? err.message : '토큰을 확인하지 못했습니다.';
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.textContent = '연결하기';
+        }
+      });
+
+      async function initAdmin() {
+        const saved = safeGetStorage(TOKEN_KEY);
+        if (!saved) {
+          isAdmin = false;
+          updateAdminUi();
+          await loadRecords();
+          return;
+        }
+        adminToken = saved;
+        try {
+          await validateToken(saved);
+          isAdmin = true;
+        } catch (err) {
+          const status = err && err.status;
+          if (status === 401 || status === 403 || status === 404) {
+            safeRemoveStorage(TOKEN_KEY);
+            adminToken = '';
+            isAdmin = false;
+            showToast('저장된 관리자 토큰이 만료되었거나 권한이 없습니다. 다시 연결해주세요.');
+          } else {
+            isAdmin = true;
+          }
+        }
+        updateAdminUi();
+        await loadRecords();
+      }
+
+      initAdmin();
     })();
   </script>
 </body>
