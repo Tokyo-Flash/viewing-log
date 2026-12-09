@@ -1,0 +1,2134 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="드라마·애니메이션 Watchlist. 작품별 별점, 시청 날짜, 시청 상태를 한곳에서 관리합니다." />
+  <meta name="robots" content="index, follow" />
+  <meta name="google-site-verification" content="lVM3pWuEcfrztRC3gtB-I_K-XL2TiiXlfY2x2NL_46o" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Watchlist" />
+  <meta property="og:description" content="드라마·애니메이션 Watchlist. 작품별 별점, 시청 날짜, 시청 상태를 한곳에서 관리합니다." />
+  <meta property="og:url" content="https://tokyo-flash.github.io/viewing-log/" />
+  <link rel="canonical" href="https://tokyo-flash.github.io/viewing-log/" />
+  <link rel="sitemap" type="application/xml" href="sitemap.xml" />
+  <title>Watchlist</title>
+  <style>
+    :root {
+      --bg: #f6f7fb;
+      --surface: #ffffff;
+      --surface-muted: #f1f3f9;
+      --border: #e2e6f0;
+      --text: #181c27;
+      --text-muted: #646c80;
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --primary-soft: #eef2ff;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --warning: #d97706;
+      --warning-soft: #fffbeb;
+      --success: #059669;
+      --success-soft: #ecfdf5;
+      --star: #f59e0b;
+      --radius: 14px;
+      --radius-sm: 9px;
+      --shadow: 0 2px 10px rgba(24, 28, 39, 0.05);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app-container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 24px 18px 56px;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+
+    .header-title h1 {
+      margin: 0;
+      font-size: 1.55rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .header-title p {
+      margin: 4px 0 0;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* Stats */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .stat-label {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .stat-value {
+      font-size: 1.45rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .stat-sub {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Main Layout */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.45fr;
+      gap: 20px;
+      align-items: start;
+      margin-bottom: 20px;
+    }
+
+    .calendar-panel {
+      margin-bottom: 22px;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .panel + .panel {
+      margin-top: 18px;
+    }
+
+    .panel-title {
+      margin: 0 0 14px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* Form */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .form-group.full {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .hint {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      font-weight: 400;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    input[type="text"],
+    input[type="password"],
+    input[type="date"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 0.9rem;
+      font-family: inherit;
+      background: var(--surface);
+      color: var(--text);
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
+    }
+
+    .star-picker {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 6px 10px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface-muted);
+      min-height: 39px;
+    }
+
+    .star-btn {
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      font-size: 1.15rem;
+      line-height: 1;
+      padding: 2px;
+      color: #cbd5e1;
+      transition: transform 0.12s, color 0.12s;
+    }
+
+    .star-btn.active {
+      color: var(--star);
+    }
+
+    .star-btn:hover {
+      transform: scale(1.15);
+    }
+
+    .star-clear-btn {
+      margin-left: auto;
+      border: none;
+      background: transparent;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+
+    .star-clear-btn:hover {
+      background: var(--border);
+      color: var(--text);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      font-size: 0.86rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      border-color: var(--border);
+      color: var(--text);
+    }
+
+    .btn-secondary:hover {
+      background: var(--surface-muted);
+    }
+
+    .btn-danger-ghost {
+      background: transparent;
+      color: var(--danger);
+      padding: 6px 9px;
+      font-size: 0.8rem;
+    }
+
+    .btn-danger-ghost:hover {
+      background: var(--danger-soft);
+    }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 0.79rem;
+    }
+
+    /* Filters */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+      align-items: center;
+    }
+
+    .filter-bar input[type="text"] {
+      flex: 1 1 180px;
+      min-width: 150px;
+    }
+
+    .filter-bar select {
+      flex: 0 1 130px;
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .tab-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-muted);
+      color: var(--text-muted);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.81rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    /* Record List */
+    .record-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .record-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px 15px;
+      background: var(--surface);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .record-card.dropped {
+      background: #fafafa;
+      border-left: 4px solid var(--warning);
+    }
+
+    .record-main {
+      flex: 1 1 260px;
+      min-width: 0;
+    }
+
+    .record-title-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+      margin-bottom: 5px;
+    }
+
+    .record-title {
+      font-weight: 700;
+      font-size: 0.98rem;
+      word-break: keep-all;
+    }
+
+    .record-card.dropped .record-title {
+      color: var(--text-muted);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      line-height: 1.4;
+    }
+
+    .badge-type {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    /* 작품 종류별 색상 (달력 칸 + 목록·상세 카드 배지) */
+    .badge-type.type-drama,
+    .cal-event.type-drama {
+      background: #eef2ff;
+      color: #4f46e5;
+    }
+
+    .badge-type.type-anime,
+    .cal-event.type-anime {
+      background: #e0f2fe;
+      color: #0369a1;
+    }
+
+    .badge-type.type-movie,
+    .cal-event.type-movie {
+      background: #e8edf7;
+      color: #2c4a8c;
+    }
+
+    .badge-type.type-variety,
+    .cal-event.type-variety {
+      background: #fff3e6;
+      color: #c2410c;
+    }
+
+    .badge-type.type-etc,
+    .cal-event.type-etc {
+      background: #ecfdf5;
+      color: #0f766e;
+    }
+
+    .badge-status-done {
+      background: var(--success-soft);
+      color: var(--success);
+    }
+
+    .badge-status-watching {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .badge-status-planned {
+      background: var(--surface-muted);
+      color: var(--text-muted);
+      box-shadow: inset 0 0 0 1px var(--border);
+    }
+
+    .badge-status-dropped {
+      background: var(--warning-soft);
+      color: var(--warning);
+    }
+
+    .record-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.81rem;
+      color: var(--text-muted);
+    }
+
+    .stars-display {
+      color: var(--star);
+      letter-spacing: 1px;
+      font-size: 0.9rem;
+    }
+
+    .stars-unrated {
+      color: var(--text-muted);
+      font-size: 0.8rem;
+    }
+
+    .record-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Calendar */
+    .calendar-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .calendar-month-label {
+      font-weight: 700;
+      font-size: 1rem;
+    }
+
+    .calendar-weekdays,
+    .calendar-days {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 4px;
+    }
+
+    .calendar-weekdays div {
+      text-align: center;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      padding: 4px 0;
+    }
+
+    .cal-day {
+      min-height: 108px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 8px;
+      background: var(--surface);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      justify-content: flex-start;
+      gap: 5px;
+      text-align: left;
+      overflow: hidden;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .cal-day:hover {
+      border-color: var(--primary);
+      background: #f8faff;
+    }
+
+    .cal-day.empty {
+      background: transparent;
+      border-color: transparent;
+      cursor: default;
+    }
+
+    .cal-day.empty:hover {
+      background: transparent;
+      border-color: transparent;
+    }
+
+    .cal-day.selected {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      box-shadow: inset 0 0 0 1px var(--primary);
+    }
+
+    .cal-day.today .cal-num {
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    .cal-day-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+
+    .cal-num {
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .cal-count {
+      font-size: 0.69rem;
+      font-weight: 700;
+      color: var(--primary);
+      background: var(--primary-soft);
+      padding: 1px 6px;
+      border-radius: 999px;
+    }
+
+    .cal-events {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+    }
+
+    .cal-event {
+      font-size: 0.74rem;
+      font-weight: 600;
+      line-height: 1.3;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      line-clamp: 2;
+      overflow: hidden;
+      overflow-wrap: anywhere;
+    }
+
+    .cal-event-type {
+      font-size: 0.68rem;
+      font-weight: 500;
+      opacity: 0.85;
+      white-space: nowrap;
+    }
+
+    .cal-event-type::before {
+      content: " (";
+    }
+
+    .cal-event-type::after {
+      content: ")";
+    }
+    .cal-event.dropped {
+      background: var(--warning-soft);
+      color: var(--warning);
+    }
+
+    .cal-more {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      padding-left: 2px;
+    }
+
+    .selected-date-box {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .selected-date-box h3 {
+      margin: 0 0 8px;
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 26px 14px;
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 480px;
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.2);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .modal-header h2 {
+      margin: 0;
+      font-size: 1.1rem;
+    }
+
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 18px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      background: #1e293b;
+      color: #ffffff;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 0.86rem;
+      font-weight: 500;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 60;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Admin / GitHub Sync */
+    .main-grid.read-only {
+      grid-template-columns: 1fr;
+    }
+
+    .sync-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 30px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .sync-status.syncing {
+      color: var(--warning);
+    }
+
+    .sync-status.ok {
+      color: var(--success);
+    }
+
+    .sync-status.error {
+      color: var(--danger);
+    }
+
+    .admin-note {
+      margin: 0 0 14px;
+      font-size: 0.83rem;
+      line-height: 1.65;
+      color: var(--text-muted);
+    }
+
+    .admin-note code {
+      background: var(--surface-muted);
+      padding: 1px 5px;
+      border-radius: 5px;
+      font-size: 0.79rem;
+    }
+
+    .admin-state {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 12px;
+      padding: 8px 11px;
+      border-radius: var(--radius-sm);
+      background: var(--success-soft);
+      color: var(--success);
+      font-size: 0.83rem;
+      font-weight: 600;
+    }
+
+    .admin-error {
+      min-height: 1.1em;
+      margin: 8px 0 0;
+      font-size: 0.81rem;
+      font-weight: 600;
+      color: var(--danger);
+    }
+
+    @media (max-width: 960px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+      .stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 540px) {
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+      .stats-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+      .calendar-days,
+      .calendar-weekdays {
+        gap: 2px;
+      }
+      .cal-day {
+        min-height: 84px;
+        padding: 4px 2px;
+        gap: 3px;
+        border-radius: 8px;
+      }
+      .cal-num {
+        font-size: 0.74rem;
+      }
+      .cal-count {
+        font-size: 0.62rem;
+        padding: 0 4px;
+      }
+      .cal-event {
+        display: block;
+        font-size: 0.58rem;
+        line-height: 1.25;
+        padding: 1px 2px;
+        border-radius: 4px;
+      }
+      .cal-event-title,
+      .cal-event-type {
+        display: block;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .cal-event-type {
+        font-size: 0.54rem;
+      }
+      .cal-event-type::before,
+      .cal-event-type::after {
+        content: "";
+      }
+      .cal-more {
+        font-size: 0.6rem;
+        padding-left: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <header class="header">
+      <div class="header-title">
+        <h1>📺 Watchlist</h1>
+        <p>작품별 별점, 시청 날짜 및 시청 상태를 한곳에서 관리합니다.</p>
+      </div>
+      <div class="header-actions">
+        <span class="sync-status" id="syncStatus" aria-live="polite"></span>
+        <button type="button" class="btn btn-secondary btn-sm" id="adminBtn">🔒 관리자</button>
+        <button type="button" class="btn btn-secondary btn-sm" id="logoutBtn" hidden>로그아웃</button>
+        <button type="button" class="btn btn-secondary btn-sm" id="exportJsonBtn">JSON 내보내기</button>
+        <button type="button" class="btn btn-secondary btn-sm" id="importJsonBtn" hidden>JSON 가져오기</button>
+        <input type="file" id="importFileInput" accept=".json,application/json" style="display:none;" />
+      </div>
+    </header>
+
+    <section class="stats-grid" aria-label="시청 통계">
+      <div class="stat-card">
+        <div class="stat-label">전체 등록 작품</div>
+        <div class="stat-value" id="statTotal">0</div>
+        <div class="stat-sub" id="statTypeBreakdown">드라마 0 · 애니 0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">시청 완료</div>
+        <div class="stat-value" id="statDone">0</div>
+        <div class="stat-sub">완료된 작품 수</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">중도 하차</div>
+        <div class="stat-value" id="statDropped">0</div>
+        <div class="stat-sub">목록에 별도 표시</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">달력 기록 날짜</div>
+        <div class="stat-value" id="statDated">0</div>
+        <div class="stat-sub">시청 날짜가 등록된 작품</div>
+      </div>
+    </section>
+
+    <!-- Full-Width Calendar -->
+    <section class="panel calendar-panel" aria-labelledby="calendarTitle">
+      <h2 class="panel-title" id="calendarTitle">
+        <span>월간 시청 달력</span>
+        <span class="hint">시청 날짜가 있는 작품만 제목과 함께 표시</span>
+      </h2>
+
+      <div class="calendar-header">
+        <button type="button" class="btn btn-secondary btn-sm" id="prevMonthBtn">◀ 이전 달</button>
+        <div class="calendar-month-label" id="calendarMonthLabel"></div>
+        <button type="button" class="btn btn-secondary btn-sm" id="nextMonthBtn">다음 달 ▶</button>
+      </div>
+
+      <div class="calendar-weekdays">
+        <div>일</div><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div>토</div>
+      </div>
+      <div class="calendar-days" id="calendarDays"></div>
+
+      <div class="selected-date-box" id="selectedDateBox">
+        <h3 id="selectedDateTitle">날짜를 선택하세요</h3>
+        <div id="selectedDateRecords">
+          <div class="empty-state">달력에서 날짜를 클릭하면 해당 날짜에 본 작품을 확인할 수 있습니다.</div>
+        </div>
+      </div>
+    </section>
+
+    <div class="main-grid read-only" id="mainGrid">
+      <div id="addPanelWrap" hidden>
+        <!-- Add Form -->
+        <section class="panel" aria-labelledby="addFormTitle">
+          <h2 class="panel-title" id="addFormTitle">
+            <span>새 작품 기록 추가</span>
+            <span class="hint"><code>/</code>로 구분해 여러 작품 일괄 등록 가능</span>
+          </h2>
+          <form id="addRecordForm">
+            <div class="form-grid">
+              <div class="form-group full">
+                <label for="titleInput">작품 제목 <span class="hint">(예: 너의 이름은 / 기생수 / 룩백)</span></label>
+                <input type="text" id="titleInput" placeholder="작품 제목을 입력하세요 (여러 개는 / 로 구분)" required />
+              </div>
+
+              <div class="form-group">
+                <label for="typeInput">작품 종류</label>
+                <select id="typeInput">
+                  <option value="애니메이션">애니메이션</option>
+                  <option value="드라마">드라마</option>
+                  <option value="영화">영화</option>
+                  <option value="예능/다큐">예능/다큐</option>
+                  <option value="기타">기타</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="statusInput">시청 상태</label>
+                <select id="statusInput">
+                  <option value="시청 완료">시청 완료</option>
+                  <option value="시청 중">시청 중</option>
+                  <option value="시청 예정">시청 예정</option>
+                  <option value="중도 하차">중도 하차</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label>별점</label>
+                <div class="star-picker" id="addStarPicker">
+                  <button type="button" class="star-btn" data-star="1" aria-label="별 1개">★</button>
+                  <button type="button" class="star-btn" data-star="2" aria-label="별 2개">★</button>
+                  <button type="button" class="star-btn" data-star="3" aria-label="별 3개">★</button>
+                  <button type="button" class="star-btn" data-star="4" aria-label="별 4개">★</button>
+                  <button type="button" class="star-btn" data-star="5" aria-label="별 5개">★</button>
+                  <button type="button" class="star-clear-btn" id="addStarClearBtn">미지정</button>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="dateInput">시청 날짜 <span class="hint">(모르면 비워두기)</span></label>
+                <input type="date" id="dateInput" />
+              </div>
+
+              <div class="form-group full">
+                <button type="submit" class="btn btn-primary">작품 등록하기</button>
+              </div>
+            </div>
+          </form>
+        </section>
+
+      </div>
+      <div>
+        <!-- Record List -->
+        <section class="panel" aria-labelledby="listTitle">
+          <h2 class="panel-title" id="listTitle">
+            <span>작품 목록</span>
+            <span class="hint" id="filteredCountLabel">0개 표시 중</span>
+          </h2>
+
+          <div class="tabs" id="typeTabs" role="tablist" aria-label="작품 종류 분류">
+            <button type="button" class="tab-btn active" data-type="전체">전체</button>
+            <button type="button" class="tab-btn" data-type="드라마">드라마</button>
+            <button type="button" class="tab-btn" data-type="애니메이션">애니메이션</button>
+            <button type="button" class="tab-btn" data-type="영화">영화</button>
+            <button type="button" class="tab-btn" data-type="예능/다큐">예능/다큐</button>
+            <button type="button" class="tab-btn" data-type="기타">기타</button>
+          </div>
+
+          <div class="filter-bar">
+            <input type="text" id="searchInput" placeholder="작품명 또는 시청 날짜 검색..." />
+            <select id="statusFilter" aria-label="시청 상태 필터">
+              <option value="전체">모든 상태</option>
+              <option value="시청 완료">시청 완료</option>
+              <option value="시청 중">시청 중</option>
+              <option value="시청 예정">시청 예정</option>
+              <option value="중도 하차">중도 하차</option>
+            </select>
+            <select id="ratingFilter" aria-label="별점 필터">
+              <option value="전체">모든 별점</option>
+              <option value="5">5점 (★★★★★)</option>
+              <option value="4">4점 (★★★★)</option>
+              <option value="3">3점 (★★★)</option>
+              <option value="2">2점 (★★)</option>
+              <option value="1">1점 (★)</option>
+              <option value="미지정">미지정</option>
+            </select>
+            <select id="sortSelect" aria-label="정렬">
+              <option value="dateDesc">시청 날짜 최신순</option>
+              <option value="ratingDesc">별점 높은순</option>
+              <option value="titleAsc">제목 가나다순</option>
+              <option value="createdDesc">최근 등록순</option>
+            </select>
+          </div>
+
+          <div class="record-list" id="recordList"></div>
+        </section>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Edit Modal -->
+  <div class="modal-backdrop" id="editModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="editModalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="editModalTitle">작품 기록 수정</h2>
+        <button type="button" class="btn btn-secondary btn-sm" id="closeEditModalBtn">닫기</button>
+      </div>
+      <form id="editRecordForm">
+        <input type="hidden" id="editIdInput" />
+        <div class="form-grid">
+          <div class="form-group full">
+            <label for="editTitleInput">작품 제목</label>
+            <input type="text" id="editTitleInput" required />
+          </div>
+          <div class="form-group">
+            <label for="editTypeInput">작품 종류</label>
+            <select id="editTypeInput">
+              <option value="애니메이션">애니메이션</option>
+              <option value="드라마">드라마</option>
+              <option value="영화">영화</option>
+              <option value="예능/다큐">예능/다큐</option>
+              <option value="기타">기타</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="editStatusInput">시청 상태</label>
+            <select id="editStatusInput">
+              <option value="시청 완료">시청 완료</option>
+              <option value="시청 중">시청 중</option>
+              <option value="시청 예정">시청 예정</option>
+              <option value="중도 하차">중도 하차</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>별점</label>
+            <div class="star-picker" id="editStarPicker">
+              <button type="button" class="star-btn" data-star="1" aria-label="별 1개">★</button>
+              <button type="button" class="star-btn" data-star="2" aria-label="별 2개">★</button>
+              <button type="button" class="star-btn" data-star="3" aria-label="별 3개">★</button>
+              <button type="button" class="star-btn" data-star="4" aria-label="별 4개">★</button>
+              <button type="button" class="star-btn" data-star="5" aria-label="별 5개">★</button>
+              <button type="button" class="star-clear-btn" id="editStarClearBtn">미지정</button>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="editDateInput">시청 날짜</label>
+            <input type="date" id="editDateInput" />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" id="clearEditDateBtn">날짜 비우기</button>
+          <button type="submit" class="btn btn-primary">저장하기</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Admin Token Modal -->
+  <div class="modal-backdrop" id="adminModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="adminModalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="adminModalTitle">🔒 관리자 잠금 해제</h2>
+        <button type="button" class="btn btn-secondary btn-sm" id="closeAdminModalBtn">닫기</button>
+      </div>
+      <form id="adminTokenForm">
+        <p class="admin-note">
+          관리자 비밀번호를 입력하면 이 브라우저에서만 기록을 추가·수정·삭제할 수 있습니다.
+          잠금이 풀린 키는 이 브라우저의 <code>localStorage</code>에만 저장되고, GitHub API 호출에만 사용됩니다.
+        </p>
+        <div class="admin-state" id="adminConnectedState" hidden>✅ 관리자 모드 활성화됨</div>
+        <div class="form-group full">
+          <label for="tokenInput">관리자 비밀번호</label>
+          <input type="password" id="tokenInput" autocomplete="current-password" spellcheck="false" placeholder="관리자 비밀번호를 입력하세요" />
+        </div>
+        <p class="admin-error" id="adminError"></p>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" id="logoutBtnModal" hidden>로그아웃</button>
+          <button type="submit" class="btn btn-primary" id="adminConnectBtn">잠금 해제</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      const OWNER = 'Tokyo-Flash';
+      const REPO = 'viewing-log';
+      const FILE_PATH = 'data.json';
+      const API_BASE = `https://api.github.com/repos/${OWNER}/${REPO}`;
+      const CONTENTS_URL = `${API_BASE}/contents/${FILE_PATH}`;
+      const TOKEN_KEY = 'viewing_log_gh_token';
+      const PENDING_DRAFT_KEY = 'viewing_log_pending_draft';
+
+      // 관리자 잠금 상자 — PBKDF2-SHA256(250,000회) + AES-256-GCM으로 감싼 관리자 키.
+      // 이 파일에는 암호문만 들어 있다. 관리자 비밀번호 없이는 열리지 않는다.
+      const ADMIN_BOX = {"salt":"IrwvNdJ17KR1Pt/VyCOZKg==","iv":"MR8KouSVL6rzso7+","data":"zipzRmj5chAQtsY6SK8foIYNBjp2E8rZoX6O+yb2c4Ru3X78A1TRm/JgEwmVk9utWry1IqYD+US+5jDsT5rSymwE04QfuDzkN6ng5H400NwVh5+0RMMpVYuuorluvQFS9C2Xt5ZLiOCVzffIZw==","iterations":250000};
+
+      function b64ToBytes(b64) {
+        const bin = window.atob(b64);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i += 1) bytes[i] = bin.charCodeAt(i);
+        return bytes;
+      }
+
+      // 관리자 비밀번호로 잠금 상자를 연다. 비밀번호가 틀리면 AES-GCM 복호화 단계에서 실패한다.
+      async function decryptAdminBox(password) {
+        const subtle = window.crypto && window.crypto.subtle;
+        if (!subtle) {
+          throw new Error('이 브라우저에서는 관리자 잠금을 열 수 없습니다. (HTTPS 연결 필요)');
+        }
+        const baseKey = await subtle.importKey(
+          'raw',
+          new TextEncoder().encode(password),
+          'PBKDF2',
+          false,
+          ['deriveKey']
+        );
+        const key = await subtle.deriveKey(
+          { name: 'PBKDF2', salt: b64ToBytes(ADMIN_BOX.salt), iterations: ADMIN_BOX.iterations, hash: 'SHA-256' },
+          baseKey,
+          { name: 'AES-GCM', length: 256 },
+          false,
+          ['decrypt']
+        );
+        let plain;
+        try {
+          plain = await subtle.decrypt({ name: 'AES-GCM', iv: b64ToBytes(ADMIN_BOX.iv) }, key, b64ToBytes(ADMIN_BOX.data));
+        } catch (e) {
+          throw new Error('비밀번호가 올바르지 않습니다.');
+        }
+        return new TextDecoder().decode(plain).trim();
+      }
+
+      // 예전 데이터(티어 표기)를 가져올 때만 별점으로 변환한다. 새 기록에는 티어를 저장하지 않는다.
+      const LEGACY_TIER_TO_RATING = {
+        '0티어': 5,
+        '1티어': 4,
+        '2티어': 3,
+        '3티어': 2,
+        '4티어': 1,
+        '미지정': null
+      };
+
+      const STATUS_OPTIONS = ['시청 완료', '시청 중', '시청 예정', '중도 하차'];
+      const STATUS_BADGE_CLASS = {
+        '시청 완료': 'badge-status-done',
+        '시청 중': 'badge-status-watching',
+        '시청 예정': 'badge-status-planned',
+        '중도 하차': 'badge-status-dropped'
+      };
+      const LEGACY_STATUS_MAP = { '감상 완료': '시청 완료' };
+
+      function normalizeStatus(status, dropped) {
+        if (status === '중도 하차' || dropped === true) return '중도 하차';
+        if (STATUS_OPTIONS.indexOf(status) !== -1) return status;
+        if (LEGACY_STATUS_MAP[status]) return LEGACY_STATUS_MAP[status];
+        return '시청 완료';
+      }
+
+      function statusBadgeClass(status) {
+        return STATUS_BADGE_CLASS[status] || STATUS_BADGE_CLASS['시청 완료'];
+      }
+
+      // 달력 칸에서는 긴 이름을 줄여 쓴다. (애니메이션 → 애니)
+      const TYPE_SHORT_LABEL = { '애니메이션': '애니' };
+      const TYPE_CLASS = {
+        '애니메이션': 'type-anime',
+        '드라마': 'type-drama',
+        '영화': 'type-movie',
+        '예능/다큐': 'type-variety',
+        '기타': 'type-etc'
+      };
+
+      function typeLabel(type) {
+        return TYPE_SHORT_LABEL[type] || type;
+      }
+
+      function typeClass(type) {
+        return TYPE_CLASS[type] || TYPE_CLASS['기타'];
+      }
+
+      let records = [];
+      let fileSha = null;
+      let adminToken = '';
+      let isAdmin = false;
+      let syncing = false;
+      let isLoadingData = false;
+      let dataLoaded = false;
+      let loadError = '';
+      let syncStatusTimer = null;
+      let selectedType = '전체';
+      let calendarYear = new Date().getFullYear();
+      let calendarMonth = new Date().getMonth(); // 0-11
+      let selectedDate = '';
+
+      function safeGetStorage(key) {
+        try {
+          return window.localStorage.getItem(key);
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function safeSetStorage(key, val) {
+        try {
+          window.localStorage.setItem(key, val);
+          return true;
+        } catch (e) {
+          return false;
+        }
+      }
+
+      function safeRemoveStorage(key) {
+        try {
+          window.localStorage.removeItem(key);
+        } catch (e) {}
+      }
+
+      function generateId() {
+        return 'rec_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
+      }
+
+      function isValidDateStr(str) {
+        return typeof str === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(str.trim());
+      }
+
+      // 별점(1~5) 또는 null만 쓴다. rating이 없고 예전 tier 값만 있으면 별점으로 변환한다.
+      function normalizeRating(raw) {
+        const ratingInput = raw.rating;
+        if (ratingInput !== null && ratingInput !== undefined && ratingInput !== '') {
+          const numRating = Number(ratingInput);
+          if (Number.isInteger(numRating) && numRating >= 1 && numRating <= 5) return numRating;
+        }
+        const legacyTier = typeof raw.tier === 'string' ? raw.tier.trim() : '';
+        if (legacyTier && Object.prototype.hasOwnProperty.call(LEGACY_TIER_TO_RATING, legacyTier)) {
+          return LEGACY_TIER_TO_RATING[legacyTier];
+        }
+        return null;
+      }
+
+      function normalizeRecord(raw, idx) {
+        if (!raw || typeof raw !== 'object') return null;
+        const title = String(raw.title || raw.name || '').trim();
+        if (!title) return null;
+
+        const type = String(raw.type || raw.category || raw.genre || '기타').trim() || '기타';
+        const rawDate = String(raw.watchDate || raw.date || '').trim();
+        const watchDate = isValidDateStr(rawDate) ? rawDate : '';
+        const watchPeriod = String(raw.watchPeriod || raw.period || '').trim();
+        const status = normalizeStatus(raw.status, raw.dropped);
+        const rating = normalizeRating(raw);
+
+        return {
+          id: raw.id || generateId() + '_' + idx,
+          title,
+          type,
+          watchPeriod,
+          watchDate,
+          rating,
+          status,
+          createdAt: Number(raw.createdAt) || Date.now() - idx
+        };
+      }
+
+      // ---------- GitHub 동기화 ----------
+      function authHeaders(extra) {
+        const headers = Object.assign({ Accept: 'application/vnd.github+json' }, extra || {});
+        if (adminToken) headers.Authorization = `Bearer ${adminToken}`;
+        return headers;
+      }
+
+      // 원본 data.json을 GitHub API에서 직접 읽는다 (Pages 리빌드 대기 없이 최신 반영)
+      async function fetchDataFromApi() {
+        const res = await fetch(`${CONTENTS_URL}?t=${Date.now()}`, {
+          headers: authHeaders({ Accept: 'application/vnd.github.raw+json' }),
+          cache: 'no-store'
+        });
+        if (!res.ok) throw new Error(`GitHub API ${res.status}`);
+        const text = await res.text();
+        const parsed = JSON.parse(text);
+        if (!Array.isArray(parsed)) throw new Error('data.json 형식이 올바르지 않습니다.');
+        return parsed;
+      }
+
+      // API 실패·호출 제한 시 GitHub Pages 정적 파일로 대체
+      async function fetchDataFromPages() {
+        const res = await fetch(`./data.json?t=${Date.now()}`, { cache: 'no-store' });
+        if (!res.ok) throw new Error(`data.json ${res.status}`);
+        const parsed = await res.json();
+        if (!Array.isArray(parsed)) throw new Error('data.json 형식이 올바르지 않습니다.');
+        return parsed;
+      }
+
+      async function fetchRemoteSha() {
+        const res = await fetch(`${CONTENTS_URL}?t=${Date.now()}`, {
+          headers: authHeaders(),
+          cache: 'no-store'
+        });
+        if (!res.ok) throw new Error(`data.json 정보를 가져오지 못했습니다 (${res.status})`);
+        const data = await res.json();
+        if (!data || !data.sha) throw new Error('data.json의 SHA를 확인할 수 없습니다.');
+        fileSha = data.sha;
+        return fileSha;
+      }
+
+      function utf8ToBase64(text) {
+        const bytes = new TextEncoder().encode(text);
+        let binary = '';
+        const chunkSize = 0x8000;
+        for (let i = 0; i < bytes.length; i += chunkSize) {
+          binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunkSize));
+        }
+        return btoa(binary);
+      }
+
+      async function pushRecordsToGitHub() {
+        if (!adminToken) throw new Error('관리자 토큰이 없습니다.');
+        const content = utf8ToBase64(JSON.stringify(records, null, 2) + '\n');
+        const bodyFor = (sha) =>
+          JSON.stringify({
+            message: `Watchlist 동기화 (${records.length}개)`,
+            content,
+            branch: 'main',
+            ...(sha ? { sha } : {})
+          });
+        const send = (sha) =>
+          fetch(CONTENTS_URL, {
+            method: 'PUT',
+            headers: authHeaders({ 'Content-Type': 'application/json' }),
+            body: bodyFor(sha)
+          });
+
+        let sha = fileSha || (await fetchRemoteSha());
+        let res = await send(sha);
+
+        if (res.status === 409) {
+          // SHA 충돌: 최신 SHA를 다시 받아 한 번만 재시도
+          sha = await fetchRemoteSha();
+          res = await send(sha);
+        }
+
+        if (!res.ok) {
+          let detail = `HTTP ${res.status}`;
+          try {
+            const errBody = await res.json();
+            if (errBody && errBody.message) detail = `${res.status} · ${errBody.message}`;
+          } catch (e) {}
+          throw new Error(detail);
+        }
+
+        const data = await res.json();
+        if (data && data.content && data.content.sha) fileSha = data.content.sha;
+        return data;
+      }
+
+      function setSyncStatus(state, detail) {
+        const el = document.getElementById('syncStatus');
+        if (!el) return;
+        clearTimeout(syncStatusTimer);
+        el.classList.remove('syncing', 'ok', 'error');
+        el.textContent = '';
+        if (state === 'syncing') {
+          el.textContent = '동기화 중...';
+          el.classList.add('syncing');
+        } else if (state === 'done') {
+          el.textContent = 'GitHub에 저장 완료!';
+          el.classList.add('ok');
+          syncStatusTimer = setTimeout(() => {
+            el.textContent = '';
+            el.classList.remove('ok');
+          }, 5000);
+        } else if (state === 'error') {
+          el.textContent = `저장 실패 — ${detail || '오류가 발생했습니다'}`;
+          el.classList.add('error');
+          const retry = document.createElement('button');
+          retry.type = 'button';
+          retry.className = 'btn btn-secondary btn-sm';
+          retry.id = 'retrySyncBtn';
+          retry.textContent = '다시 저장';
+          el.appendChild(retry);
+        }
+      }
+
+      function updateAdminUi() {
+        document.body.classList.toggle('admin-mode', isAdmin);
+        document.body.classList.toggle('read-only', !isAdmin);
+        document.getElementById('mainGrid').classList.toggle('read-only', !isAdmin);
+        document.getElementById('addPanelWrap').hidden = !isAdmin;
+        document.getElementById('importJsonBtn').hidden = !isAdmin;
+        document.getElementById('logoutBtn').hidden = !isAdmin;
+        const adminBtn = document.getElementById('adminBtn');
+        adminBtn.textContent = !isAdmin ? '🔒 관리자' : syncing ? '🔓 관리자 (동기화 중)' : '🔓 관리자';
+        adminBtn.title = isAdmin ? '관리자 모드가 켜져 있습니다. 기록 변경은 GitHub에 자동 저장됩니다.' : '관리자 비밀번호로 관리자 모드를 엽니다.';
+      }
+
+      async function commitToGitHub(label) {
+        if (!isAdmin) {
+          renderAll();
+          showToast('관리자 모드에서만 기록을 변경할 수 있습니다.');
+          return false;
+        }
+        if (!dataLoaded) {
+          renderAll();
+          showToast('기록을 불러오지 못해 저장할 수 없습니다. 페이지를 새로고침해 주세요.');
+          return false;
+        }
+        renderAll();
+        const draftSaved = safeSetStorage(PENDING_DRAFT_KEY, JSON.stringify(records));
+        syncing = true;
+        updateAdminUi();
+        setSyncStatus('syncing');
+        try {
+          await pushRecordsToGitHub();
+          safeRemoveStorage(PENDING_DRAFT_KEY);
+          setSyncStatus('done');
+          showToast(`${label} · GitHub에 저장 완료!`);
+          return true;
+        } catch (err) {
+          const detail = draftSaved
+            ? '변경 내용은 이 기기에 임시 보관됨'
+            : '임시 보관에도 실패함. 페이지를 닫지 마세요';
+          setSyncStatus('error', detail);
+          showToast(`GitHub 저장 실패: ${detail}`);
+          return false;
+        } finally {
+          syncing = false;
+          updateAdminUi();
+        }
+      }
+
+      async function loadRecords() {
+        isLoadingData = true;
+        loadError = '';
+        renderAll();
+        try {
+          let raw;
+          try {
+            raw = await fetchDataFromApi();
+          } catch (apiErr) {
+            raw = await fetchDataFromPages();
+          }
+          records = raw.map((item, idx) => normalizeRecord(item, idx)).filter(Boolean);
+          const pendingDraft = safeGetStorage(PENDING_DRAFT_KEY);
+          if (pendingDraft) {
+            try {
+              const draftRecords = JSON.parse(pendingDraft);
+              if (Array.isArray(draftRecords) && window.confirm('이전에 GitHub 저장에 실패한 변경 내용이 이 기기에 남아 있습니다. 복구할까요?')) {
+                records = draftRecords.map((item, idx) => normalizeRecord(item, idx)).filter(Boolean);
+                showToast('저장하지 못한 변경 내용을 복구했습니다. 다시 저장해 주세요.');
+              } else {
+                safeRemoveStorage(PENDING_DRAFT_KEY);
+              }
+            } catch (e) {
+              safeRemoveStorage(PENDING_DRAFT_KEY);
+            }
+          }
+          dataLoaded = true;
+        } catch (err) {
+          records = [];
+          dataLoaded = false;
+          loadError = err && err.message ? err.message : '알 수 없는 오류';
+        } finally {
+          isLoadingData = false;
+          renderAll();
+        }
+      }
+
+      function showToast(msg) {
+        const toast = document.getElementById('toast');
+        toast.textContent = msg;
+        toast.classList.add('show');
+        clearTimeout(showToast._timer);
+        showToast._timer = setTimeout(() => toast.classList.remove('show'), 2600);
+      }
+
+      function setPickerRating(pickerEl, rating) {
+        const value = Number.isInteger(rating) && rating >= 1 && rating <= 5 ? rating : 0;
+        pickerEl.dataset.rating = value ? String(value) : '';
+        pickerEl.querySelectorAll('.star-btn').forEach((btn) => {
+          const s = Number(btn.dataset.star);
+          btn.classList.toggle('active', s <= value);
+        });
+      }
+
+      function getPickerRating(pickerEl) {
+        const value = Number(pickerEl.dataset.rating);
+        return Number.isInteger(value) && value >= 1 && value <= 5 ? value : null;
+      }
+
+      function setupStarPicker(pickerEl, clearBtnEl) {
+        pickerEl.querySelectorAll('.star-btn').forEach((btn) => {
+          btn.addEventListener('click', () => setPickerRating(pickerEl, Number(btn.dataset.star)));
+        });
+        clearBtnEl.addEventListener('click', () => setPickerRating(pickerEl, null));
+        setPickerRating(pickerEl, null);
+      }
+
+      function parsePeriodScore(periodStr) {
+        if (!periodStr) return 0;
+        const m = periodStr.match(/^(\d{4})(?:[.\-/](\d{1,2}))?/);
+        if (!m) return 0;
+        const y = Number(m[1]);
+        const mo = m[2] ? Number(m[2]) : 0;
+        return y * 100 + mo;
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      // 카드에 보여줄 시청 날짜: 정확한 날짜가 있으면 그 날짜, 없으면 기록된 연·월을 날짜로 표시
+      function formatWatchDate(r) {
+        if (isValidDateStr(r.watchDate)) return `날짜: ${escapeHtml(r.watchDate)}`;
+        if (r.watchPeriod) return `날짜: ${escapeHtml(r.watchPeriod)}`;
+        return '날짜 미지정';
+      }
+
+      // 정렬용 점수: 정확한 날짜가 있으면 일 단위, 없으면 연·월 단위를 같은 자릿수로 맞춘다
+      function watchDateScore(r) {
+        if (isValidDateStr(r.watchDate)) {
+          const parts = r.watchDate.split('-').map(Number);
+          return parts[0] * 10000 + parts[1] * 100 + parts[2];
+        }
+        const p = parsePeriodScore(r.watchPeriod);
+        if (!p) return 0;
+        return Math.floor(p / 100) * 10000 + (p % 100) * 100;
+      }
+
+      function renderStarsHtml(rating) {
+        if (!rating) {
+          return '<span class="stars-unrated">별점 미지정</span>';
+        }
+        return `<span class="stars-display" aria-label="별점 ${rating}점">${'★'.repeat(rating)}</span>`;
+      }
+
+      function renderStats() {
+        const total = records.length;
+        const dramaCount = records.filter((r) => r.type === '드라마').length;
+        const aniCount = records.filter((r) => r.type === '애니메이션').length;
+        const doneCount = records.filter((r) => r.status === '시청 완료').length;
+        const droppedCount = records.filter((r) => r.status === '중도 하차').length;
+        const datedCount = records.filter((r) => isValidDateStr(r.watchDate)).length;
+
+        document.getElementById('statTotal').textContent = String(total);
+        document.getElementById('statTypeBreakdown').textContent = `드라마 ${dramaCount} · 애니 ${aniCount}`;
+        document.getElementById('statDone').textContent = String(doneCount);
+        document.getElementById('statDropped').textContent = String(droppedCount);
+        document.getElementById('statDated').textContent = String(datedCount);
+      }
+
+      function getFilteredRecords() {
+        const query = document.getElementById('searchInput').value.trim().toLowerCase();
+        const statusFilter = document.getElementById('statusFilter').value;
+        const ratingFilter = document.getElementById('ratingFilter').value;
+        const sortBy = document.getElementById('sortSelect').value;
+
+        const filtered = records.filter((r) => {
+          if (selectedType !== '전체' && r.type !== selectedType) return false;
+          if (statusFilter !== '전체' && r.status !== statusFilter) return false;
+          if (ratingFilter === '미지정') {
+            if (r.rating !== null) return false;
+          } else if (ratingFilter !== '전체' && String(r.rating) !== ratingFilter) {
+            return false;
+          }
+          if (query) {
+            const hay = `${r.title} ${r.watchPeriod} ${r.watchDate} ${r.type}`.toLowerCase();
+            if (!hay.includes(query)) return false;
+          }
+          return true;
+        });
+
+        filtered.sort((a, b) => {
+          if (sortBy === 'dateDesc') {
+            const diff = watchDateScore(b) - watchDateScore(a);
+            if (diff !== 0) return diff;
+            return b.createdAt - a.createdAt;
+          }
+          if (sortBy === 'ratingDesc') {
+            const diff = (b.rating || 0) - (a.rating || 0);
+            if (diff !== 0) return diff;
+            return a.title.localeCompare(b.title, 'ko');
+          }
+          if (sortBy === 'titleAsc') {
+            return a.title.localeCompare(b.title, 'ko');
+          }
+          return b.createdAt - a.createdAt;
+        });
+
+        return filtered;
+      }
+
+      function renderRecordList() {
+        const listEl = document.getElementById('recordList');
+        if (isLoadingData) {
+          document.getElementById('filteredCountLabel').textContent = '불러오는 중';
+          listEl.innerHTML = '<div class="empty-state">기록을 불러오는 중입니다…</div>';
+          return;
+        }
+        if (loadError) {
+          document.getElementById('filteredCountLabel').textContent = '0개 표시 중';
+          listEl.innerHTML = `<div class="empty-state">기록을 불러오지 못했습니다.<br><span style="font-size:0.78rem;">${escapeHtml(loadError)}</span><br><br><button type="button" class="btn btn-secondary btn-sm" id="retryLoadBtn">다시 시도</button></div>`;
+          return;
+        }
+        const filtered = getFilteredRecords();
+        document.getElementById('filteredCountLabel').textContent = `${filtered.length}개 표시 중`;
+
+        if (filtered.length === 0) {
+          listEl.innerHTML = '<div class="empty-state">조건에 맞는 작품이 없습니다.</div>';
+          return;
+        }
+
+        listEl.innerHTML = filtered.map((r) => {
+          const isDropped = r.status === '중도 하차';
+          const statusClass = statusBadgeClass(r.status);
+          const dateText = formatWatchDate(r);
+
+          return `
+            <article class="record-card ${isDropped ? 'dropped' : ''}" data-id="${escapeHtml(r.id)}">
+              <div class="record-main">
+                <div class="record-title-row">
+                  <span class="record-title">${escapeHtml(r.title)}</span>
+                  <span class="badge badge-type ${typeClass(r.type)}">${escapeHtml(r.type)}</span>
+                  <span class="badge ${statusClass}">${escapeHtml(r.status)}</span>
+                </div>
+                <div class="record-meta">
+                  ${renderStarsHtml(r.rating)}
+                  <span>· ${dateText}</span>
+                </div>
+              </div>
+              ${isAdmin ? `<div class="record-actions">
+                <button type="button" class="btn btn-secondary btn-sm edit-btn" data-id="${escapeHtml(r.id)}">수정</button>
+                <button type="button" class="btn btn-danger-ghost delete-btn" data-id="${escapeHtml(r.id)}">삭제</button>
+              </div>` : ''}
+            </article>
+          `;
+        }).join('');
+      }
+
+      function renderCalendar() {
+        const labelEl = document.getElementById('calendarMonthLabel');
+        const daysEl = document.getElementById('calendarDays');
+        labelEl.textContent = `${calendarYear}년 ${calendarMonth + 1}월`;
+
+        const firstDay = new Date(calendarYear, calendarMonth, 1).getDay();
+        const daysInMonth = new Date(calendarYear, calendarMonth + 1, 0).getDate();
+        const today = new Date();
+        const todayStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+
+        // Group ONLY records with exact valid watchDate
+        const dateMap = {};
+        records.forEach((r) => {
+          if (isValidDateStr(r.watchDate)) {
+            if (!dateMap[r.watchDate]) dateMap[r.watchDate] = [];
+            dateMap[r.watchDate].push(r);
+          }
+        });
+
+        let html = '';
+        for (let i = 0; i < firstDay; i++) {
+          html += '<div class="cal-day empty"></div>';
+        }
+
+        for (let day = 1; day <= daysInMonth; day++) {
+          const dateStr = `${calendarYear}-${String(calendarMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+          const items = dateMap[dateStr] || [];
+          const isSelected = selectedDate === dateStr;
+          const isToday = todayStr === dateStr;
+          const visibleItems = items.slice(0, 3);
+          const eventsHtml = visibleItems.map((it) =>
+            `<div class="cal-event ${typeClass(it.type)}${it.status === '중도 하차' ? ' dropped' : ''}" title="${escapeHtml(it.title)} (${escapeHtml(it.type)})"><span class="cal-event-title">${escapeHtml(it.title)}</span><span class="cal-event-type">${escapeHtml(typeLabel(it.type))}</span></div>`
+          ).join('');
+          const moreHtml = items.length > 3 ? `<div class="cal-more">+${items.length - 3}개 더보기</div>` : '';
+          const countHtml = items.length > 0 ? `<span class="cal-count">${items.length}</span>` : '';
+
+          html += `
+            <button type="button" class="cal-day ${isSelected ? 'selected' : ''} ${isToday ? 'today' : ''}" data-date="${dateStr}">
+              <div class="cal-day-top">
+                <span class="cal-num">${day}</span>
+                ${countHtml}
+              </div>
+              <div class="cal-events">${eventsHtml}${moreHtml}</div>
+            </button>
+          `;
+        }
+
+        daysEl.innerHTML = html;
+        renderSelectedDateRecords();
+      }
+
+      function renderSelectedDateRecords() {
+        const titleEl = document.getElementById('selectedDateTitle');
+        const containerEl = document.getElementById('selectedDateRecords');
+
+        if (!selectedDate) {
+          titleEl.textContent = '날짜를 선택하세요';
+          containerEl.innerHTML = '<div class="empty-state">달력에서 날짜를 클릭하면 해당 날짜에 본 작품을 확인할 수 있습니다.</div>';
+          return;
+        }
+
+        titleEl.textContent = `${selectedDate} 작품`;
+        const matched = records.filter((r) => r.watchDate === selectedDate);
+
+        if (matched.length === 0) {
+          containerEl.innerHTML = '<div class="empty-state">이 날짜에 등록된 작품이 없습니다.</div>';
+          return;
+        }
+
+        containerEl.innerHTML = `<div class="record-list">${matched.map((r) => `
+          <div class="record-card ${r.status === '중도 하차' ? 'dropped' : ''}">
+            <div class="record-main">
+              <div class="record-title-row">
+                <span class="record-title">${escapeHtml(r.title)}</span>
+                <span class="badge badge-type ${typeClass(r.type)}">${escapeHtml(r.type)}</span>
+                <span class="badge ${statusBadgeClass(r.status)}">${escapeHtml(r.status)}</span>
+              </div>
+              <div class="record-meta">
+                ${renderStarsHtml(r.rating)}
+                <span>· ${formatWatchDate(r)}</span>
+              </div>
+            </div>
+            ${isAdmin ? `<div class="record-actions">
+              <button type="button" class="btn btn-secondary btn-sm edit-btn" data-id="${escapeHtml(r.id)}">수정</button>
+            </div>` : ''}
+          </div>
+        `).join('')}</div>`;
+      }
+
+      function renderAll() {
+        renderStats();
+        renderRecordList();
+        renderCalendar();
+      }
+
+      function openEditModal(id) {
+        const target = records.find((r) => r.id === id);
+        if (!target) return;
+        document.getElementById('editIdInput').value = target.id;
+        document.getElementById('editTitleInput').value = target.title;
+        document.getElementById('editTypeInput').value = target.type;
+        document.getElementById('editStatusInput').value = target.status;
+        document.getElementById('editDateInput').value = target.watchDate || '';
+        setPickerRating(document.getElementById('editStarPicker'), target.rating);
+        document.getElementById('editModalBackdrop').classList.add('open');
+      }
+
+      function closeEditModal() {
+        document.getElementById('editModalBackdrop').classList.remove('open');
+      }
+
+      // Event Listeners
+      setupStarPicker(document.getElementById('addStarPicker'), document.getElementById('addStarClearBtn'));
+      setupStarPicker(document.getElementById('editStarPicker'), document.getElementById('editStarClearBtn'));
+
+      document.getElementById('addRecordForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const rawTitle = document.getElementById('titleInput').value;
+        const titles = rawTitle.split('/').map((t) => t.trim()).filter(Boolean);
+        if (titles.length === 0) {
+          showToast('작품 제목을 입력해주세요.');
+          return;
+        }
+
+        const type = document.getElementById('typeInput').value;
+        const status = document.getElementById('statusInput').value;
+        const rating = getPickerRating(document.getElementById('addStarPicker'));
+        const rawDate = document.getElementById('dateInput').value.trim();
+        const watchDate = isValidDateStr(rawDate) ? rawDate : '';
+
+        let addedCount = 0;
+        let skippedCount = 0;
+        const now = Date.now();
+
+        titles.forEach((title, idx) => {
+          const duplicate = records.some((r) => r.title.trim() === title && r.type === type);
+          if (duplicate) {
+            skippedCount++;
+            return;
+          }
+          records.unshift({
+            id: generateId() + '_' + idx,
+            title,
+            type,
+            watchPeriod: '',
+            watchDate,
+            rating,
+            status,
+            createdAt: now + idx
+          });
+          addedCount++;
+        });
+
+        if (addedCount === 0) {
+          renderAll();
+          showToast('이미 동일한 종류로 등록된 작품입니다.');
+          return;
+        }
+
+        document.getElementById('titleInput').value = '';
+        document.getElementById('dateInput').value = '';
+
+        if (skippedCount > 0) {
+          showToast(`${addedCount}개 등록 (중복 ${skippedCount}개 제외)`);
+        } else {
+          showToast(`${addedCount}개 작품이 등록되었습니다.`);
+        }
+        commitToGitHub(`${addedCount}개 작품 등록`);
+      });
+
+      document.getElementById('typeTabs').addEventListener('click', (e) => {
+        const btn = e.target.closest('.tab-btn');
+        if (!btn) return;
+        selectedType = btn.dataset.type;
+        document.querySelectorAll('#typeTabs .tab-btn').forEach((b) => b.classList.toggle('active', b === btn));
+        renderRecordList();
+      });
+
+      ['searchInput', 'statusFilter', 'ratingFilter', 'sortSelect'].forEach((id) => {
+        const el = document.getElementById(id);
+        el.addEventListener(id === 'searchInput' ? 'input' : 'change', renderRecordList);
+      });
+
+      document.addEventListener('click', (e) => {
+        if (e.target.closest('#retryLoadBtn')) {
+          loadRecords();
+          return;
+        }
+        if (e.target.closest('#retrySyncBtn')) {
+          commitToGitHub('다시 저장');
+          return;
+        }
+        const editBtn = e.target.closest('.edit-btn');
+        if (editBtn) {
+          openEditModal(editBtn.dataset.id);
+          return;
+        }
+        const delBtn = e.target.closest('.delete-btn');
+        if (delBtn) {
+          const id = delBtn.dataset.id;
+          const target = records.find((r) => r.id === id);
+          if (!target) return;
+          records = records.filter((r) => r.id !== id);
+          commitToGitHub(`"${target.title}" 삭제`);
+          return;
+        }
+        const calDayBtn = e.target.closest('.cal-day[data-date]');
+        if (calDayBtn) {
+          selectedDate = calDayBtn.dataset.date;
+          renderCalendar();
+        }
+      });
+
+      document.getElementById('prevMonthBtn').addEventListener('click', () => {
+        calendarMonth--;
+        if (calendarMonth < 0) {
+          calendarMonth = 11;
+          calendarYear--;
+        }
+        renderCalendar();
+      });
+
+      document.getElementById('nextMonthBtn').addEventListener('click', () => {
+        calendarMonth++;
+        if (calendarMonth > 11) {
+          calendarMonth = 0;
+          calendarYear++;
+        }
+        renderCalendar();
+      });
+
+      document.getElementById('closeEditModalBtn').addEventListener('click', closeEditModal);
+      document.getElementById('editModalBackdrop').addEventListener('click', (e) => {
+        if (e.target === e.currentTarget) closeEditModal();
+      });
+      document.getElementById('clearEditDateBtn').addEventListener('click', () => {
+        document.getElementById('editDateInput').value = '';
+      });
+
+      document.getElementById('editRecordForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const id = document.getElementById('editIdInput').value;
+        const idx = records.findIndex((r) => r.id === id);
+        if (idx === -1) return;
+
+        const title = document.getElementById('editTitleInput').value.trim();
+        if (!title) {
+          showToast('작품 제목을 입력해주세요.');
+          return;
+        }
+        const type = document.getElementById('editTypeInput').value;
+        const status = document.getElementById('editStatusInput').value;
+        const rating = getPickerRating(document.getElementById('editStarPicker'));
+        const rawDate = document.getElementById('editDateInput').value.trim();
+        const watchDate = isValidDateStr(rawDate) ? rawDate : '';
+        // 연·월만 기록된 예전 항목은 수정 시에도 그 값을 그대로 보존한다(표시는 날짜가 우선).
+        const watchPeriod = records[idx].watchPeriod || '';
+
+        records[idx] = {
+          ...records[idx],
+          title,
+          type,
+          status,
+          rating,
+          watchPeriod,
+          watchDate
+        };
+
+        closeEditModal();
+        commitToGitHub('작품 기록 수정');
+      });
+
+      // JSON Export / Import
+      document.getElementById('exportJsonBtn').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(records, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'viewing_log_backup.json';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast('JSON 백업 파일을 다운로드했습니다.');
+      });
+
+      document.getElementById('importJsonBtn').addEventListener('click', () => {
+        document.getElementById('importFileInput').click();
+      });
+
+      document.getElementById('importFileInput').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result));
+            if (!Array.isArray(parsed)) throw new Error('Invalid format');
+            let added = 0;
+            parsed.forEach((raw, idx) => {
+              const norm = normalizeRecord(raw, idx);
+              if (!norm) return;
+              const exists = records.some((r) => r.title.trim() === norm.title.trim() && r.type === norm.type);
+              if (!exists) {
+                records.push(norm);
+                added++;
+              }
+            });
+            if (added === 0) {
+              renderAll();
+              showToast('추가할 새 기록이 없습니다.');
+              return;
+            }
+            showToast(`가져오기 완료: ${added}개 작품이 추가되었습니다.`);
+            commitToGitHub(`가져오기 ${added}개`);
+          } catch (err) {
+            showToast('올바른 JSON 파일이 아닙니다.');
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+
+      // ---------- 관리자 모드 ----------
+      function openAdminModal() {
+        document.getElementById('adminError').textContent = '';
+        document.getElementById('tokenInput').value = '';
+        document.getElementById('adminConnectedState').hidden = !isAdmin;
+        document.getElementById('logoutBtnModal').hidden = !isAdmin;
+        document.getElementById('adminModalBackdrop').classList.add('open');
+        if (!isAdmin) {
+          setTimeout(() => document.getElementById('tokenInput').focus(), 40);
+        }
+      }
+
+      function closeAdminModal() {
+        document.getElementById('adminModalBackdrop').classList.remove('open');
+        document.getElementById('tokenInput').value = '';
+        document.getElementById('adminError').textContent = '';
+      }
+
+      async function validateToken(token) {
+        let res;
+        try {
+          res = await fetch(`${API_BASE}?t=${Date.now()}`, {
+            headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json' },
+            cache: 'no-store'
+          });
+        } catch (e) {
+          const netErr = new Error('네트워크 오류로 GitHub에 연결하지 못했습니다.');
+          netErr.status = 0;
+          throw netErr;
+        }
+        if (!res.ok) {
+          const messages = {
+            401: '토큰이 올바르지 않거나 만료되었습니다.',
+            403: '토큰 권한이 부족합니다. Contents 읽기/쓰기 권한을 확인해주세요.',
+            404: '저장소를 찾을 수 없습니다. 토큰이 Tokyo-Flash/viewing-log에 접근할 수 있는지 확인해주세요.'
+          };
+          const err = new Error(messages[res.status] || `GitHub 응답 오류 (${res.status})`);
+          err.status = res.status;
+          throw err;
+        }
+        const data = await res.json();
+        if (!data || !data.permissions || data.permissions.push === false) {
+          const err = new Error('이 토큰에는 viewing-log 저장소 쓰기(push) 권한이 없습니다.');
+          err.status = 403;
+          throw err;
+        }
+        return data;
+      }
+
+      function logout() {
+        safeRemoveStorage(TOKEN_KEY);
+        adminToken = '';
+        isAdmin = false;
+        fileSha = null;
+        closeAdminModal();
+        updateAdminUi();
+        setSyncStatus('idle');
+        showToast('관리자 모드에서 로그아웃했습니다. 읽기 전용으로 전환됩니다.');
+        loadRecords();
+      }
+
+      document.getElementById('adminBtn').addEventListener('click', openAdminModal);
+      document.getElementById('closeAdminModalBtn').addEventListener('click', closeAdminModal);
+      document.getElementById('adminModalBackdrop').addEventListener('click', (e) => {
+        if (e.target === e.currentTarget) closeAdminModal();
+      });
+      document.getElementById('logoutBtn').addEventListener('click', logout);
+      document.getElementById('logoutBtnModal').addEventListener('click', logout);
+
+      document.getElementById('adminTokenForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const input = document.getElementById('tokenInput');
+        const errorEl = document.getElementById('adminError');
+        const submitBtn = document.getElementById('adminConnectBtn');
+        const value = input.value.trim();
+        if (!value) {
+          errorEl.textContent = '관리자 비밀번호를 입력해주세요.';
+          return;
+        }
+        errorEl.textContent = '';
+        submitBtn.disabled = true;
+        submitBtn.textContent = '확인 중...';
+        try {
+          // 토큰을 직접 넣는 길도 열어 둔다. 그 밖에는 비밀번호로 잠금 상자를 연다.
+          const token = (value.indexOf('github_pat_') === 0 || value.indexOf('ghp_') === 0)
+            ? value
+            : await decryptAdminBox(value);
+          await validateToken(token);
+          adminToken = token;
+          safeSetStorage(TOKEN_KEY, token);
+          isAdmin = true;
+          fileSha = null;
+          input.value = '';
+          closeAdminModal();
+          updateAdminUi();
+          await loadRecords();
+          showToast('관리자 모드로 연결되었습니다.');
+        } catch (err) {
+          errorEl.textContent = err && err.message ? err.message : '잠금을 해제하지 못했습니다.';
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.textContent = '잠금 해제';
+        }
+      });
+
+      async function initAdmin() {
+        const saved = safeGetStorage(TOKEN_KEY);
+        if (!saved) {
+          isAdmin = false;
+          updateAdminUi();
+          await loadRecords();
+          return;
+        }
+        adminToken = saved;
+        try {
+          await validateToken(saved);
+          isAdmin = true;
+        } catch (err) {
+          const status = err && err.status;
+          if (status === 401 || status === 403 || status === 404) {
+            safeRemoveStorage(TOKEN_KEY);
+            adminToken = '';
+            isAdmin = false;
+            showToast('저장된 관리자 토큰이 만료되었거나 권한이 없습니다. 다시 연결해주세요.');
+          } else {
+            isAdmin = true;
+          }
+        }
+        updateAdminUi();
+        await loadRecords();
+      }
+
+      initAdmin();
+    })();
+  </script>
+</body>
+</html>
