@@ -1088,23 +1088,23 @@
   <div class="modal-backdrop" id="adminModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="adminModalTitle">
     <div class="modal">
       <div class="modal-header">
-        <h2 id="adminModalTitle">🔒 관리자 연결</h2>
+        <h2 id="adminModalTitle">🔒 관리자 잠금 해제</h2>
         <button type="button" class="btn btn-secondary btn-sm" id="closeAdminModalBtn">닫기</button>
       </div>
       <form id="adminTokenForm">
         <p class="admin-note">
-          GitHub Personal Access Token을 연결하면 이 브라우저에서만 기록을 추가·수정·삭제할 수 있습니다.
-          토큰은 이 브라우저의 <code>localStorage</code>에만 저장되고, GitHub API 호출에만 사용됩니다.
+          관리자 비밀번호를 입력하면 이 브라우저에서만 기록을 추가·수정·삭제할 수 있습니다.
+          잠금이 풀린 키는 이 브라우저의 <code>localStorage</code>에만 저장되고, GitHub API 호출에만 사용됩니다.
         </p>
         <div class="admin-state" id="adminConnectedState" hidden>✅ 관리자 모드 활성화됨</div>
         <div class="form-group full">
-          <label for="tokenInput">GitHub 토큰 <span class="hint">viewing-log 저장소 Contents 읽기/쓰기 권한 토큰</span></label>
-          <input type="password" id="tokenInput" autocomplete="off" spellcheck="false" placeholder="ghp_... / github_pat_..." />
+          <label for="tokenInput">관리자 비밀번호</label>
+          <input type="password" id="tokenInput" autocomplete="current-password" spellcheck="false" placeholder="관리자 비밀번호를 입력하세요" />
         </div>
         <p class="admin-error" id="adminError"></p>
         <div class="modal-footer">
           <button type="button" class="btn btn-secondary" id="logoutBtnModal" hidden>로그아웃</button>
-          <button type="submit" class="btn btn-primary" id="adminConnectBtn">연결하기</button>
+          <button type="submit" class="btn btn-primary" id="adminConnectBtn">잠금 해제</button>
         </div>
       </form>
     </div>
@@ -1120,6 +1120,46 @@
       const API_BASE = `https://api.github.com/repos/${OWNER}/${REPO}`;
       const CONTENTS_URL = `${API_BASE}/contents/${FILE_PATH}`;
       const TOKEN_KEY = 'viewing_log_gh_token';
+
+      // 관리자 잠금 상자 — PBKDF2-SHA256(250,000회) + AES-256-GCM으로 감싼 관리자 키.
+      // 이 파일에는 암호문만 들어 있다. 관리자 비밀번호 없이는 열리지 않는다.
+      const ADMIN_BOX = {"salt":"IrwvNdJ17KR1Pt/VyCOZKg==","iv":"MR8KouSVL6rzso7+","data":"zipzRmj5chAQtsY6SK8foIYNBjp2E8rZoX6O+yb2c4Ru3X78A1TRm/JgEwmVk9utWry1IqYD+US+5jDsT5rSymwE04QfuDzkN6ng5H400NwVh5+0RMMpVYuuorluvQFS9C2Xt5ZLiOCVzffIZw==","iterations":250000};
+
+      function b64ToBytes(b64) {
+        const bin = window.atob(b64);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i += 1) bytes[i] = bin.charCodeAt(i);
+        return bytes;
+      }
+
+      // 관리자 비밀번호로 잠금 상자를 연다. 비밀번호가 틀리면 AES-GCM 복호화 단계에서 실패한다.
+      async function decryptAdminBox(password) {
+        const subtle = window.crypto && window.crypto.subtle;
+        if (!subtle) {
+          throw new Error('이 브라우저에서는 관리자 잠금을 열 수 없습니다. (HTTPS 연결 필요)');
+        }
+        const baseKey = await subtle.importKey(
+          'raw',
+          new TextEncoder().encode(password),
+          'PBKDF2',
+          false,
+          ['deriveKey']
+        );
+        const key = await subtle.deriveKey(
+          { name: 'PBKDF2', salt: b64ToBytes(ADMIN_BOX.salt), iterations: ADMIN_BOX.iterations, hash: 'SHA-256' },
+          baseKey,
+          { name: 'AES-GCM', length: 256 },
+          false,
+          ['decrypt']
+        );
+        let plain;
+        try {
+          plain = await subtle.decrypt({ name: 'AES-GCM', iv: b64ToBytes(ADMIN_BOX.iv) }, key, b64ToBytes(ADMIN_BOX.data));
+        } catch (e) {
+          throw new Error('비밀번호가 올바르지 않습니다.');
+        }
+        return new TextDecoder().decode(plain).trim();
+      }
 
       // 예전 데이터(티어 표기)를 가져올 때만 별점으로 변환한다. 새 기록에는 티어를 저장하지 않는다.
       const LEGACY_TIER_TO_RATING = {
@@ -1380,7 +1420,7 @@
         document.getElementById('logoutBtn').hidden = !isAdmin;
         const adminBtn = document.getElementById('adminBtn');
         adminBtn.textContent = !isAdmin ? '🔒 관리자' : syncing ? '🔓 관리자 (동기화 중)' : '🔓 관리자';
-        adminBtn.title = isAdmin ? '관리자 모드가 켜져 있습니다. 기록 변경은 GitHub에 자동 저장됩니다.' : 'GitHub 토큰으로 관리자 모드를 엽니다.';
+        adminBtn.title = isAdmin ? '관리자 모드가 켜져 있습니다. 기록 변경은 GitHub에 자동 저장됩니다.' : '관리자 비밀번호로 관리자 모드를 엽니다.';
       }
 
       async function commitToGitHub(label) {
@@ -2009,29 +2049,34 @@
         const input = document.getElementById('tokenInput');
         const errorEl = document.getElementById('adminError');
         const submitBtn = document.getElementById('adminConnectBtn');
-        const token = input.value.trim();
-        if (!token) {
-          errorEl.textContent = '토큰을 입력해주세요.';
+        const value = input.value.trim();
+        if (!value) {
+          errorEl.textContent = '관리자 비밀번호를 입력해주세요.';
           return;
         }
         errorEl.textContent = '';
         submitBtn.disabled = true;
         submitBtn.textContent = '확인 중...';
         try {
+          // 토큰을 직접 넣는 길도 열어 둔다. 그 밖에는 비밀번호로 잠금 상자를 연다.
+          const token = (value.indexOf('github_pat_') === 0 || value.indexOf('ghp_') === 0)
+            ? value
+            : await decryptAdminBox(value);
           await validateToken(token);
           adminToken = token;
           safeSetStorage(TOKEN_KEY, token);
           isAdmin = true;
           fileSha = null;
+          input.value = '';
           closeAdminModal();
           updateAdminUi();
           await loadRecords();
           showToast('관리자 모드로 연결되었습니다.');
         } catch (err) {
-          errorEl.textContent = err && err.message ? err.message : '토큰을 확인하지 못했습니다.';
+          errorEl.textContent = err && err.message ? err.message : '잠금을 해제하지 못했습니다.';
         } finally {
           submitBtn.disabled = false;
-          submitBtn.textContent = '연결하기';
+          submitBtn.textContent = '잠금 해제';
         }
       });
 
