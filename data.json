@@ -297,17 +297,6 @@
     "createdAt": 1796811267433
   },
   {
-    "id": "movie_20100429_002",
-    "title": "아이언맨 2",
-    "type": "영화",
-    "watchPeriod": "",
-    "watchDate": "2010-04-29",
-    "rating": 3,
-    "status": "시청 완료",
-    "memo": "",
-    "createdAt": 1796828654400
-  },
-  {
     "id": "movie_20130425_003",
     "title": "아이언맨 3",
     "type": "영화",
