@@ -1,0 +1,1623 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>시청 기록 아카이브 (Viewing Log v3)</title>
+  <style>
+    :root {
+      --bg: #f6f7fb;
+      --surface: #ffffff;
+      --surface-muted: #f1f3f9;
+      --border: #e2e6f0;
+      --text: #181c27;
+      --text-muted: #646c80;
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --primary-soft: #eef2ff;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --warning: #d97706;
+      --warning-soft: #fffbeb;
+      --success: #059669;
+      --success-soft: #ecfdf5;
+      --star: #f59e0b;
+      --radius: 14px;
+      --radius-sm: 9px;
+      --shadow: 0 2px 10px rgba(24, 28, 39, 0.05);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app-container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 24px 18px 56px;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+
+    .header-title h1 {
+      margin: 0;
+      font-size: 1.55rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .header-title p {
+      margin: 4px 0 0;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* Stats */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .stat-label {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .stat-value {
+      font-size: 1.45rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .stat-sub {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Main Layout */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.45fr;
+      gap: 20px;
+      align-items: start;
+      margin-bottom: 20px;
+    }
+
+    .calendar-panel {
+      margin-bottom: 22px;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .panel + .panel {
+      margin-top: 18px;
+    }
+
+    .panel-title {
+      margin: 0 0 14px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* Form */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .form-group.full {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .hint {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      font-weight: 400;
+    }
+
+    input[type="text"],
+    input[type="date"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 0.9rem;
+      font-family: inherit;
+      background: var(--surface);
+      color: var(--text);
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
+    }
+
+    .star-picker {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 6px 10px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface-muted);
+      min-height: 39px;
+    }
+
+    .star-btn {
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      font-size: 1.15rem;
+      line-height: 1;
+      padding: 2px;
+      color: #cbd5e1;
+      transition: transform 0.12s, color 0.12s;
+    }
+
+    .star-btn.active {
+      color: var(--star);
+    }
+
+    .star-btn:hover {
+      transform: scale(1.15);
+    }
+
+    .star-clear-btn {
+      margin-left: auto;
+      border: none;
+      background: transparent;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+
+    .star-clear-btn:hover {
+      background: var(--border);
+      color: var(--text);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      font-size: 0.86rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      border-color: var(--border);
+      color: var(--text);
+    }
+
+    .btn-secondary:hover {
+      background: var(--surface-muted);
+    }
+
+    .btn-danger-ghost {
+      background: transparent;
+      color: var(--danger);
+      padding: 6px 9px;
+      font-size: 0.8rem;
+    }
+
+    .btn-danger-ghost:hover {
+      background: var(--danger-soft);
+    }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 0.79rem;
+    }
+
+    /* Filters */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+      align-items: center;
+    }
+
+    .filter-bar input[type="text"] {
+      flex: 1 1 180px;
+      min-width: 150px;
+    }
+
+    .filter-bar select {
+      flex: 0 1 130px;
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .tab-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-muted);
+      color: var(--text-muted);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.81rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    /* Record List */
+    .record-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .record-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px 15px;
+      background: var(--surface);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .record-card.dropped {
+      background: #fafafa;
+      border-left: 4px solid var(--warning);
+    }
+
+    .record-main {
+      flex: 1 1 260px;
+      min-width: 0;
+    }
+
+    .record-title-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+      margin-bottom: 5px;
+    }
+
+    .record-title {
+      font-weight: 700;
+      font-size: 0.98rem;
+      word-break: keep-all;
+    }
+
+    .record-card.dropped .record-title {
+      color: var(--text-muted);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      line-height: 1.4;
+    }
+
+    .badge-type {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .badge-tier {
+      background: #f3f4f6;
+      color: #374151;
+    }
+
+    .badge-tier-0 {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .badge-tier-1 {
+      background: #ede9fe;
+      color: #5b21b6;
+    }
+
+    .badge-status-done {
+      background: var(--success-soft);
+      color: var(--success);
+    }
+
+    .badge-status-dropped {
+      background: var(--warning-soft);
+      color: var(--warning);
+    }
+
+    .record-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.81rem;
+      color: var(--text-muted);
+    }
+
+    .stars-display {
+      color: var(--star);
+      letter-spacing: 1px;
+      font-size: 0.9rem;
+    }
+
+    .stars-unrated {
+      color: var(--text-muted);
+      font-size: 0.8rem;
+    }
+
+    .record-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Calendar */
+    .calendar-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .calendar-month-label {
+      font-weight: 700;
+      font-size: 1rem;
+    }
+
+    .calendar-weekdays,
+    .calendar-days {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 4px;
+    }
+
+    .calendar-weekdays div {
+      text-align: center;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      padding: 4px 0;
+    }
+
+    .cal-day {
+      min-height: 108px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 8px;
+      background: var(--surface);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      justify-content: flex-start;
+      gap: 5px;
+      text-align: left;
+      overflow: hidden;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .cal-day:hover {
+      border-color: var(--primary);
+      background: #f8faff;
+    }
+
+    .cal-day.empty {
+      background: transparent;
+      border-color: transparent;
+      cursor: default;
+    }
+
+    .cal-day.empty:hover {
+      background: transparent;
+      border-color: transparent;
+    }
+
+    .cal-day.selected {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      box-shadow: inset 0 0 0 1px var(--primary);
+    }
+
+    .cal-day.today .cal-num {
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    .cal-day-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+
+    .cal-num {
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .cal-count {
+      font-size: 0.69rem;
+      font-weight: 700;
+      color: var(--primary);
+      background: var(--primary-soft);
+      padding: 1px 6px;
+      border-radius: 999px;
+    }
+
+    .cal-events {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+    }
+
+    .cal-event {
+      font-size: 0.74rem;
+      font-weight: 600;
+      line-height: 1.3;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .cal-event.dropped {
+      background: var(--warning-soft);
+      color: var(--warning);
+    }
+
+    .cal-more {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      padding-left: 2px;
+    }
+
+    .selected-date-box {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .selected-date-box h3 {
+      margin: 0 0 8px;
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 26px 14px;
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 480px;
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.2);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .modal-header h2 {
+      margin: 0;
+      font-size: 1.1rem;
+    }
+
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 18px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      background: #1e293b;
+      color: #ffffff;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 0.86rem;
+      font-weight: 500;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 60;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 960px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+      .stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 540px) {
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+      .stats-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <header class="header">
+      <div class="header-title">
+        <h1>📺 시청 기록 아카이브</h1>
+        <p>작품별 티어·평점, 시청 시기, 정확한 감상 날짜 및 중도 하차 여부를 한곳에서 관리합니다.</p>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="btn btn-secondary btn-sm" id="exportJsonBtn">JSON 내보내기</button>
+        <button type="button" class="btn btn-secondary btn-sm" id="importJsonBtn">JSON 가져오기</button>
+        <input type="file" id="importFileInput" accept=".json,application/json" style="display:none;" />
+      </div>
+    </header>
+
+    <section class="stats-grid" aria-label="시청 통계">
+      <div class="stat-card">
+        <div class="stat-label">전체 등록 작품</div>
+        <div class="stat-value" id="statTotal">0</div>
+        <div class="stat-sub" id="statTypeBreakdown">드라마 0 · 애니 0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">감상 완료</div>
+        <div class="stat-value" id="statDone">0</div>
+        <div class="stat-sub">완료된 작품 수</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">중도 하차</div>
+        <div class="stat-value" id="statDropped">0</div>
+        <div class="stat-sub">목록에 별도 표시</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">달력 기록 날짜</div>
+        <div class="stat-value" id="statDated">0</div>
+        <div class="stat-sub">정확한 날짜가 등록된 작품</div>
+      </div>
+    </section>
+
+    <!-- Full-Width Calendar -->
+    <section class="panel calendar-panel" aria-labelledby="calendarTitle">
+      <h2 class="panel-title" id="calendarTitle">
+        <span>월간 감상 달력</span>
+        <span class="hint">정확한 날짜가 있는 작품만 제목과 함께 표시</span>
+      </h2>
+
+      <div class="calendar-header">
+        <button type="button" class="btn btn-secondary btn-sm" id="prevMonthBtn">◀ 이전 달</button>
+        <div class="calendar-month-label" id="calendarMonthLabel"></div>
+        <button type="button" class="btn btn-secondary btn-sm" id="nextMonthBtn">다음 달 ▶</button>
+      </div>
+
+      <div class="calendar-weekdays">
+        <div>일</div><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div>토</div>
+      </div>
+      <div class="calendar-days" id="calendarDays"></div>
+
+      <div class="selected-date-box" id="selectedDateBox">
+        <h3 id="selectedDateTitle">날짜를 선택하세요</h3>
+        <div id="selectedDateRecords">
+          <div class="empty-state">달력에서 날짜를 클릭하면 해당 날짜의 감상 기록을 확인할 수 있습니다.</div>
+        </div>
+      </div>
+    </section>
+
+    <div class="main-grid">
+      <div>
+        <!-- Add Form -->
+        <section class="panel" aria-labelledby="addFormTitle">
+          <h2 class="panel-title" id="addFormTitle">
+            <span>새 작품 기록 추가</span>
+            <span class="hint"><code>/</code>로 구분해 여러 작품 일괄 등록 가능</span>
+          </h2>
+          <form id="addRecordForm">
+            <div class="form-grid">
+              <div class="form-group full">
+                <label for="titleInput">작품 제목 <span class="hint">(예: 너의 이름은 / 기생수 / 룩백)</span></label>
+                <input type="text" id="titleInput" placeholder="작품 제목을 입력하세요 (여러 개는 / 로 구분)" required />
+              </div>
+
+              <div class="form-group">
+                <label for="typeInput">작품 종류</label>
+                <select id="typeInput">
+                  <option value="애니메이션">애니메이션</option>
+                  <option value="드라마">드라마</option>
+                  <option value="영화">영화</option>
+                  <option value="예능/다큐">예능/다큐</option>
+                  <option value="기타">기타</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="statusInput">감상 상태</label>
+                <select id="statusInput">
+                  <option value="감상 완료">감상 완료</option>
+                  <option value="중도 하차">중도 하차</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="tierInput">티어</label>
+                <select id="tierInput">
+                  <option value="미지정">미지정 (별점 없음)</option>
+                  <option value="0티어">0티어 (★★★★★)</option>
+                  <option value="1티어">1티어 (★★★★)</option>
+                  <option value="2티어">2티어 (★★★)</option>
+                  <option value="3티어">3티어 (★★)</option>
+                  <option value="4티어">4티어 (★)</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label>별점 <span class="hint">(티어와 자동 연동)</span></label>
+                <div class="star-picker" id="addStarPicker">
+                  <button type="button" class="star-btn" data-star="1" aria-label="별 1개">★</button>
+                  <button type="button" class="star-btn" data-star="2" aria-label="별 2개">★</button>
+                  <button type="button" class="star-btn" data-star="3" aria-label="별 3개">★</button>
+                  <button type="button" class="star-btn" data-star="4" aria-label="별 4개">★</button>
+                  <button type="button" class="star-btn" data-star="5" aria-label="별 5개">★</button>
+                  <button type="button" class="star-clear-btn" id="addStarClearBtn">미지정</button>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="periodInput">시청 시기 <span class="hint">(예: 2023.12, 2025, 2026)</span></label>
+                <input type="text" id="periodInput" placeholder="연도 또는 연도.월 (선택)" />
+              </div>
+
+              <div class="form-group">
+                <label for="dateInput">정확한 감상 날짜 <span class="hint">(모르면 비워두기)</span></label>
+                <input type="date" id="dateInput" />
+              </div>
+
+              <div class="form-group full">
+                <button type="submit" class="btn btn-primary">작품 등록하기</button>
+              </div>
+            </div>
+          </form>
+        </section>
+
+      </div>
+      <div>
+        <!-- Record List -->
+        <section class="panel" aria-labelledby="listTitle">
+          <h2 class="panel-title" id="listTitle">
+            <span>감상 기록 목록</span>
+            <span class="hint" id="filteredCountLabel">0개 표시 중</span>
+          </h2>
+
+          <div class="tabs" id="typeTabs" role="tablist" aria-label="작품 종류 분류">
+            <button type="button" class="tab-btn active" data-type="전체">전체</button>
+            <button type="button" class="tab-btn" data-type="드라마">드라마</button>
+            <button type="button" class="tab-btn" data-type="애니메이션">애니메이션</button>
+            <button type="button" class="tab-btn" data-type="영화">영화</button>
+            <button type="button" class="tab-btn" data-type="예능/다큐">예능/다큐</button>
+            <button type="button" class="tab-btn" data-type="기타">기타</button>
+          </div>
+
+          <div class="filter-bar">
+            <input type="text" id="searchInput" placeholder="작품명 또는 시청 시기 검색..." />
+            <select id="statusFilter" aria-label="상태 필터">
+              <option value="전체">모든 상태</option>
+              <option value="감상 완료">감상 완료</option>
+              <option value="중도 하차">중도 하차</option>
+            </select>
+            <select id="tierFilter" aria-label="티어 필터">
+              <option value="전체">모든 티어</option>
+              <option value="0티어">0티어 (★★★★★)</option>
+              <option value="1티어">1티어 (★★★★)</option>
+              <option value="2티어">2티어 (★★★)</option>
+              <option value="3티어">3티어 (★★)</option>
+              <option value="4티어">4티어 (★)</option>
+              <option value="미지정">미지정</option>
+            </select>
+            <select id="sortSelect" aria-label="정렬">
+              <option value="periodDesc">시청 시기 최신순</option>
+              <option value="tierAsc">티어 높은순</option>
+              <option value="titleAsc">제목 가나다순</option>
+              <option value="createdDesc">최근 등록순</option>
+            </select>
+          </div>
+
+          <div class="record-list" id="recordList"></div>
+        </section>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Edit Modal -->
+  <div class="modal-backdrop" id="editModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="editModalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="editModalTitle">작품 기록 수정</h2>
+        <button type="button" class="btn btn-secondary btn-sm" id="closeEditModalBtn">닫기</button>
+      </div>
+      <form id="editRecordForm">
+        <input type="hidden" id="editIdInput" />
+        <div class="form-grid">
+          <div class="form-group full">
+            <label for="editTitleInput">작품 제목</label>
+            <input type="text" id="editTitleInput" required />
+          </div>
+          <div class="form-group">
+            <label for="editTypeInput">작품 종류</label>
+            <select id="editTypeInput">
+              <option value="애니메이션">애니메이션</option>
+              <option value="드라마">드라마</option>
+              <option value="영화">영화</option>
+              <option value="예능/다큐">예능/다큐</option>
+              <option value="기타">기타</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="editStatusInput">감상 상태</label>
+            <select id="editStatusInput">
+              <option value="감상 완료">감상 완료</option>
+              <option value="중도 하차">중도 하차</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="editTierInput">티어</label>
+            <select id="editTierInput">
+              <option value="미지정">미지정 (별점 없음)</option>
+              <option value="0티어">0티어 (★★★★★)</option>
+              <option value="1티어">1티어 (★★★★)</option>
+              <option value="2티어">2티어 (★★★)</option>
+              <option value="3티어">3티어 (★★)</option>
+              <option value="4티어">4티어 (★)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>별점</label>
+            <div class="star-picker" id="editStarPicker">
+              <button type="button" class="star-btn" data-star="1" aria-label="별 1개">★</button>
+              <button type="button" class="star-btn" data-star="2" aria-label="별 2개">★</button>
+              <button type="button" class="star-btn" data-star="3" aria-label="별 3개">★</button>
+              <button type="button" class="star-btn" data-star="4" aria-label="별 4개">★</button>
+              <button type="button" class="star-btn" data-star="5" aria-label="별 5개">★</button>
+              <button type="button" class="star-clear-btn" id="editStarClearBtn">미지정</button>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="editPeriodInput">시청 시기</label>
+            <input type="text" id="editPeriodInput" placeholder="예: 2023.12, 2025, 2026" />
+          </div>
+          <div class="form-group">
+            <label for="editDateInput">정확한 감상 날짜</label>
+            <input type="date" id="editDateInput" />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" id="clearEditDateBtn">날짜 비우기</button>
+          <button type="submit" class="btn btn-primary">저장하기</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'viewing_log_items';
+      const LEGACY_KEYS = ['viewing_log_v2', 'viewing_logs', 'viewingLog', 'watchLog', 'media_logs'];
+      const SEED_FLAG_KEY = 'viewing_log_v3_seeded_backup_27';
+
+      const TIER_TO_STARS = {
+        '0티어': 5,
+        '1티어': 4,
+        '2티어': 3,
+        '3티어': 2,
+        '4티어': 1,
+        '미지정': null
+      };
+
+      const STARS_TO_TIER = {
+        5: '0티어',
+        4: '1티어',
+        3: '2티어',
+        2: '3티어',
+        1: '4티어'
+      };
+
+      const INITIAL_ITEMS = [
+        {"title": "실연 쇼콜라티에", "type": "드라마", "watchPeriod": "2026", "watchDate": "2026-11-23", "tier": "0티어", "status": "감상 완료"},
+        {"title": "언내추럴", "type": "드라마", "watchPeriod": "2026", "watchDate": "2026-12-01", "tier": "1티어", "status": "감상 완료"},
+        {"title": "리치맨, 푸어우먼", "type": "드라마", "watchPeriod": "2026", "watchDate": "2026-12-04", "tier": "1티어", "status": "감상 완료"},
+        {"title": "진격거", "type": "애니메이션", "watchPeriod": "2023.12", "watchDate": "", "tier": "1티어", "status": "감상 완료"},
+        {"title": "주술회전", "type": "애니메이션", "watchPeriod": "2024", "watchDate": "", "tier": "1티어", "status": "감상 완료"},
+        {"title": "데스노트", "type": "애니메이션", "watchPeriod": "2025", "watchDate": "", "tier": "1티어", "status": "감상 완료"},
+        {"title": "체인소맨", "type": "애니메이션", "watchPeriod": "2025", "watchDate": "", "tier": "1티어", "status": "감상 완료"},
+        {"title": "싸이버펑크", "type": "애니메이션", "watchPeriod": "2025", "watchDate": "", "tier": "1티어", "status": "감상 완료"},
+        {"title": "귀멸의 칼날", "type": "애니메이션", "watchPeriod": "2025", "watchDate": "", "tier": "4티어", "status": "감상 완료"},
+        {"title": "너의 이름은", "type": "애니메이션", "watchPeriod": "2025", "watchDate": "", "tier": "2티어", "status": "감상 완료"},
+        {"title": "날씨의 아이", "type": "애니메이션", "watchPeriod": "2025", "watchDate": "", "tier": "2티어", "status": "감상 완료"},
+        {"title": "목소리의 형태", "type": "애니메이션", "watchPeriod": "2025", "watchDate": "", "tier": "3티어", "status": "감상 완료"},
+        {"title": "사카모토 데이즈", "type": "애니메이션", "watchPeriod": "2025", "watchDate": "", "tier": "3티어", "status": "감상 완료"},
+        {"title": "괴수8호", "type": "애니메이션", "watchPeriod": "2025", "watchDate": "", "tier": "3티어", "status": "감상 완료"},
+        {"title": "최애의 아이", "type": "애니메이션", "watchPeriod": "2025", "watchDate": "", "tier": "3티어", "status": "감상 완료"},
+        {"title": "스파이패밀리", "type": "애니메이션", "watchPeriod": "2025", "watchDate": "", "tier": "3티어", "status": "중도 하차"},
+        {"title": "향기로운 꽃은 늠름하게 핀다", "type": "애니메이션", "watchPeriod": "2025", "watchDate": "", "tier": "3티어", "status": "감상 완료"},
+        {"title": "그 비스크 돌은 사랑을 한다", "type": "애니메이션", "watchPeriod": "2025", "watchDate": "", "tier": "2티어", "status": "감상 완료"},
+        {"title": "지옥락", "type": "애니메이션", "watchPeriod": "2025", "watchDate": "", "tier": "미지정", "status": "중도 하차"},
+        {"title": "슈타인즈 게이트", "type": "애니메이션", "watchPeriod": "2026", "watchDate": "2026-04-10", "tier": "0티어", "status": "감상 완료"},
+        {"title": "룩백", "type": "애니메이션", "watchPeriod": "2026", "watchDate": "2026-07-06", "tier": "3티어", "status": "감상 완료"},
+        {"title": "기생수", "type": "애니메이션", "watchPeriod": "2026", "watchDate": "2026-06-29", "tier": "2티어", "status": "감상 완료"},
+        {"title": "에반게리온", "type": "애니메이션", "watchPeriod": "2026", "watchDate": "2026-06-08", "tier": "0티어", "status": "감상 완료"},
+        {"title": "너에게 닿기를", "type": "애니메이션", "watchPeriod": "2026", "watchDate": "2026-07-13", "tier": "2티어", "status": "감상 완료"},
+        {"title": "코드기어스", "type": "애니메이션", "watchPeriod": "2026", "watchDate": "2026-07-20", "tier": "1티어", "status": "감상 완료"},
+        {"title": "이누야시키", "type": "애니메이션", "watchPeriod": "2026", "watchDate": "2026-08-24", "tier": "4티어", "status": "감상 완료"},
+        {"title": "4월은 너의 거짓말", "type": "애니메이션", "watchPeriod": "2026", "watchDate": "2026-08-17", "tier": "2티어", "status": "감상 완료"}
+      ];
+
+      let records = [];
+      let selectedType = '전체';
+      let calendarYear = new Date().getFullYear();
+      let calendarMonth = new Date().getMonth(); // 0-11
+      let selectedDate = '';
+
+      function safeGetStorage(key) {
+        try {
+          return window.localStorage.getItem(key);
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function safeSetStorage(key, val) {
+        try {
+          window.localStorage.setItem(key, val);
+          return true;
+        } catch (e) {
+          return false;
+        }
+      }
+
+      function generateId() {
+        return 'rec_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
+      }
+
+      function isValidDateStr(str) {
+        return typeof str === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(str.trim());
+      }
+
+      function normalizeTierAndRating(tierInput, ratingInput) {
+        if (tierInput && Object.prototype.hasOwnProperty.call(TIER_TO_STARS, tierInput)) {
+          return { tier: tierInput, rating: TIER_TO_STARS[tierInput] };
+        }
+        const numRating = Number(ratingInput);
+        if (Number.isInteger(numRating) && numRating >= 1 && numRating <= 5) {
+          return { tier: STARS_TO_TIER[numRating], rating: numRating };
+        }
+        return { tier: '미지정', rating: null };
+      }
+
+      function normalizeRecord(raw, idx) {
+        if (!raw || typeof raw !== 'object') return null;
+        const title = String(raw.title || raw.name || '').trim();
+        if (!title) return null;
+
+        const type = String(raw.type || raw.category || raw.genre || '기타').trim() || '기타';
+        const rawDate = String(raw.watchDate || raw.date || '').trim();
+        const watchDate = isValidDateStr(rawDate) ? rawDate : '';
+        const watchPeriod = String(raw.watchPeriod || raw.period || '').trim();
+        const status = raw.status === '중도 하차' || raw.dropped === true ? '중도 하차' : '감상 완료';
+        const { tier, rating } = normalizeTierAndRating(raw.tier, raw.rating);
+
+        return {
+          id: raw.id || generateId() + '_' + idx,
+          title,
+          type,
+          watchPeriod,
+          watchDate,
+          tier,
+          rating,
+          status,
+          createdAt: Number(raw.createdAt) || Date.now() - idx
+        };
+      }
+
+      function loadAndMigrateRecords() {
+        let loaded = [];
+        const primaryRaw = safeGetStorage(STORAGE_KEY);
+        if (primaryRaw) {
+          try {
+            const parsed = JSON.parse(primaryRaw);
+            if (Array.isArray(parsed)) {
+              loaded = parsed.map((item, idx) => normalizeRecord(item, idx)).filter(Boolean);
+            }
+          } catch (e) {}
+        }
+
+        // Migrate any legacy keys without overwriting existing primary records
+        for (const legacyKey of LEGACY_KEYS) {
+          const legacyRaw = safeGetStorage(legacyKey);
+          if (!legacyRaw) continue;
+          try {
+            const parsed = JSON.parse(legacyRaw);
+            if (Array.isArray(parsed)) {
+              parsed.forEach((item, idx) => {
+                const norm = normalizeRecord(item, idx);
+                if (!norm) return;
+                const exists = loaded.some(
+                  (r) => r.title.trim() === norm.title.trim() && r.type === norm.type
+                );
+                if (!exists) loaded.push(norm);
+              });
+            }
+          } catch (e) {}
+        }
+
+        // Seed initial 27 items once (deduplicating by title + type)
+        const alreadySeeded = safeGetStorage(SEED_FLAG_KEY) === 'true';
+        if (!alreadySeeded) {
+          const now = Date.now();
+          INITIAL_ITEMS.forEach((item, idx) => {
+            const existing = loaded.find(
+              (r) => r.title.trim() === item.title.trim() && r.type === item.type
+            );
+            if (!existing) {
+              const norm = normalizeRecord({ ...item, createdAt: now - (INITIAL_ITEMS.length - idx) * 10 }, idx);
+              if (norm) loaded.push(norm);
+            } else {
+              if (!existing.watchDate && item.watchDate) existing.watchDate = item.watchDate;
+              if (existing.tier === '미지정' && item.tier !== '미지정') {
+                existing.tier = item.tier;
+                existing.rating = TIER_TO_STARS[item.tier];
+              }
+            }
+          });
+          safeSetStorage(SEED_FLAG_KEY, 'true');
+        }
+
+        records = loaded;
+        saveRecords();
+      }
+
+      function saveRecords() {
+        safeSetStorage(STORAGE_KEY, JSON.stringify(records));
+      }
+
+      function showToast(msg) {
+        const toast = document.getElementById('toast');
+        toast.textContent = msg;
+        toast.classList.add('show');
+        clearTimeout(showToast._timer);
+        showToast._timer = setTimeout(() => toast.classList.remove('show'), 2600);
+      }
+
+      function syncStarPicker(pickerEl, tierValue) {
+        const stars = TIER_TO_STARS[tierValue] || 0;
+        pickerEl.querySelectorAll('.star-btn').forEach((btn) => {
+          const s = Number(btn.dataset.star);
+          btn.classList.toggle('active', s <= stars);
+        });
+      }
+
+      function setupTierStarSync(tierSelectEl, pickerEl, clearBtnEl) {
+        tierSelectEl.addEventListener('change', () => {
+          syncStarPicker(pickerEl, tierSelectEl.value);
+        });
+        pickerEl.querySelectorAll('.star-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const starVal = Number(btn.dataset.star);
+            tierSelectEl.value = STARS_TO_TIER[starVal] || '미지정';
+            syncStarPicker(pickerEl, tierSelectEl.value);
+          });
+        });
+        clearBtnEl.addEventListener('click', () => {
+          tierSelectEl.value = '미지정';
+          syncStarPicker(pickerEl, '미지정');
+        });
+        syncStarPicker(pickerEl, tierSelectEl.value);
+      }
+
+      function parsePeriodScore(periodStr) {
+        if (!periodStr) return 0;
+        const m = periodStr.match(/^(\d{4})(?:[.\-/](\d{1,2}))?/);
+        if (!m) return 0;
+        const y = Number(m[1]);
+        const mo = m[2] ? Number(m[2]) : 0;
+        return y * 100 + mo;
+      }
+
+      function tierRank(tier) {
+        const order = { '0티어': 0, '1티어': 1, '2티어': 2, '3티어': 3, '4티어': 4, '미지정': 9 };
+        return Object.prototype.hasOwnProperty.call(order, tier) ? order[tier] : 9;
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function renderStarsHtml(rating) {
+        if (!rating) {
+          return '<span class="stars-unrated">평점 미지정</span>';
+        }
+        return `<span class="stars-display" aria-label="별점 ${rating}점">${'★'.repeat(rating)}</span>`;
+      }
+
+      function renderStats() {
+        const total = records.length;
+        const dramaCount = records.filter((r) => r.type === '드라마').length;
+        const aniCount = records.filter((r) => r.type === '애니메이션').length;
+        const doneCount = records.filter((r) => r.status === '감상 완료').length;
+        const droppedCount = records.filter((r) => r.status === '중도 하차').length;
+        const datedCount = records.filter((r) => isValidDateStr(r.watchDate)).length;
+
+        document.getElementById('statTotal').textContent = String(total);
+        document.getElementById('statTypeBreakdown').textContent = `드라마 ${dramaCount} · 애니 ${aniCount}`;
+        document.getElementById('statDone').textContent = String(doneCount);
+        document.getElementById('statDropped').textContent = String(droppedCount);
+        document.getElementById('statDated').textContent = String(datedCount);
+      }
+
+      function getFilteredRecords() {
+        const query = document.getElementById('searchInput').value.trim().toLowerCase();
+        const statusFilter = document.getElementById('statusFilter').value;
+        const tierFilter = document.getElementById('tierFilter').value;
+        const sortBy = document.getElementById('sortSelect').value;
+
+        const filtered = records.filter((r) => {
+          if (selectedType !== '전체' && r.type !== selectedType) return false;
+          if (statusFilter !== '전체' && r.status !== statusFilter) return false;
+          if (tierFilter !== '전체' && r.tier !== tierFilter) return false;
+          if (query) {
+            const hay = `${r.title} ${r.watchPeriod} ${r.watchDate} ${r.type}`.toLowerCase();
+            if (!hay.includes(query)) return false;
+          }
+          return true;
+        });
+
+        filtered.sort((a, b) => {
+          if (sortBy === 'periodDesc') {
+            const diff = parsePeriodScore(b.watchPeriod) - parsePeriodScore(a.watchPeriod);
+            if (diff !== 0) return diff;
+            return b.createdAt - a.createdAt;
+          }
+          if (sortBy === 'tierAsc') {
+            const diff = tierRank(a.tier) - tierRank(b.tier);
+            if (diff !== 0) return diff;
+            return a.title.localeCompare(b.title, 'ko');
+          }
+          if (sortBy === 'titleAsc') {
+            return a.title.localeCompare(b.title, 'ko');
+          }
+          return b.createdAt - a.createdAt;
+        });
+
+        return filtered;
+      }
+
+      function renderRecordList() {
+        const listEl = document.getElementById('recordList');
+        const filtered = getFilteredRecords();
+        document.getElementById('filteredCountLabel').textContent = `${filtered.length}개 표시 중`;
+
+        if (filtered.length === 0) {
+          listEl.innerHTML = '<div class="empty-state">조건에 맞는 감상 기록이 없습니다.</div>';
+          return;
+        }
+
+        listEl.innerHTML = filtered.map((r) => {
+          const isDropped = r.status === '중도 하차';
+          const tierClass = r.tier === '0티어' ? 'badge-tier-0' : r.tier === '1티어' ? 'badge-tier-1' : 'badge-tier';
+          const statusClass = isDropped ? 'badge-status-dropped' : 'badge-status-done';
+          const periodText = r.watchPeriod ? `시기: ${escapeHtml(r.watchPeriod)}` : '시기 미지정';
+          const dateText = isValidDateStr(r.watchDate) ? `날짜: ${escapeHtml(r.watchDate)}` : '날짜 미지정';
+
+          return `
+            <article class="record-card ${isDropped ? 'dropped' : ''}" data-id="${escapeHtml(r.id)}">
+              <div class="record-main">
+                <div class="record-title-row">
+                  <span class="record-title">${escapeHtml(r.title)}</span>
+                  <span class="badge badge-type">${escapeHtml(r.type)}</span>
+                  <span class="badge ${tierClass}">${escapeHtml(r.tier)}</span>
+                  <span class="badge ${statusClass}">${escapeHtml(r.status)}</span>
+                </div>
+                <div class="record-meta">
+                  ${renderStarsHtml(r.rating)}
+                  <span>· ${periodText}</span>
+                  <span>· ${dateText}</span>
+                </div>
+              </div>
+              <div class="record-actions">
+                <button type="button" class="btn btn-secondary btn-sm edit-btn" data-id="${escapeHtml(r.id)}">수정</button>
+                <button type="button" class="btn btn-danger-ghost delete-btn" data-id="${escapeHtml(r.id)}">삭제</button>
+              </div>
+            </article>
+          `;
+        }).join('');
+      }
+
+      function renderCalendar() {
+        const labelEl = document.getElementById('calendarMonthLabel');
+        const daysEl = document.getElementById('calendarDays');
+        labelEl.textContent = `${calendarYear}년 ${calendarMonth + 1}월`;
+
+        const firstDay = new Date(calendarYear, calendarMonth, 1).getDay();
+        const daysInMonth = new Date(calendarYear, calendarMonth + 1, 0).getDate();
+        const today = new Date();
+        const todayStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+
+        // Group ONLY records with exact valid watchDate
+        const dateMap = {};
+        records.forEach((r) => {
+          if (isValidDateStr(r.watchDate)) {
+            if (!dateMap[r.watchDate]) dateMap[r.watchDate] = [];
+            dateMap[r.watchDate].push(r);
+          }
+        });
+
+        let html = '';
+        for (let i = 0; i < firstDay; i++) {
+          html += '<div class="cal-day empty"></div>';
+        }
+
+        for (let day = 1; day <= daysInMonth; day++) {
+          const dateStr = `${calendarYear}-${String(calendarMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+          const items = dateMap[dateStr] || [];
+          const isSelected = selectedDate === dateStr;
+          const isToday = todayStr === dateStr;
+          const visibleItems = items.slice(0, 3);
+          const eventsHtml = visibleItems.map((it) =>
+            `<div class="cal-event ${it.status === '중도 하차' ? 'dropped' : ''}" title="${escapeHtml(it.title)} (${escapeHtml(it.type)})">${escapeHtml(it.title)}</div>`
+          ).join('');
+          const moreHtml = items.length > 3 ? `<div class="cal-more">+${items.length - 3}개 더보기</div>` : '';
+          const countHtml = items.length > 0 ? `<span class="cal-count">${items.length}</span>` : '';
+
+          html += `
+            <button type="button" class="cal-day ${isSelected ? 'selected' : ''} ${isToday ? 'today' : ''}" data-date="${dateStr}">
+              <div class="cal-day-top">
+                <span class="cal-num">${day}</span>
+                ${countHtml}
+              </div>
+              <div class="cal-events">${eventsHtml}${moreHtml}</div>
+            </button>
+          `;
+        }
+
+        daysEl.innerHTML = html;
+        renderSelectedDateRecords();
+      }
+
+      function renderSelectedDateRecords() {
+        const titleEl = document.getElementById('selectedDateTitle');
+        const containerEl = document.getElementById('selectedDateRecords');
+
+        if (!selectedDate) {
+          titleEl.textContent = '날짜를 선택하세요';
+          containerEl.innerHTML = '<div class="empty-state">달력에서 날짜를 클릭하면 해당 날짜의 감상 기록을 확인할 수 있습니다.</div>';
+          return;
+        }
+
+        titleEl.textContent = `${selectedDate} 감상 기록`;
+        const matched = records.filter((r) => r.watchDate === selectedDate);
+
+        if (matched.length === 0) {
+          containerEl.innerHTML = '<div class="empty-state">이 날짜에 등록된 감상 기록이 없습니다.</div>';
+          return;
+        }
+
+        containerEl.innerHTML = `<div class="record-list">${matched.map((r) => `
+          <div class="record-card ${r.status === '중도 하차' ? 'dropped' : ''}">
+            <div class="record-main">
+              <div class="record-title-row">
+                <span class="record-title">${escapeHtml(r.title)}</span>
+                <span class="badge badge-type">${escapeHtml(r.type)}</span>
+                <span class="badge ${r.status === '중도 하차' ? 'badge-status-dropped' : 'badge-status-done'}">${escapeHtml(r.status)}</span>
+              </div>
+              <div class="record-meta">
+                <span>${escapeHtml(r.tier)}</span>
+                <span>·</span>
+                ${renderStarsHtml(r.rating)}
+              </div>
+            </div>
+            <div class="record-actions">
+              <button type="button" class="btn btn-secondary btn-sm edit-btn" data-id="${escapeHtml(r.id)}">수정</button>
+            </div>
+          </div>
+        `).join('')}</div>`;
+      }
+
+      function renderAll() {
+        renderStats();
+        renderRecordList();
+        renderCalendar();
+      }
+
+      function openEditModal(id) {
+        const target = records.find((r) => r.id === id);
+        if (!target) return;
+        document.getElementById('editIdInput').value = target.id;
+        document.getElementById('editTitleInput').value = target.title;
+        document.getElementById('editTypeInput').value = target.type;
+        document.getElementById('editStatusInput').value = target.status;
+        document.getElementById('editTierInput').value = target.tier;
+        document.getElementById('editPeriodInput').value = target.watchPeriod || '';
+        document.getElementById('editDateInput').value = target.watchDate || '';
+        syncStarPicker(document.getElementById('editStarPicker'), target.tier);
+        document.getElementById('editModalBackdrop').classList.add('open');
+      }
+
+      function closeEditModal() {
+        document.getElementById('editModalBackdrop').classList.remove('open');
+      }
+
+      // Event Listeners
+      setupTierStarSync(
+        document.getElementById('tierInput'),
+        document.getElementById('addStarPicker'),
+        document.getElementById('addStarClearBtn')
+      );
+      setupTierStarSync(
+        document.getElementById('editTierInput'),
+        document.getElementById('editStarPicker'),
+        document.getElementById('editStarClearBtn')
+      );
+
+      document.getElementById('addRecordForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const rawTitle = document.getElementById('titleInput').value;
+        const titles = rawTitle.split('/').map((t) => t.trim()).filter(Boolean);
+        if (titles.length === 0) {
+          showToast('작품 제목을 입력해주세요.');
+          return;
+        }
+
+        const type = document.getElementById('typeInput').value;
+        const status = document.getElementById('statusInput').value;
+        const tier = document.getElementById('tierInput').value;
+        const rating = TIER_TO_STARS[tier];
+        const watchPeriod = document.getElementById('periodInput').value.trim();
+        const rawDate = document.getElementById('dateInput').value.trim();
+        const watchDate = isValidDateStr(rawDate) ? rawDate : '';
+
+        let addedCount = 0;
+        let skippedCount = 0;
+        const now = Date.now();
+
+        titles.forEach((title, idx) => {
+          const duplicate = records.some((r) => r.title.trim() === title && r.type === type);
+          if (duplicate) {
+            skippedCount++;
+            return;
+          }
+          records.unshift({
+            id: generateId() + '_' + idx,
+            title,
+            type,
+            watchPeriod,
+            watchDate,
+            tier,
+            rating,
+            status,
+            createdAt: now + idx
+          });
+          addedCount++;
+        });
+
+        saveRecords();
+        renderAll();
+
+        if (addedCount > 0) {
+          document.getElementById('titleInput').value = '';
+          document.getElementById('dateInput').value = '';
+        }
+
+        if (addedCount > 0 && skippedCount > 0) {
+          showToast(`${addedCount}개 등록 완료 (중복 ${skippedCount}개 제외)`);
+        } else if (addedCount > 0) {
+          showToast(`${addedCount}개 작품이 등록되었습니다.`);
+        } else {
+          showToast('이미 동일한 종류로 등록된 작품입니다.');
+        }
+      });
+
+      document.getElementById('typeTabs').addEventListener('click', (e) => {
+        const btn = e.target.closest('.tab-btn');
+        if (!btn) return;
+        selectedType = btn.dataset.type;
+        document.querySelectorAll('#typeTabs .tab-btn').forEach((b) => b.classList.toggle('active', b === btn));
+        renderRecordList();
+      });
+
+      ['searchInput', 'statusFilter', 'tierFilter', 'sortSelect'].forEach((id) => {
+        const el = document.getElementById(id);
+        el.addEventListener(id === 'searchInput' ? 'input' : 'change', renderRecordList);
+      });
+
+      document.addEventListener('click', (e) => {
+        const editBtn = e.target.closest('.edit-btn');
+        if (editBtn) {
+          openEditModal(editBtn.dataset.id);
+          return;
+        }
+        const delBtn = e.target.closest('.delete-btn');
+        if (delBtn) {
+          const id = delBtn.dataset.id;
+          const target = records.find((r) => r.id === id);
+          if (!target) return;
+          records = records.filter((r) => r.id !== id);
+          saveRecords();
+          renderAll();
+          showToast(`"${target.title}" 기록을 삭제했습니다.`);
+          return;
+        }
+        const calDayBtn = e.target.closest('.cal-day[data-date]');
+        if (calDayBtn) {
+          selectedDate = calDayBtn.dataset.date;
+          renderCalendar();
+        }
+      });
+
+      document.getElementById('prevMonthBtn').addEventListener('click', () => {
+        calendarMonth--;
+        if (calendarMonth < 0) {
+          calendarMonth = 11;
+          calendarYear--;
+        }
+        renderCalendar();
+      });
+
+      document.getElementById('nextMonthBtn').addEventListener('click', () => {
+        calendarMonth++;
+        if (calendarMonth > 11) {
+          calendarMonth = 0;
+          calendarYear++;
+        }
+        renderCalendar();
+      });
+
+      document.getElementById('closeEditModalBtn').addEventListener('click', closeEditModal);
+      document.getElementById('editModalBackdrop').addEventListener('click', (e) => {
+        if (e.target === e.currentTarget) closeEditModal();
+      });
+      document.getElementById('clearEditDateBtn').addEventListener('click', () => {
+        document.getElementById('editDateInput').value = '';
+      });
+
+      document.getElementById('editRecordForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const id = document.getElementById('editIdInput').value;
+        const idx = records.findIndex((r) => r.id === id);
+        if (idx === -1) return;
+
+        const title = document.getElementById('editTitleInput').value.trim();
+        if (!title) {
+          showToast('작품 제목을 입력해주세요.');
+          return;
+        }
+        const type = document.getElementById('editTypeInput').value;
+        const status = document.getElementById('editStatusInput').value;
+        const tier = document.getElementById('editTierInput').value;
+        const rating = TIER_TO_STARS[tier];
+        const watchPeriod = document.getElementById('editPeriodInput').value.trim();
+        const rawDate = document.getElementById('editDateInput').value.trim();
+        const watchDate = isValidDateStr(rawDate) ? rawDate : '';
+
+        records[idx] = {
+          ...records[idx],
+          title,
+          type,
+          status,
+          tier,
+          rating,
+          watchPeriod,
+          watchDate
+        };
+
+        saveRecords();
+        closeEditModal();
+        renderAll();
+        showToast('작품 기록이 수정되었습니다.');
+      });
+
+      // JSON Export / Import
+      document.getElementById('exportJsonBtn').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(records, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'viewing_log_backup.json';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast('JSON 백업 파일을 다운로드했습니다.');
+      });
+
+      document.getElementById('importJsonBtn').addEventListener('click', () => {
+        document.getElementById('importFileInput').click();
+      });
+
+      document.getElementById('importFileInput').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result));
+            if (!Array.isArray(parsed)) throw new Error('Invalid format');
+            let added = 0;
+            parsed.forEach((raw, idx) => {
+              const norm = normalizeRecord(raw, idx);
+              if (!norm) return;
+              const exists = records.some((r) => r.title.trim() === norm.title.trim() && r.type === norm.type);
+              if (!exists) {
+                records.push(norm);
+                added++;
+              }
+            });
+            saveRecords();
+            renderAll();
+            showToast(`가져오기 완료: ${added}개 작품이 추가되었습니다.`);
+          } catch (err) {
+            showToast('올바른 JSON 파일이 아닙니다.');
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+
+      loadAndMigrateRecords();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
