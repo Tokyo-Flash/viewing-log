@@ -462,17 +462,6 @@
     "createdAt": 1796828654413
   },
   {
-    "id": "movie_20171205_016",
-    "title": "엑스맨: 최후의 전쟁",
-    "type": "영화",
-    "watchPeriod": "",
-    "watchDate": "2017-12-05",
-    "rating": null,
-    "status": "시청 완료",
-    "memo": "",
-    "createdAt": 1796828654414
-  },
-  {
     "id": "movie_20171207_017",
     "title": "엑스맨 탄생: 울버린",
     "type": "영화",
