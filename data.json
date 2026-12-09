@@ -907,7 +907,7 @@
     "type": "영화",
     "watchPeriod": "",
     "watchDate": "2020-02-15",
-    "rating": null,
+    "rating": 4,
     "status": "시청 완료",
     "memo": "",
     "createdAt": 1796828654454
