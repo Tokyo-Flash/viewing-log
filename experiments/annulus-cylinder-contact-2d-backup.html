@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>원 껍질–원통 접촉 길이 시뮬레이션</title>
+<style>
+:root{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#17212b;background:#f3f5f8}
+*{box-sizing:border-box}body{margin:0;padding:18px}main{max-width:900px;margin:auto;padding:22px;background:#fff;border-radius:16px;box-shadow:0 5px 24px #14243a12}
+h1{font-size:1.35rem;margin:0 0 8px}p{line-height:1.55;color:#455363}
+canvas{display:block;width:100%;height:auto;border:1px solid #dfe5ec;border-radius:12px;background:#fcfdff;margin:16px 0;touch-action:pan-y}
+.panel{display:grid;grid-template-columns:minmax(0,1fr) 130px;gap:8px 14px;align-items:center}
+label{font-weight:650}input[type=range]{width:100%;accent-color:#2868ad}input[type=number]{width:100%;padding:8px;border:1px solid #cbd4df;border-radius:8px;font:inherit}
+.output{text-align:right;font-variant-numeric:tabular-nums;color:#334155}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin:14px 0}
+button{padding:9px 13px;border:1px solid #c7d0dc;border-radius:9px;background:#fff;font:inherit;cursor:pointer}
+button.primary{background:#1f5f9f;color:#fff;border-color:#1f5f9f}
+.stats{padding:14px;background:#f0f5fb;border-radius:10px;line-height:1.8;font-variant-numeric:tabular-nums}
+.small{font-size:.9rem;color:#667384}
+@media(max-width:560px){body{padding:8px}main{padding:14px}.panel{grid-template-columns:minmax(0,1fr) 100px}}
+</style>
+</head>
+<body>
+<main>
+<h1>원 껍질과 원통의 접촉 길이</h1>
+<p>위에서 내려다본 단면임. 파란 고리가 원 껍질이고 주황색 선분이 원통과 맞닿는 부분임. <b>r</b>을 바꾸거나 원 껍질을 위아래로 움직여 접촉 길이가 어떻게 변하는지 확인할 수 있음. 그림 안의 원 껍질을 직접 드래그해도 이동됨.</p>
+<canvas id="diagram" width="760" height="500" aria-label="원 껍질과 접촉선 시뮬레이션"></canvas>
+
+<div class="panel">
+<label for="rRange">바깥 원 지름 r</label><output class="output" id="rLabel">10</output>
+<input id="rRange" type="range" min="1" max="30" step="0.1" value="10">
+<input id="rNumber" type="number" min="0.1" max="10000" step="0.1" value="10" aria-label="r 숫자 입력">
+
+<label for="dRange">중심과 접촉선 사이 거리 d</label><output class="output" id="dLabel">4.25</output>
+<input id="dRange" type="range" min="0" max="0.5" step="0.001" value="0.425">
+<output class="output" id="dRatio">d/r = 0.425</output>
+</div>
+
+<div class="actions">
+<button class="primary" id="maxBtn">최대 접촉 위치로 이동</button>
+<button id="centerBtn">중심이 접촉선 위에 오도록 이동</button>
+</div>
+<div class="stats" id="stats" aria-live="polite"></div>
+<p class="small">계산 모델: 바깥 반지름 R = 0.5r, 안쪽 반지름 a = 0.425r. 접촉선은 원 껍질의 중심에서 거리 d만큼 떨어진 직선임. 접촉 길이는 바깥 원의 현 길이에서 안쪽 원 내부에 해당하는 구간을 제외해 계산함.</p>
+</main>
+<script>
+(function(){
+ const canvas=document.getElementById('diagram'),ctx=canvas.getContext('2d');
+ const rRange=document.getElementById('rRange'),rNumber=document.getElementById('rNumber');
+ const dRange=document.getElementById('dRange'),rLabel=document.getElementById('rLabel');
+ const dLabel=document.getElementById('dLabel'),dRatio=document.getElementById('dRatio');
+ const stats=document.getElementById('stats');
+ const W=760,H=500,cx=W/2,cy=H/2,scale=410;
+ const outerRatio=.5,innerRatio=.425;
+ let dragging=false;
+ function fmt(v){return Number(v).toFixed(4).replace(/0+$/,'').replace(/\.$/,'')}
+ function getR(){return Math.max(.1,Number(rNumber.value)||10)}
+ function setR(v){v=Math.max(.1,Math.min(10000,v));rNumber.value=fmt(v);if(v>=1&&v<=30)rRange.value=v;else rRange.value=Math.max(1,Math.min(30,v));}
+ function draw(){
+   const r=getR(),R=outerRatio*r,a=innerRatio*r,q=Number(dRange.value),d=q*r;
+   const ro=outerRatio*scale,ri=innerRatio*scale,dy=q*scale,y=cy-dy;
+   ctx.clearRect(0,0,W,H);
+   // annulus
+   ctx.beginPath();ctx.arc(cx,cy,ro,0,Math.PI*2);ctx.arc(cx,cy,ri,0,Math.PI*2,true);
+   ctx.fillStyle='#dcecff';ctx.fill('evenodd');
+   ctx.lineWidth=3;ctx.strokeStyle='#2867a8';
+   ctx.beginPath();ctx.arc(cx,cy,ro,0,Math.PI*2);ctx.stroke();
+   ctx.beginPath();ctx.arc(cx,cy,ri,0,Math.PI*2);ctx.stroke();
+   // center reference
+   ctx.save();ctx.setLineDash([6,6]);ctx.strokeStyle='#98a3af';ctx.lineWidth=1;
+   ctx.beginPath();ctx.moveTo(cx-ro-45,cy);ctx.lineTo(cx+ro+45,cy);ctx.stroke();ctx.restore();
+   // contact segments (exclude inner disk)
+   const halfOuter=Math.sqrt(Math.max(0,ro*ro-dy*dy));
+   const halfInner=q<innerRatio?Math.sqrt(Math.max(0,ri*ri-dy*dy)):0;
+   ctx.strokeStyle='#e27b24';ctx.lineWidth=7;ctx.lineCap='round';ctx.beginPath();
+   if(halfInner>0){ctx.moveTo(cx-halfOuter,y);ctx.lineTo(cx-halfInner,y);ctx.moveTo(cx+halfInner,y);ctx.lineTo(cx+halfOuter,y);}
+   else{ctx.moveTo(cx-halfOuter,y);ctx.lineTo(cx+halfOuter,y);}
+   ctx.stroke();ctx.lineCap='butt';
+   // center and d dimension
+   ctx.fillStyle='#17212b';ctx.beginPath();ctx.arc(cx,cy,4,0,Math.PI*2);ctx.fill();
+   ctx.strokeStyle='#435264';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(cx+18,cy);ctx.lineTo(cx+18,y);ctx.stroke();
+   ctx.fillStyle='#435264';ctx.font='15px system-ui';ctx.fillText('d',cx+25,(cy+y)/2+5);
+   ctx.fillStyle='#1f5e9d';ctx.fillText('바깥 원: 지름 r',cx+ro*.30,cy-ro*.78);
+   ctx.fillText('안쪽 원: 지름 0.85r',cx-ri*.75,cy+ri*.83);
+   ctx.fillStyle='#b85d16';ctx.fillText('원통 접촉선',Math.min(W-105,cx+halfOuter+12),y-12);
+   ctx.fillStyle='#344255';ctx.fillText('원 껍질 중심',cx+10,cy+20);
+   // current contact length
+   const L=(2*Math.sqrt(Math.max(0,R*R-d*d))- (d<a?2*Math.sqrt(Math.max(0,a*a-d*d)):0));
+   const Lmax=2*Math.sqrt(R*R-a*a);
+   rLabel.textContent=fmt(r);dLabel.textContent=fmt(d);dRatio.textContent='d/r = '+q.toFixed(3);
+   stats.innerHTML='현재 접촉 길이: <b>'+fmt(L)+'</b><br>최대 접촉 길이: <b>'+fmt(Lmax)+'</b><br>최대 조건: <b>d = 0.425r = '+fmt(.425*r)+'</b><br>현재 길이 / 최대 길이: <b>'+fmt(100*L/Lmax)+'%</b>';
+ }
+ function setD(q){dRange.value=Math.max(0,Math.min(.5,q));draw();}
+ rRange.addEventListener('input',()=>{setR(rRange.value);draw();});
+ rNumber.addEventListener('input',draw);
+ rNumber.addEventListener('change',()=>{setR(getR());draw();});
+ dRange.addEventListener('input',draw);
+ document.getElementById('maxBtn').addEventListener('click',()=>setD(innerRatio));
+ document.getElementById('centerBtn').addEventListener('click',()=>setD(0));
+ function pointerY(e){
+   const rect=canvas.getBoundingClientRect();
+   return (e.clientY-rect.top)*(H/rect.height);
+ }
+ canvas.addEventListener('pointerdown',e=>{dragging=true;canvas.setPointerCapture(e.pointerId);});
+ canvas.addEventListener('pointermove',e=>{
+   if(!dragging)return;
+   const y=pointerY(e),q=(cy-y)/scale;
+   setD(q);
+ });
+ canvas.addEventListener('pointerup',()=>dragging=false);
+ canvas.addEventListener('pointercancel',()=>dragging=false);
+ setR(10);draw();
+})();
+</script>
+</body>
+</html>
