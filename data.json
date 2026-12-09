@@ -484,17 +484,6 @@
     "createdAt": 1796828654415
   },
   {
-    "id": "movie_20171211_019",
-    "title": "더 울버린",
-    "type": "영화",
-    "watchPeriod": "",
-    "watchDate": "2017-12-11",
-    "rating": 4,
-    "status": "시청 완료",
-    "memo": "",
-    "createdAt": 1796828654417
-  },
-  {
     "id": "movie_20171219_023",
     "title": "어벤져스",
     "type": "영화",
