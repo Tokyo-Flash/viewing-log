@@ -418,6 +418,37 @@
       color: var(--primary);
     }
 
+    /* 작품 종류별 색상 (달력 칸 + 목록·상세 카드 배지) */
+    .badge-type.type-drama,
+    .cal-event.type-drama {
+      background: #eef2ff;
+      color: #4f46e5;
+    }
+
+    .badge-type.type-anime,
+    .cal-event.type-anime {
+      background: #e0f2fe;
+      color: #0369a1;
+    }
+
+    .badge-type.type-movie,
+    .cal-event.type-movie {
+      background: #e8edf7;
+      color: #2c4a8c;
+    }
+
+    .badge-type.type-variety,
+    .cal-event.type-variety {
+      background: #fff3e6;
+      color: #c2410c;
+    }
+
+    .badge-type.type-etc,
+    .cal-event.type-etc {
+      background: #ecfdf5;
+      color: #0f766e;
+    }
+
     .badge-status-done {
       background: var(--success-soft);
       color: var(--success);
@@ -573,9 +604,19 @@
       border-radius: 5px;
       background: var(--primary-soft);
       color: var(--primary);
-      white-space: nowrap;
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      line-clamp: 2;
       overflow: hidden;
-      text-overflow: ellipsis;
+      overflow-wrap: anywhere;
+    }
+
+    .cal-event-type {
+      font-size: 0.68rem;
+      font-weight: 500;
+      opacity: 0.85;
+      white-space: nowrap;
     }
 
     .cal-event.dropped {
@@ -756,6 +797,36 @@
       }
       .stats-grid {
         grid-template-columns: 1fr 1fr;
+      }
+      .calendar-days,
+      .calendar-weekdays {
+        gap: 2px;
+      }
+      .cal-day {
+        min-height: 84px;
+        padding: 4px 3px;
+        gap: 3px;
+        border-radius: 8px;
+      }
+      .cal-num {
+        font-size: 0.74rem;
+      }
+      .cal-count {
+        font-size: 0.62rem;
+        padding: 0 4px;
+      }
+      .cal-event {
+        font-size: 0.62rem;
+        line-height: 1.25;
+        padding: 1px 3px;
+        border-radius: 4px;
+      }
+      .cal-event-type {
+        font-size: 0.56rem;
+      }
+      .cal-more {
+        font-size: 0.6rem;
+        padding-left: 0;
       }
     }
   </style>
@@ -1059,6 +1130,24 @@
 
       function statusBadgeClass(status) {
         return STATUS_BADGE_CLASS[status] || STATUS_BADGE_CLASS['시청 완료'];
+      }
+
+      // 달력 칸에서는 긴 이름을 줄여 쓴다. (애니메이션 → 애니)
+      const TYPE_SHORT_LABEL = { '애니메이션': '애니' };
+      const TYPE_CLASS = {
+        '애니메이션': 'type-anime',
+        '드라마': 'type-drama',
+        '영화': 'type-movie',
+        '예능/다큐': 'type-variety',
+        '기타': 'type-etc'
+      };
+
+      function typeLabel(type) {
+        return TYPE_SHORT_LABEL[type] || type;
+      }
+
+      function typeClass(type) {
+        return TYPE_CLASS[type] || TYPE_CLASS['기타'];
       }
 
       let records = [];
@@ -1487,7 +1576,7 @@
               <div class="record-main">
                 <div class="record-title-row">
                   <span class="record-title">${escapeHtml(r.title)}</span>
-                  <span class="badge badge-type">${escapeHtml(r.type)}</span>
+                  <span class="badge badge-type ${typeClass(r.type)}">${escapeHtml(r.type)}</span>
                   <span class="badge ${statusClass}">${escapeHtml(r.status)}</span>
                 </div>
                 <div class="record-meta">
@@ -1535,7 +1624,7 @@
           const isToday = todayStr === dateStr;
           const visibleItems = items.slice(0, 3);
           const eventsHtml = visibleItems.map((it) =>
-            `<div class="cal-event ${it.status === '중도 하차' ? 'dropped' : ''}" title="${escapeHtml(it.title)} (${escapeHtml(it.type)})">${escapeHtml(it.title)}</div>`
+            `<div class="cal-event ${typeClass(it.type)}${it.status === '중도 하차' ? ' dropped' : ''}" title="${escapeHtml(it.title)} (${escapeHtml(it.type)})">${escapeHtml(it.title)}<span class="cal-event-type"> (${escapeHtml(typeLabel(it.type))})</span></div>`
           ).join('');
           const moreHtml = items.length > 3 ? `<div class="cal-more">+${items.length - 3}개 더보기</div>` : '';
           const countHtml = items.length > 0 ? `<span class="cal-count">${items.length}</span>` : '';
@@ -1578,7 +1667,7 @@
             <div class="record-main">
               <div class="record-title-row">
                 <span class="record-title">${escapeHtml(r.title)}</span>
-                <span class="badge badge-type">${escapeHtml(r.type)}</span>
+                <span class="badge badge-type ${typeClass(r.type)}">${escapeHtml(r.type)}</span>
                 <span class="badge ${statusBadgeClass(r.status)}">${escapeHtml(r.status)}</span>
               </div>
               <div class="record-meta">
