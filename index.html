@@ -2337,8 +2337,13 @@
         return parsed;
       }
 
-      async function fetchDataFromPages() {
-        const res = await fetch(`./data.json?t=${Date.now()}`, { cache: 'no-store' });
+      // 정적 data.json을 직접 읽는다. 일반 방문자는 브라우저 캐시를 그대로
+      // 써서 Contents API를 부르지 않고, 관리자(isAdmin)는 저장 직후 바뀐
+      // 내용을 바로 확인해야 하므로 같은 정적 파일에 캐시 무력화 쿼리만 붙인다.
+      // Contents API(fetchDataFromApi)는 Pages 읽기가 실패할 때만 폴백으로 쓴다.
+      async function fetchDataFromPages(fresh) {
+        const url = fresh ? `./data.json?t=${Date.now()}` : './data.json';
+        const res = await fetch(url, fresh ? { cache: 'no-store' } : {});
         if (!res.ok) throw new Error(`data.json ${res.status}`);
         const parsed = await res.json();
         if (!Array.isArray(parsed)) throw new Error('data.json 형식이 올바르지 않습니다.');
@@ -2512,9 +2517,9 @@
         try {
           let raw;
           try {
+            raw = await fetchDataFromPages(isAdmin);
+          } catch (pagesErr) {
             raw = await fetchDataFromApi();
-          } catch (apiErr) {
-            raw = await fetchDataFromPages();
           }
           records = raw.map((item, idx) => normalizeRecord(item, idx)).filter(Boolean);
           lastSavedRecords = JSON.parse(JSON.stringify(records));
@@ -2843,8 +2848,22 @@
         renderCalendar();
       }
 
+      // ---------- 모달 접근성: 포커스 복귀 ----------
+      // 모달을 열 때 포커스가 있던 요소를 기억해 두었다가, 모달을 닫을 때 되돌린다.
+      let lastFocusedElement = null;
+      function rememberFocusedElement() {
+        lastFocusedElement = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+      }
+      function restoreFocusedElement() {
+        if (lastFocusedElement && document.contains(lastFocusedElement)) {
+          lastFocusedElement.focus();
+        }
+        lastFocusedElement = null;
+      }
+
       // ---------- '이미 봄' 즉시 날짜 지정 모달 ----------
       function openWatchedModal(title, type) {
+        rememberFocusedElement();
         document.getElementById('watchedItemTitle').value = title;
         document.getElementById('watchedItemType').value = type;
         document.getElementById('watchedItemDisplay').textContent = `(${typeLabel(type)})${title}`;
@@ -2855,12 +2874,16 @@
       }
 
       function closeWatchedModal() {
-        document.getElementById('watchedModalBackdrop').classList.remove('open');
+        const backdrop = document.getElementById('watchedModalBackdrop');
+        if (!backdrop.classList.contains('open')) return;
+        backdrop.classList.remove('open');
+        restoreFocusedElement();
       }
 
       function openEditModal(id) {
         const target = records.find((r) => r.id === id);
         if (!target) return;
+        rememberFocusedElement();
         document.getElementById('editIdInput').value = target.id;
         document.getElementById('editTitleInput').value = target.title;
         document.getElementById('editTypeInput').value = target.type;
@@ -2871,12 +2894,16 @@
       }
 
       function closeEditModal() {
-        document.getElementById('editModalBackdrop').classList.remove('open');
+        const backdrop = document.getElementById('editModalBackdrop');
+        if (!backdrop.classList.contains('open')) return;
+        backdrop.classList.remove('open');
+        restoreFocusedElement();
       }
 
       function openMemoModal(id) {
         const target = records.find((r) => r.id === id);
         if (!target) return;
+        rememberFocusedElement();
         document.getElementById('memoModalTitle').textContent = `📝 ${target.title}`;
         const ratingLabel = target.rating ? `★ ${target.rating}점` : '별점 미지정';
         document.getElementById('memoModalMeta').textContent = `${target.type} · ${target.status} · ${formatWatchDate(target)} · ${ratingLabel}`;
@@ -2905,7 +2932,10 @@
       }
 
       function closeMemoModal() {
-        document.getElementById('memoModalBackdrop').classList.remove('open');
+        const backdrop = document.getElementById('memoModalBackdrop');
+        if (!backdrop.classList.contains('open')) return;
+        backdrop.classList.remove('open');
+        restoreFocusedElement();
       }
 
       // Event Listeners
@@ -3386,6 +3416,7 @@
 
       // ---------- 관리자 모드 ----------
       function openAdminModal() {
+        rememberFocusedElement();
         document.getElementById('adminError').textContent = '';
         document.getElementById('tokenInput').value = '';
         document.getElementById('adminConnectedState').hidden = !isAdmin;
@@ -3397,9 +3428,12 @@
       }
 
       function closeAdminModal() {
-        document.getElementById('adminModalBackdrop').classList.remove('open');
+        const backdrop = document.getElementById('adminModalBackdrop');
+        if (!backdrop.classList.contains('open')) return;
+        backdrop.classList.remove('open');
         document.getElementById('tokenInput').value = '';
         document.getElementById('adminError').textContent = '';
+        restoreFocusedElement();
       }
 
       async function validateToken(token) {
