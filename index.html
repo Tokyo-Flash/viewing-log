@@ -1221,36 +1221,6 @@
       </div>
     </section>
 
-    <!-- Algorithmic Taste Recommendations -->
-    <section class="panel rec-panel" aria-labelledby="recTitle">
-      <h2 class="panel-title" id="recTitle">
-        <span>🎯 알고리즘 취향 추천 &amp; 기억 보완</span>
-        <span class="hint" id="recSubtitle">등록된 별점·상태·하차 이력을 분석해 추천합니다</span>
-      </h2>
-
-      <div class="rec-header-controls">
-        <div class="rec-mode-tabs" role="tablist" aria-label="추천 보기 방식">
-          <button type="button" class="rec-mode-btn active" data-rec-mode="daily">✨ 오늘의 새 추천 (10개)</button>
-          <button type="button" class="rec-mode-btn" data-rec-mode="top30">📊 전체 알고리즘 추천 (TOP 30)</button>
-        </div>
-        <div style="display:flex; gap:6px; flex-wrap:wrap;">
-          <button type="button" class="btn btn-secondary btn-sm" id="rerollDailyBtn">🔄 오늘의 10개 다시 뽑기</button>
-          <button type="button" class="btn btn-secondary btn-sm" id="resetDismissedBtn" hidden>제외 목록 복원</button>
-        </div>
-      </div>
-
-      <div class="tabs" id="recTypeTabs" aria-label="추천 매체 필터">
-        <button type="button" class="tab-btn active" data-rec-type="애니메이션">애니메이션</button>
-        <button type="button" class="tab-btn" data-rec-type="드라마">드라마</button>
-        <button type="button" class="tab-btn" data-rec-type="영화">영화</button>
-        <button type="button" class="tab-btn" data-rec-type="예능/다큐">예능/다큐</button>
-        <button type="button" class="tab-btn" data-rec-type="기타">기타</button>
-      </div>
-
-      <div class="taste-summary-bar" id="tasteSummaryBar"></div>
-      <div class="rec-grid" id="recGrid"></div>
-    </section>
-
     <!-- Full-Width Calendar -->
     <section class="panel calendar-panel" aria-labelledby="calendarTitle">
       <h2 class="panel-title" id="calendarTitle">
@@ -1385,9 +1355,41 @@
           </div>
 
           <div class="record-list" id="recordList"></div>
+          <div id="recordListToggleWrap" style="margin-top:12px;text-align:center;" hidden><button type="button" class="btn btn-secondary" id="toggleRecordListBtn" style="width:100%;justify-content:center;"></button></div>
         </section>
       </div>
     </div>
+
+    <!-- Algorithmic Taste Recommendations -->
+    <section class="panel rec-panel" aria-labelledby="recTitle">
+      <h2 class="panel-title" id="recTitle">
+        <span>🎯 알고리즘 취향 추천 &amp; 기억 보완</span>
+        <span class="hint" id="recSubtitle">등록된 별점·상태·하차 이력을 분석해 추천합니다</span>
+      </h2>
+
+      <div class="rec-header-controls">
+        <div class="rec-mode-tabs" role="tablist" aria-label="추천 보기 방식">
+          <button type="button" class="rec-mode-btn active" data-rec-mode="daily">✨ 오늘의 새 추천 (10개)</button>
+          <button type="button" class="rec-mode-btn" data-rec-mode="top30">📊 전체 알고리즘 추천 (TOP 30)</button>
+        </div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-secondary btn-sm" id="rerollDailyBtn">🔄 오늘의 10개 다시 뽑기</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="resetDismissedBtn" hidden>제외 목록 복원</button>
+        </div>
+      </div>
+
+      <div class="tabs" id="recTypeTabs" aria-label="추천 매체 필터">
+        <button type="button" class="tab-btn active" data-rec-type="애니메이션">애니메이션</button>
+        <button type="button" class="tab-btn" data-rec-type="드라마">드라마</button>
+        <button type="button" class="tab-btn" data-rec-type="영화">영화</button>
+        <button type="button" class="tab-btn" data-rec-type="예능/다큐">예능/다큐</button>
+        <button type="button" class="tab-btn" data-rec-type="기타">기타</button>
+      </div>
+
+      <div class="taste-summary-bar" id="tasteSummaryBar"></div>
+      <div class="rec-grid" id="recGrid"></div>
+    </section>
+
   </div>
 
   <!-- Watched Quick Modal ('이미 봄' 날짜/별점 지정) -->
@@ -2633,16 +2635,22 @@
         return filtered;
       }
 
+      let showAllRecords = false;
+
       function renderRecordList() {
         const listEl = document.getElementById('recordList');
+        const toggleWrap = document.getElementById('recordListToggleWrap');
+        const toggleBtn = document.getElementById('toggleRecordListBtn');
         if (isLoadingData) {
           document.getElementById('filteredCountLabel').textContent = '불러오는 중';
           listEl.innerHTML = '<div class="empty-state">기록을 불러오는 중입니다…</div>';
+          if (toggleWrap) toggleWrap.hidden = true;
           return;
         }
         if (loadError) {
           document.getElementById('filteredCountLabel').textContent = '0개 표시 중';
           listEl.innerHTML = `<div class="empty-state">기록을 불러오지 못했습니다.<br><span style="font-size:0.78rem;">${escapeHtml(loadError)}</span><br><br><button type="button" class="btn btn-secondary btn-sm" id="retryLoadBtn">다시 시도</button></div>`;
+          if (toggleWrap) toggleWrap.hidden = true;
           return;
         }
         const filtered = getFilteredRecords();
@@ -2650,10 +2658,23 @@
 
         if (filtered.length === 0) {
           listEl.innerHTML = '<div class="empty-state">조건에 맞는 작품이 없습니다.</div>';
+          if (toggleWrap) toggleWrap.hidden = true;
           return;
         }
 
-        listEl.innerHTML = filtered.map((r) => {
+        const visible = (!showAllRecords && filtered.length > 7) ? filtered.slice(0, 7) : filtered;
+        if (toggleWrap && toggleBtn) {
+          if (filtered.length > 7) {
+            toggleWrap.hidden = false;
+            toggleBtn.textContent = showAllRecords
+              ? '▲ 접기 (7개만 보기)'
+              : `▼ 전체 보기 (총 ${filtered.length}개)`;
+          } else {
+            toggleWrap.hidden = true;
+          }
+        }
+
+        listEl.innerHTML = visible.map((r) => {
           const isDropped = r.status === '중도 하차';
           const statusClass = statusBadgeClass(r.status);
           const dateText = formatWatchDate(r);
@@ -3121,6 +3142,11 @@
         if (!picker) return;
         if (e.relatedTarget && picker.contains(e.relatedTarget)) return;
         picker.querySelectorAll('.inline-star-btn').forEach((btn) => btn.classList.remove('preview'));
+      });
+
+      document.getElementById('toggleRecordListBtn')?.addEventListener('click', () => {
+        showAllRecords = !showAllRecords;
+        renderRecordList();
       });
 
       document.getElementById('prevMonthBtn').addEventListener('click', () => {
