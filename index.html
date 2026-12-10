@@ -1355,7 +1355,7 @@
           </div>
 
           <div class="record-list" id="recordList"></div>
-          <div id="recordListToggleWrap" style="margin-top:12px;text-align:center;" hidden><button type="button" class="btn btn-secondary" id="toggleRecordListBtn" style="width:100%;justify-content:center;"></button></div>
+          <div id="recordPagination" style="margin-top:14px;display:flex;justify-content:center;align-items:center;gap:6px;flex-wrap:wrap;" hidden></div>
         </section>
       </div>
     </div>
@@ -2635,22 +2635,22 @@
         return filtered;
       }
 
-      let showAllRecords = false;
+      let currentPage = 1;
+      const PAGE_SIZE = 10;
 
       function renderRecordList() {
         const listEl = document.getElementById('recordList');
-        const toggleWrap = document.getElementById('recordListToggleWrap');
-        const toggleBtn = document.getElementById('toggleRecordListBtn');
+        const pageEl = document.getElementById('recordPagination');
         if (isLoadingData) {
           document.getElementById('filteredCountLabel').textContent = '불러오는 중';
           listEl.innerHTML = '<div class="empty-state">기록을 불러오는 중입니다…</div>';
-          if (toggleWrap) toggleWrap.hidden = true;
+          if (pageEl) pageEl.hidden = true;
           return;
         }
         if (loadError) {
           document.getElementById('filteredCountLabel').textContent = '0개 표시 중';
           listEl.innerHTML = `<div class="empty-state">기록을 불러오지 못했습니다.<br><span style="font-size:0.78rem;">${escapeHtml(loadError)}</span><br><br><button type="button" class="btn btn-secondary btn-sm" id="retryLoadBtn">다시 시도</button></div>`;
-          if (toggleWrap) toggleWrap.hidden = true;
+          if (pageEl) pageEl.hidden = true;
           return;
         }
         const filtered = getFilteredRecords();
@@ -2658,19 +2658,30 @@
 
         if (filtered.length === 0) {
           listEl.innerHTML = '<div class="empty-state">조건에 맞는 작품이 없습니다.</div>';
-          if (toggleWrap) toggleWrap.hidden = true;
+          if (pageEl) pageEl.hidden = true;
           return;
         }
 
-        const visible = (!showAllRecords && filtered.length > 7) ? filtered.slice(0, 7) : filtered;
-        if (toggleWrap && toggleBtn) {
-          if (filtered.length > 7) {
-            toggleWrap.hidden = false;
-            toggleBtn.textContent = showAllRecords
-              ? '▲ 접기 (7개만 보기)'
-              : `▼ 전체 보기 (총 ${filtered.length}개)`;
+        const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+        if (currentPage > totalPages) currentPage = totalPages;
+        if (currentPage < 1) currentPage = 1;
+
+        const startIdx = (currentPage - 1) * PAGE_SIZE;
+        const visible = filtered.slice(startIdx, startIdx + PAGE_SIZE);
+
+        if (pageEl) {
+          if (totalPages > 1) {
+            pageEl.hidden = false;
+            let btns = `<button type="button" class="btn btn-secondary btn-sm" data-page="${currentPage - 1}" ${currentPage === 1 ? 'disabled' : ''}>◀ 이전</button>`;
+            for (let p = 1; p <= totalPages; p++) {
+              const activeStyle = p === currentPage ? 'background:var(--accent);color:#fff;border-color:var(--accent);' : '';
+              btns += `<button type="button" class="btn btn-secondary btn-sm" data-page="${p}" style="min-width:34px;${activeStyle}">${p}</button>`;
+            }
+            btns += `<button type="button" class="btn btn-secondary btn-sm" data-page="${currentPage + 1}" ${currentPage === totalPages ? 'disabled' : ''}>다음 ▶</button>`;
+            pageEl.innerHTML = btns;
           } else {
-            toggleWrap.hidden = true;
+            pageEl.hidden = true;
+            pageEl.innerHTML = '';
           }
         }
 
@@ -3144,9 +3155,12 @@
         picker.querySelectorAll('.inline-star-btn').forEach((btn) => btn.classList.remove('preview'));
       });
 
-      document.getElementById('toggleRecordListBtn')?.addEventListener('click', () => {
-        showAllRecords = !showAllRecords;
+      document.getElementById('recordPagination')?.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-page]');
+        if (!btn || btn.disabled) return;
+        currentPage = Number(btn.dataset.page);
         renderRecordList();
+        document.getElementById('recordList')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       });
 
       document.getElementById('prevMonthBtn').addEventListener('click', () => {
