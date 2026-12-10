@@ -1275,6 +1275,19 @@
                   <option value="기타">기타</option>
                 </select>
               </div>
+              <div class="form-group">
+                <label for="genreInput">영화 장르 <span class="hint">(영화일 때 선택)</span></label>
+                <select id="genreInput">
+                  <option value="">미지정</option>
+                  <option value="액션">액션</option>
+                  <option value="SF·판타지">SF·판타지</option>
+                  <option value="로맨스">로맨스</option>
+                  <option value="드라마">드라마</option>
+                  <option value="스릴러·범죄">스릴러·범죄</option>
+                  <option value="코미디">코미디</option>
+                  <option value="애니·가족">애니·가족</option>
+                </select>
+              </div>
 
               <div class="form-group">
                 <label for="statusInput">시청 상태</label>
@@ -1326,6 +1339,17 @@
             <button type="button" class="tab-btn" data-type="영화">영화</button>
             <button type="button" class="tab-btn" data-type="예능/다큐">예능/다큐</button>
             <button type="button" class="tab-btn" data-type="기타">기타</button>
+          </div>
+          <div class="tabs" id="movieGenreTabs" aria-label="영화 장르 필터" style="margin-top:6px;" hidden>
+            <button type="button" class="tab-btn active" data-movie-genre="전체">전체 장르</button>
+            <button type="button" class="tab-btn" data-movie-genre="액션">액션</button>
+            <button type="button" class="tab-btn" data-movie-genre="SF·판타지">SF·판타지</button>
+            <button type="button" class="tab-btn" data-movie-genre="로맨스">로맨스</button>
+            <button type="button" class="tab-btn" data-movie-genre="드라마">드라마</button>
+            <button type="button" class="tab-btn" data-movie-genre="스릴러·범죄">스릴러·범죄</button>
+            <button type="button" class="tab-btn" data-movie-genre="코미디">코미디</button>
+            <button type="button" class="tab-btn" data-movie-genre="애니·가족">애니·가족</button>
+            <button type="button" class="tab-btn" data-movie-genre="미지정">미지정</button>
           </div>
 
           <div class="filter-bar">
@@ -1801,6 +1825,7 @@
       let loadError = '';
       let syncStatusTimer = null;
       let selectedType = '전체';
+      let selectedMovieGenre = '전체';
       let calendarYear = new Date().getFullYear();
       let calendarMonth = new Date().getMonth();
       let selectedDate = '';
@@ -2603,6 +2628,10 @@
 
         const filtered = records.filter((r) => {
           if (selectedType !== '전체' && r.type !== selectedType) return false;
+          if (selectedType === '영화' && selectedMovieGenre !== '전체') {
+            const g = r.genre || '미지정';
+            if (g !== selectedMovieGenre) return false;
+          }
           if (statusFilter !== '전체' && r.status !== statusFilter) return false;
           if (ratingFilter === '미지정') {
             if (r.rating !== null) return false;
@@ -2697,6 +2726,7 @@
                 <div class="record-title-row">
                   <span class="record-title">${escapeHtml(r.title)}</span>
                   <span class="badge badge-type ${typeClass(r.type)}">${escapeHtml(r.type)}</span>
+                  ${r.type === '영화' && r.genre ? `<span class="badge" style="background:#f1f5f9;color:#334155;">🎬 ${escapeHtml(r.genre)}</span>` : ''}
                   <span class="badge ${statusClass}">${escapeHtml(r.status)}</span>
                 </div>
                 <div class="record-meta">
@@ -2994,8 +3024,9 @@
         let skippedCount = 0;
         const now = Date.now();
 
+        const genre = type === '영화' ? (document.getElementById('genreInput')?.value || '') : '';
         titles.forEach((title, idx) => {
-          const duplicate = records.some((r) => r.title.trim() === title && r.type === type);
+          const duplicate = records.some((r) => normalizeTitleKey(r.title) === normalizeTitleKey(title) && r.type === type);
           if (duplicate) {
             skippedCount++;
             return;
@@ -3004,6 +3035,7 @@
             id: generateId() + '_' + idx,
             title,
             type,
+            ...(genre ? { genre } : {}),
             watchPeriod: '',
             watchDate,
             rating,
@@ -3035,8 +3067,23 @@
         const btn = e.target.closest('.tab-btn');
         if (!btn) return;
         selectedType = btn.dataset.type;
+        selectedMovieGenre = '전체';
         currentPage = 1;
         document.querySelectorAll('#typeTabs .tab-btn').forEach((b) => b.classList.toggle('active', b === btn));
+        const genreBar = document.getElementById('movieGenreTabs');
+        if (genreBar) {
+          genreBar.hidden = (selectedType !== '영화');
+          genreBar.querySelectorAll('.tab-btn').forEach((b) => b.classList.toggle('active', b.dataset.movieGenre === '전체'));
+        }
+        renderRecordList();
+      });
+
+      document.getElementById('movieGenreTabs')?.addEventListener('click', (e) => {
+        const btn = e.target.closest('.tab-btn');
+        if (!btn) return;
+        selectedMovieGenre = btn.dataset.movieGenre;
+        currentPage = 1;
+        document.querySelectorAll('#movieGenreTabs .tab-btn').forEach((b) => b.classList.toggle('active', b === btn));
         renderRecordList();
       });
 
@@ -3050,7 +3097,10 @@
 
       document.getElementById('resetFilterBtn')?.addEventListener('click', () => {
         selectedType = '전체';
+        selectedMovieGenre = '전체';
         currentPage = 1;
+        const genreBar = document.getElementById('movieGenreTabs');
+        if (genreBar) genreBar.hidden = true;
         document.getElementById('searchInput').value = '';
         document.getElementById('statusFilter').value = '전체';
         document.getElementById('ratingFilter').value = '전체';

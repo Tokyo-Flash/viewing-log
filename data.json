@@ -316,7 +316,8 @@
     "rating": 4,
     "status": "시청 완료",
     "memo": "",
-    "createdAt": 1796828654401
+    "createdAt": 1796828654401,
+    "genre": "액션"
   },
   {
     "id": "movie_20131017_004",
@@ -327,7 +328,8 @@
     "rating": 3,
     "status": "시청 완료",
     "memo": "",
-    "createdAt": 1796828654402
+    "createdAt": 1796828654402,
+    "genre": "SF·판타지"
   },
   {
     "id": "movie_20140610_005",
@@ -338,7 +340,8 @@
     "rating": 4,
     "status": "시청 완료",
     "memo": "",
-    "createdAt": 1796828654403
+    "createdAt": 1796828654403,
+    "genre": "SF·판타지"
   },
   {
     "id": "movie_20140710_006",
@@ -349,7 +352,8 @@
     "rating": 4,
     "status": "시청 완료",
     "memo": "",
-    "createdAt": 1796828654404
+    "createdAt": 1796828654404,
+    "genre": "SF·판타지"
   },
   {
     "id": "movie_20151008_007",
@@ -360,7 +364,8 @@
     "rating": 4,
     "status": "시청 완료",
     "memo": "",
-    "createdAt": 1796828654405
+    "createdAt": 1796828654405,
+    "genre": "SF·판타지"
   },
   {
     "id": "movie_20160612_008",
@@ -371,7 +376,8 @@
     "rating": 3,
     "status": "시청 완료",
     "memo": "",
-    "createdAt": 1796828654406
+    "createdAt": 1796828654406,
+    "genre": "SF·판타지"
   },
   {
     "id": "movie_20160614_009",
@@ -382,7 +388,8 @@
     "rating": 3,
     "status": "시청 완료",
     "memo": "",
-    "createdAt": 1796828654407
+    "createdAt": 1796828654407,
+    "genre": "SF·판타지"
   },
   {
     "id": "movie_20170415_010",
@@ -393,7 +400,8 @@
     "rating": 5,
     "status": "시청 완료",
     "memo": "",
-    "createdAt": 1796828654408
+    "createdAt": 1796828654408,
+    "genre": "드라마"
   },
   {
     "id": "movie_20170816_011",
@@ -404,7 +412,8 @@
     "rating": 3,
     "status": "시청 완료",
     "memo": "",
-    "createdAt": 1796828654409
+    "createdAt": 1796828654409,
+    "genre": "SF·판타지"
   },
   {
     "id": "movie_20170921_012",
@@ -415,7 +424,8 @@
     "rating": 4,
     "status": "시청 완료",
     "memo": "",
-    "createdAt": 1796828654410
+    "createdAt": 1796828654410,
+    "genre": "스릴러·범죄"
   },
   {
     "id": "movie_20171011_013",
@@ -426,7 +436,8 @@
     "rating": 3,
     "status": "시청 완료",
     "memo": "",
-    "createdAt": 1796828654411
+    "createdAt": 1796828654411,
+    "genre": "SF·판타지"
   },
   {
     "id": "movie_20171201_014",
@@ -437,7 +448,8 @@
     "rating": 3,
     "status": "시청 완료",
     "memo": "",
-    "createdAt": 1796828654412
+    "createdAt": 1796828654412,
+    "genre": "액션"
   },
   {
     "id": "movie_20171203_015",
@@ -448,7 +460,8 @@
     "rating": 3,
     "status": "시청 완료",
     "memo": "",
-    "createdAt": 1796828654413
+    "createdAt": 1796828654413,
+    "genre": "액션"
   },
   {
     "id": "movie_20171207_017",
@@ -459,7 +472,8 @@
     "rating": 4,
     "status": "시청 완료",
     "memo": "",
-    "createdAt": 1796828654415
+    "createdAt": 1796828654415,
+    "genre": "액션"
   },
   {
     "id": "movie_20171219_023",
@@ -470,7 +484,8 @@
     "rating": 4,
     "status": "시청 완료",
     "memo": "",
-    "createdAt": 1796828654421
+    "createdAt": 1796828654421,
+    "genre": "액션"
   },
   {
     "id": "movie_20171222_024",
@@ -481,7 +496,8 @@
     "rating": 3,
     "status": "시청 완료",
     "memo": "",
-    "createdAt": 1796828654422
+    "createdAt": 1796828654422,
+    "genre": "액션"
   },
   {
     "id": "movie_20171225_025",
@@ -492,7 +508,8 @@
     "rating": 4,
     "status": "시청 완료",
     "memo": "",
-    "createdAt": 1796828654423
+    "createdAt": 1796828654423,
+    "genre": "액션"
   },
   {
     "id": "movie_20171227_026",
@@ -503,7 +520,8 @@
     "rating": 3,
     "status": "시청 완료",
     "memo": "",
-    "createdAt": 1796828654424
+    "createdAt": 1796828654424,
+    "genre": "액션"
   },
   {
     "id": "movie_20171229_027",
@@ -514,7 +532,8 @@
     "rating": 4,
     "status": "시청 완료",
     "memo": "",
-    "createdAt": 1796828654425
+    "createdAt": 1796828654425,
+    "genre": "액션"
   },
   {
     "id": "movie_20180103_029",
@@ -525,7 +544,8 @@
     "rating": 4,
     "status": "시청 완료",
     "memo": "",
-    "createdAt": 1796828654427
+    "createdAt": 1796828654427,
+    "genre": "액션"
   },
   {
     "id": "movie_20180106_030",
@@ -536,7 +556,8 @@
     "rating": 4,
     "status": "시청 완료",
     "memo": "",
-    "createdAt": 1796828654428
+    "createdAt": 1796828654428,
+    "genre": "액션"
   },
   {
     "id": "movie_20180310_031",
@@ -547,7 +568,8 @@
     "rating": 4,
     "status": "시청 완료",
     "memo": "",
-    "createdAt": 1796828654429
+    "createdAt": 1796828654429,
+    "genre": "SF·판타지"
   },
   {
     "id": "movie_20180312_032",
@@ -558,7 +580,8 @@
     "rating": 4,
     "status": "시청 완료",
     "memo": "",
-    "createdAt": 1796828654430
+    "createdAt": 1796828654430,
+    "genre": "SF·판타지"
   },
   {
     "id": "movie_20180315_033",
@@ -569,7 +592,8 @@
     "rating": 3,
     "status": "시청 완료",
     "memo": "",
-    "createdAt": 1796828654431
+    "createdAt": 1796828654431,
+    "genre": "SF·판타지"
   },
   {
     "id": "movie_20180317_034",
@@ -580,7 +604,8 @@
     "rating": 3,
     "status": "시청 완료",
     "memo": "",
-    "createdAt": 1796828654432
+    "createdAt": 1796828654432,
+    "genre": "SF·판타지"
   },
   {
     "id": "movie_20180320_035",
@@ -591,7 +616,8 @@
     "rating": 3,
     "status": "시청 완료",
     "memo": "",
-    "createdAt": 1796828654433
+    "createdAt": 1796828654433,
+    "genre": "SF·판타지"
   },
   {
     "id": "movie_20180322_036",
@@ -602,7 +628,8 @@
     "rating": 3,
     "status": "시청 완료",
     "memo": "",
-    "createdAt": 1796828654434
+    "createdAt": 1796828654434,
+    "genre": "SF·판타지"
   },
   {
     "id": "movie_20180325_037",
@@ -613,7 +640,8 @@
     "rating": 3,
     "status": "시청 완료",
     "memo": "",
-    "createdAt": 1796828654435
+    "createdAt": 1796828654435,
+    "genre": "SF·판타지"
   },
   {
     "id": "movie_20180328_038",
@@ -624,7 +652,8 @@
     "rating": 3,
     "status": "시청 완료",
     "memo": "",
-    "createdAt": 1796828654436
+    "createdAt": 1796828654436,
+    "genre": "SF·판타지"
   },
   {
     "id": "movie_20180415_040",
@@ -635,7 +664,8 @@
     "rating": 3,
     "status": "시청 완료",
     "memo": "",
-    "createdAt": 1796828654438
+    "createdAt": 1796828654438,
+    "genre": "SF·판타지"
   },
   {
     "id": "movie_20180718_041",
@@ -646,7 +676,8 @@
     "rating": 3,
     "status": "시청 완료",
     "memo": "",
-    "createdAt": 1796828654439
+    "createdAt": 1796828654439,
+    "genre": "드라마"
   },
   {
     "id": "movie_20181031_042",
@@ -657,7 +688,8 @@
     "rating": 4,
     "status": "시청 완료",
     "memo": "",
-    "createdAt": 1796828654440
+    "createdAt": 1796828654440,
+    "genre": "드라마"
   },
   {
     "id": "movie_20190316_043",
@@ -668,7 +700,8 @@
     "rating": 3,
     "status": "시청 완료",
     "memo": "",
-    "createdAt": 1796828654441
+    "createdAt": 1796828654441,
+    "genre": "드라마"
   },
   {
     "id": "movie_20190406_044",
@@ -679,7 +712,8 @@
     "rating": 4,
     "status": "시청 완료",
     "memo": "",
-    "createdAt": 1796828654442
+    "createdAt": 1796828654442,
+    "genre": "SF·판타지"
   },
   {
     "id": "movie_20190424_045",
@@ -690,7 +724,8 @@
     "rating": 4,
     "status": "시청 완료",
     "memo": "",
-    "createdAt": 1796828654443
+    "createdAt": 1796828654443,
+    "genre": "액션"
   },
   {
     "id": "movie_20190518_046",
@@ -701,7 +736,8 @@
     "rating": 3,
     "status": "시청 완료",
     "memo": "",
-    "createdAt": 1796828654444
+    "createdAt": 1796828654444,
+    "genre": "SF·판타지"
   },
   {
     "id": "movie_20190620_047",
@@ -712,7 +748,8 @@
     "rating": 5,
     "status": "시청 완료",
     "memo": "",
-    "createdAt": 1796828654445
+    "createdAt": 1796828654445,
+    "genre": "액션"
   },
   {
     "id": "movie_20190622_048",
@@ -723,7 +760,8 @@
     "rating": 4,
     "status": "시청 완료",
     "memo": "",
-    "createdAt": 1796828654446
+    "createdAt": 1796828654446,
+    "genre": "액션"
   },
   {
     "id": "movie_20190623_049",
@@ -734,7 +772,8 @@
     "rating": 4,
     "status": "시청 완료",
     "memo": "",
-    "createdAt": 1796828654447
+    "createdAt": 1796828654447,
+    "genre": "액션"
   },
   {
     "id": "movie_20190626_050",
@@ -745,7 +784,8 @@
     "rating": 4,
     "status": "시청 완료",
     "memo": "",
-    "createdAt": 1796828654448
+    "createdAt": 1796828654448,
+    "genre": "액션"
   },
   {
     "id": "movie_20190628_051",
@@ -756,7 +796,8 @@
     "rating": 4,
     "status": "시청 완료",
     "memo": "",
-    "createdAt": 1796828654449
+    "createdAt": 1796828654449,
+    "genre": "액션"
   },
   {
     "id": "movie_20190629_052",
@@ -767,7 +808,8 @@
     "rating": 4,
     "status": "시청 완료",
     "memo": "",
-    "createdAt": 1796828654450
+    "createdAt": 1796828654450,
+    "genre": "액션"
   },
   {
     "id": "movie_20190810_053",
@@ -778,7 +820,8 @@
     "rating": 3,
     "status": "시청 완료",
     "memo": "",
-    "createdAt": 1796828654451
+    "createdAt": 1796828654451,
+    "genre": "SF·판타지"
   },
   {
     "id": "movie_20190914_054",
@@ -789,7 +832,8 @@
     "rating": 3,
     "status": "시청 완료",
     "memo": "",
-    "createdAt": 1796828654452
+    "createdAt": 1796828654452,
+    "genre": "액션"
   },
   {
     "id": "movie_20191102_055",
@@ -800,7 +844,8 @@
     "rating": 4,
     "status": "시청 완료",
     "memo": "",
-    "createdAt": 1796828654453
+    "createdAt": 1796828654453,
+    "genre": "SF·판타지"
   },
   {
     "id": "movie_20200215_056",
@@ -811,7 +856,8 @@
     "rating": 4,
     "status": "시청 완료",
     "memo": "",
-    "createdAt": 1796828654454
+    "createdAt": 1796828654454,
+    "genre": "SF·판타지"
   },
   {
     "id": "movie_20200218_057",
@@ -822,7 +868,8 @@
     "rating": 4,
     "status": "시청 완료",
     "memo": "",
-    "createdAt": 1796828654455
+    "createdAt": 1796828654455,
+    "genre": "SF·판타지"
   },
   {
     "id": "movie_20200411_058",
@@ -833,7 +880,8 @@
     "rating": 4,
     "status": "시청 완료",
     "memo": "",
-    "createdAt": 1796828654456
+    "createdAt": 1796828654456,
+    "genre": "SF·판타지"
   },
   {
     "id": "movie_20200620_059",
@@ -844,7 +892,8 @@
     "rating": 3,
     "status": "시청 완료",
     "memo": "",
-    "createdAt": 1796828654457
+    "createdAt": 1796828654457,
+    "genre": "액션"
   },
   {
     "id": "movie_20200816_060",
@@ -855,7 +904,8 @@
     "rating": 4,
     "status": "시청 완료",
     "memo": "",
-    "createdAt": 1796828654458
+    "createdAt": 1796828654458,
+    "genre": "SF·판타지"
   },
   {
     "id": "movie_20200912_061",
@@ -866,7 +916,8 @@
     "rating": 4,
     "status": "시청 완료",
     "memo": "",
-    "createdAt": 1796828654459
+    "createdAt": 1796828654459,
+    "genre": "드라마"
   },
   {
     "id": "movie_20201107_062",
@@ -877,7 +928,8 @@
     "rating": 4,
     "status": "시청 완료",
     "memo": "",
-    "createdAt": 1796828654460
+    "createdAt": 1796828654460,
+    "genre": "SF·판타지"
   },
   {
     "id": "movie_20210313_063",
@@ -888,7 +940,8 @@
     "rating": 4,
     "status": "시청 완료",
     "memo": "",
-    "createdAt": 1796828654461
+    "createdAt": 1796828654461,
+    "genre": "SF·판타지"
   },
   {
     "id": "movie_20210316_064",
@@ -899,7 +952,8 @@
     "rating": 4,
     "status": "시청 완료",
     "memo": "",
-    "createdAt": 1796828654462
+    "createdAt": 1796828654462,
+    "genre": "SF·판타지"
   },
   {
     "id": "movie_20210508_065",
@@ -910,7 +964,8 @@
     "rating": 3,
     "status": "시청 완료",
     "memo": "",
-    "createdAt": 1796828654463
+    "createdAt": 1796828654463,
+    "genre": "스릴러·범죄"
   },
   {
     "id": "movie_20210511_066",
@@ -921,7 +976,8 @@
     "rating": 3,
     "status": "시청 완료",
     "memo": "",
-    "createdAt": 1796828654464
+    "createdAt": 1796828654464,
+    "genre": "스릴러·범죄"
   },
   {
     "id": "movie_20211110_067",
@@ -932,7 +988,8 @@
     "rating": 3,
     "status": "시청 완료",
     "memo": "",
-    "createdAt": 1796828654465
+    "createdAt": 1796828654465,
+    "genre": "드라마"
   },
   {
     "id": "movie_20211214_068",
@@ -943,7 +1000,8 @@
     "rating": 4,
     "status": "시청 완료",
     "memo": "",
-    "createdAt": 1796828654466
+    "createdAt": 1796828654466,
+    "genre": "로맨스"
   },
   {
     "id": "movie_20211217_069",
@@ -954,7 +1012,8 @@
     "rating": 4,
     "status": "시청 완료",
     "memo": "",
-    "createdAt": 1796828654467
+    "createdAt": 1796828654467,
+    "genre": "로맨스"
   },
   {
     "id": "movie_20211220_070",
@@ -965,7 +1024,8 @@
     "rating": 4,
     "status": "시청 완료",
     "memo": "",
-    "createdAt": 1796828654468
+    "createdAt": 1796828654468,
+    "genre": "로맨스"
   },
   {
     "id": "movie_20220120_071",
@@ -976,7 +1036,8 @@
     "rating": 3,
     "status": "시청 완료",
     "memo": "",
-    "createdAt": 1796828654469
+    "createdAt": 1796828654469,
+    "genre": "드라마"
   },
   {
     "id": "movie_20220715_072",
@@ -987,7 +1048,8 @@
     "rating": 4,
     "status": "시청 완료",
     "memo": "",
-    "createdAt": 1796828654470
+    "createdAt": 1796828654470,
+    "genre": "액션"
   },
   {
     "id": "movie_20221215_073",
@@ -998,7 +1060,8 @@
     "rating": 5,
     "status": "시청 완료",
     "memo": "",
-    "createdAt": 1796828654471
+    "createdAt": 1796828654471,
+    "genre": "액션"
   },
   {
     "id": "movie_20221220_074",
@@ -1009,7 +1072,8 @@
     "rating": 3,
     "status": "시청 완료",
     "memo": "",
-    "createdAt": 1796828654472
+    "createdAt": 1796828654472,
+    "genre": "SF·판타지"
   },
   {
     "id": "movie_20230412_075",
@@ -1020,7 +1084,8 @@
     "rating": 4,
     "status": "시청 완료",
     "memo": "",
-    "createdAt": 1796828654473
+    "createdAt": 1796828654473,
+    "genre": "스릴러·범죄"
   },
   {
     "id": "movie_20230712_076",
@@ -1031,7 +1096,8 @@
     "rating": 3,
     "status": "시청 완료",
     "memo": "",
-    "createdAt": 1796828654474
+    "createdAt": 1796828654474,
+    "genre": "액션"
   },
   {
     "id": "movie_20230815_077",
@@ -1042,7 +1108,8 @@
     "rating": 4,
     "status": "시청 완료",
     "memo": "",
-    "createdAt": 1796828654475
+    "createdAt": 1796828654475,
+    "genre": "스릴러·범죄"
   },
   {
     "id": "movie_20240115_078",
@@ -1053,7 +1120,8 @@
     "rating": 4,
     "status": "시청 완료",
     "memo": "",
-    "createdAt": 1796828654476
+    "createdAt": 1796828654476,
+    "genre": "액션"
   },
   {
     "id": "movie_20240116_079",
@@ -1064,7 +1132,8 @@
     "rating": 5,
     "status": "시청 완료",
     "memo": "",
-    "createdAt": 1796828654477
+    "createdAt": 1796828654477,
+    "genre": "로맨스"
   },
   {
     "id": "movie_20240210_080",
@@ -1075,7 +1144,8 @@
     "rating": 4,
     "status": "시청 완료",
     "memo": "",
-    "createdAt": 1796828654478
+    "createdAt": 1796828654478,
+    "genre": "액션"
   },
   {
     "id": "movie_20240212_081",
@@ -1086,7 +1156,8 @@
     "rating": 3,
     "status": "시청 완료",
     "memo": "",
-    "createdAt": 1796828654479
+    "createdAt": 1796828654479,
+    "genre": "액션"
   },
   {
     "id": "movie_20241027_082",
@@ -1097,7 +1168,8 @@
     "rating": 3,
     "status": "시청 완료",
     "memo": "",
-    "createdAt": 1796828654480
+    "createdAt": 1796828654480,
+    "genre": "액션"
   },
   {
     "id": "movie_20250517_083",
@@ -1108,7 +1180,8 @@
     "rating": 4,
     "status": "시청 완료",
     "memo": "",
-    "createdAt": 1796828654481
+    "createdAt": 1796828654481,
+    "genre": "액션"
   },
   {
     "id": "movie_20260105_084",
@@ -1119,7 +1192,8 @@
     "rating": 3,
     "status": "시청 완료",
     "memo": "",
-    "createdAt": 1796828654482
+    "createdAt": 1796828654482,
+    "genre": "로맨스"
   },
   {
     "id": "movie_20260515_085",
@@ -1130,7 +1204,8 @@
     "rating": 3,
     "status": "시청 완료",
     "memo": "",
-    "createdAt": 1796828654483
+    "createdAt": 1796828654483,
+    "genre": "드라마"
   },
   {
     "id": "movie_20261123_086",
@@ -1141,7 +1216,8 @@
     "rating": 5,
     "status": "시청 완료",
     "memo": "",
-    "createdAt": 1796828654484
+    "createdAt": 1796828654484,
+    "genre": "SF·판타지"
   },
   {
     "id": "movie_20261125_087",
@@ -1152,6 +1228,7 @@
     "rating": 3,
     "status": "시청 완료",
     "memo": "",
-    "createdAt": 1796828654485
+    "createdAt": 1796828654485,
+    "genre": "액션"
   }
 ]
