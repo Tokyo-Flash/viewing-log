@@ -1352,6 +1352,7 @@
               <option value="titleAsc">제목 가나다순</option>
               <option value="createdDesc">최근 등록순</option>
             </select>
+            <button type="button" class="btn btn-secondary btn-sm" id="resetFilterBtn">초기화</button>
           </div>
 
           <div class="record-list" id="recordList"></div>
@@ -3034,13 +3035,28 @@
         const btn = e.target.closest('.tab-btn');
         if (!btn) return;
         selectedType = btn.dataset.type;
+        currentPage = 1;
         document.querySelectorAll('#typeTabs .tab-btn').forEach((b) => b.classList.toggle('active', b === btn));
         renderRecordList();
       });
 
       ['searchInput', 'statusFilter', 'ratingFilter', 'sortSelect'].forEach((id) => {
         const el = document.getElementById(id);
-        el.addEventListener(id === 'searchInput' ? 'input' : 'change', renderRecordList);
+        el.addEventListener(id === 'searchInput' ? 'input' : 'change', () => {
+          currentPage = 1;
+          renderRecordList();
+        });
+      });
+
+      document.getElementById('resetFilterBtn')?.addEventListener('click', () => {
+        selectedType = '전체';
+        currentPage = 1;
+        document.getElementById('searchInput').value = '';
+        document.getElementById('statusFilter').value = '전체';
+        document.getElementById('ratingFilter').value = '전체';
+        document.getElementById('sortSelect').value = 'dateDesc';
+        document.querySelectorAll('#typeTabs .tab-btn').forEach((b) => b.classList.toggle('active', b.dataset.type === '전체'));
+        renderRecordList();
       });
 
       document.addEventListener('click', (e) => {
