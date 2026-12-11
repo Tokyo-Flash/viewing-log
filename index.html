@@ -1918,6 +1918,7 @@
         if (!title) return null;
 
         const type = String(raw.type || raw.category || raw.genre || '기타').trim() || '기타';
+        const genre = String(raw.genre || '').trim();
         const rawDate = String(raw.watchDate || raw.date || '').trim();
         const watchDate = isValidDateStr(rawDate) ? rawDate : '';
         const watchPeriod = String(raw.watchPeriod || raw.period || '').trim();
@@ -1929,6 +1930,7 @@
           id: raw.id || generateId() + '_' + idx,
           title,
           type,
+          genre,
           watchPeriod,
           watchDate,
           rating,
