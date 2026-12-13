@@ -1,0 +1,3682 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="드라마·애니메이션 Watchlist. 작품별 별점, 시청 날짜, 시청 상태 및 알고리즘 맞춤 추천을 한곳에서 관리합니다." />
+  <meta name="robots" content="index, follow" />
+  <meta name="google-site-verification" content="lVM3pWuEcfrztRC3gtB-I_K-XL2TiiXlfY2x2NL_46o" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Watchlist" />
+  <meta property="og:description" content="드라마·애니메이션 Watchlist. 작품별 별점, 시청 날짜, 시청 상태 및 알고리즘 맞춤 추천을 한곳에서 관리합니다." />
+  <meta property="og:url" content="https://tokyo-flash.github.io/viewing-log/" />
+  <link rel="canonical" href="https://tokyo-flash.github.io/viewing-log/" />
+  <link rel="sitemap" type="application/xml" href="sitemap.xml" />
+  <title>Watchlist</title>
+  <link rel="icon" type="image/jpeg" href="icon-2.jpg" />
+  <link rel="apple-touch-icon" href="icon-2.jpg" />
+  <style>
+    :root {
+      --bg: #f6f5f2;
+      --surface: #ffffff;
+      --surface-muted: #efede8;
+      --border: #e4e1da;
+      --text: #171717;
+      --text-muted: #6e6c66;
+      --primary: #171717;
+      --primary-hover: #000000;
+      --primary-soft: #efede8;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --warning: #d97706;
+      --warning-soft: #fffbeb;
+      --success: #059669;
+      --success-soft: #ecfdf5;
+      --star: #f59e0b;
+      --radius: 14px;
+      --radius-sm: 9px;
+      --shadow: 0 2px 10px rgba(23, 23, 23, 0.05);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app-container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 24px 18px 56px;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+
+    .header-title h1 {
+      margin: 0;
+      font-size: 1.55rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .header-title p {
+      margin: 4px 0 0;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Stats */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .stat-label {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .stat-value {
+      font-size: 1.45rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .stat-sub {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Main Layout */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.45fr;
+      gap: 20px;
+      align-items: start;
+      margin-bottom: 20px;
+    }
+
+    .calendar-panel,
+    .rec-panel {
+      margin-bottom: 22px;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .panel + .panel {
+      margin-top: 18px;
+    }
+
+    .panel-title {
+      margin: 0 0 14px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* Recommendation Section */
+    .rec-header-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .rec-mode-tabs {
+      display: inline-flex;
+      background: var(--surface-muted);
+      padding: 3px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      gap: 2px;
+    }
+
+    .rec-mode-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .rec-mode-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 1px 4px rgba(23, 23, 23, 0.25);
+    }
+
+    .taste-summary-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 12px;
+      margin-bottom: 14px;
+      border-radius: 10px;
+      background: var(--surface-muted);
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .taste-chip {
+      font-family: inherit;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-weight: 600;
+      font-size: 0.75rem;
+    }
+
+    .taste-chip.negative {
+      background: var(--warning-soft);
+      border-color: #fde68a;
+      color: var(--warning);
+    }
+
+    .rec-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .rec-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      transition: border-color 0.15s, transform 0.12s;
+    }
+
+    .rec-card:hover {
+      border-color: #d4d0c7;
+    }
+
+    .rec-card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .rec-title-wrap {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .rec-rank {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--primary);
+      background: var(--primary-soft);
+      padding: 1px 6px;
+      border-radius: 6px;
+      margin-right: 5px;
+      vertical-align: middle;
+    }
+
+    .rec-title {
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: var(--text);
+      word-break: keep-all;
+      vertical-align: middle;
+    }
+
+    .rec-genre-prefix {
+      font-weight: 700;
+      margin-right: 1px;
+    }
+
+    .rec-genre-prefix.type-anime { color: #0369a1; }
+    .rec-genre-prefix.type-drama { color: #171717; }
+    .rec-genre-prefix.type-movie { color: #2c4a8c; }
+    .rec-genre-prefix.type-variety { color: #c2410c; }
+    .rec-genre-prefix.type-etc { color: #0f766e; }
+
+    .rec-score-pill {
+      flex-shrink: 0;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--success-soft);
+      color: var(--success);
+    }
+
+    .rec-reason {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+      line-height: 1.4;
+    }
+
+    .rec-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 6px;
+    }
+
+    .rec-tag {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      background: var(--surface-muted);
+      padding: 1px 6px;
+      border-radius: 5px;
+    }
+
+    .rec-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding-top: 6px;
+      border-top: 1px solid var(--surface-muted);
+    }
+
+    .rec-actions .btn-watched {
+      background: var(--success-soft);
+      color: var(--success);
+      border-color: #a7f3d0;
+    }
+
+    .rec-actions .btn-watched:hover {
+      background: #d1fae5;
+    }
+
+    .rec-actions .btn-plan {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border-color: #d4d0c7;
+    }
+
+    .rec-actions .btn-plan:hover {
+      background: #e9e6df;
+    }
+
+    .rec-actions .btn-dismiss {
+      margin-left: auto;
+      color: var(--text-muted);
+      background: transparent;
+      padding: 5px 8px;
+    }
+
+    .rec-actions .btn-dismiss:hover {
+      background: var(--surface-muted);
+      color: var(--text);
+    }
+
+    /* Form */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .form-group.full {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .hint {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      font-weight: 400;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    input[type="text"],
+    input[type="password"],
+    input[type="date"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 0.9rem;
+      font-family: inherit;
+      background: var(--surface);
+      color: var(--text);
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(23, 23, 23, 0.12);
+    }
+
+    .star-picker {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 6px 10px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface-muted);
+      min-height: 39px;
+    }
+
+    .star-btn {
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      font-size: 1.15rem;
+      line-height: 1;
+      padding: 2px;
+      color: #d4d0c7;
+      transition: transform 0.12s, color 0.12s;
+    }
+
+    .star-btn.active {
+      color: var(--star);
+    }
+
+    .star-btn:hover {
+      transform: scale(1.15);
+    }
+
+    .star-clear-btn {
+      margin-left: auto;
+      border: none;
+      background: transparent;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+
+    .star-clear-btn:hover {
+      background: var(--border);
+      color: var(--text);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      font-size: 0.86rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      border-color: var(--border);
+      color: var(--text);
+    }
+
+    .btn-secondary:hover {
+      background: var(--surface-muted);
+    }
+
+    .btn-danger-ghost {
+      background: transparent;
+      color: var(--danger);
+      padding: 6px 9px;
+      font-size: 0.8rem;
+    }
+
+    .btn-danger-ghost:hover {
+      background: var(--danger-soft);
+    }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 0.79rem;
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: default;
+    }
+
+    /* Filters */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+      align-items: center;
+    }
+
+    .filter-bar input[type="text"] {
+      flex: 1 1 180px;
+      min-width: 150px;
+    }
+
+    .filter-bar select {
+      flex: 0 1 130px;
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .tab-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-muted);
+      color: var(--text-muted);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.81rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    /* Record List */
+    .record-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .record-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px 15px;
+      background: var(--surface);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .record-card.dropped {
+      background: #fafafa;
+      border-left: 4px solid var(--warning);
+    }
+
+    .record-main {
+      flex: 1 1 260px;
+      min-width: 0;
+    }
+
+    .record-title-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+      margin-bottom: 5px;
+    }
+
+    .record-title {
+      font-weight: 700;
+      font-size: 0.98rem;
+      word-break: keep-all;
+    }
+
+    .record-card.dropped .record-title {
+      color: var(--text-muted);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      line-height: 1.4;
+    }
+
+    .badge-type {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    /* 작품 종류별 색상 (달력 칸 + 목록·상세 카드 배지) */
+    .badge-type.type-drama,
+    .cal-event.type-drama {
+      background: #efede8;
+      color: #171717;
+    }
+
+    .badge-type.type-anime,
+    .cal-event.type-anime {
+      background: #efede8;
+      color: #0369a1;
+    }
+
+    .badge-type.type-movie,
+    .cal-event.type-movie {
+      background: #e8edf7;
+      color: #2c4a8c;
+    }
+
+    .badge-type.type-variety,
+    .cal-event.type-variety {
+      background: #fff3e6;
+      color: #c2410c;
+    }
+
+    .badge-type.type-etc,
+    .cal-event.type-etc {
+      background: #ecfdf5;
+      color: #0f766e;
+    }
+
+    .badge-status-done {
+      background: var(--success-soft);
+      color: var(--success);
+    }
+
+    .badge-status-watching {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .badge-status-planned {
+      background: var(--surface-muted);
+      color: var(--text-muted);
+      box-shadow: inset 0 0 0 1px var(--border);
+    }
+
+    .badge-status-dropped {
+      background: var(--warning-soft);
+      color: var(--warning);
+    }
+
+    .record-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.81rem;
+      color: var(--text-muted);
+    }
+
+    .stars-display {
+      color: var(--star);
+      letter-spacing: 1px;
+      font-size: 0.9rem;
+    }
+
+    .stars-unrated {
+      color: var(--text-muted);
+      font-size: 0.8rem;
+    }
+
+    .inline-star-picker {
+      display: inline-flex;
+      align-items: center;
+      gap: 1px;
+      vertical-align: middle;
+    }
+
+    .inline-star-btn {
+      border: none;
+      background: transparent;
+      padding: 2px 1px;
+      margin: 0;
+      font-size: 0.95rem;
+      line-height: 1;
+      color: #d4d0c7;
+      cursor: pointer;
+      transition: color 0.12s ease, transform 0.12s ease;
+    }
+
+    .inline-star-btn:hover {
+      transform: scale(1.12);
+    }
+
+    .inline-star-btn.preview {
+      color: var(--star);
+    }
+
+    .record-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .memo-btn.has-memo {
+      background: #efede8;
+      color: #000000;
+      border-color: #bfdbfe;
+    }
+
+    .memo-btn.has-memo:hover {
+      background: #dbeafe;
+    }
+
+    .record-memo-preview {
+      margin-top: 5px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+
+    .memo-meta-line {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+
+    .memo-readonly-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      font-size: 0.9rem;
+      line-height: 1.6;
+      white-space: pre-wrap;
+      word-break: break-word;
+      min-height: 100px;
+      color: var(--text);
+    }
+
+    .memo-readonly-box.empty {
+      color: var(--text-muted);
+    }
+
+    .memo-textarea {
+      width: 100%;
+      min-height: 150px;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font: inherit;
+      font-size: 0.9rem;
+      line-height: 1.6;
+      resize: vertical;
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    .memo-textarea:focus {
+      outline: 2px solid var(--primary);
+      outline-offset: -1px;
+    }
+
+    .memo-hint {
+      margin-top: 10px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    /* Calendar */
+    .calendar-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .calendar-nav-center {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .calendar-month-label {
+      font-weight: 700;
+      font-size: 1rem;
+    }
+
+    .calendar-weekdays,
+    .calendar-days {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 4px;
+    }
+
+    .calendar-weekdays div {
+      text-align: center;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      padding: 4px 0;
+    }
+
+    .cal-day {
+      font-family: inherit;
+      color: var(--text);
+      min-height: 108px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 8px;
+      background: var(--surface);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      justify-content: flex-start;
+      gap: 5px;
+      text-align: left;
+      overflow: hidden;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .cal-day:hover {
+      border-color: var(--primary);
+      background: #f8faff;
+    }
+
+    .cal-day.empty {
+      background: transparent;
+      border-color: transparent;
+      cursor: default;
+    }
+
+    .cal-day.empty:hover {
+      background: transparent;
+      border-color: transparent;
+    }
+
+    .cal-day.selected {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      box-shadow: inset 0 0 0 1px var(--primary);
+    }
+
+    .cal-day.today .cal-num {
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    .cal-day-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+
+    .cal-num {
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .cal-count {
+      font-size: 0.69rem;
+      font-weight: 700;
+      color: var(--primary);
+      background: var(--primary-soft);
+      padding: 1px 6px;
+      border-radius: 999px;
+    }
+
+    .cal-events {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+    }
+
+    .cal-event {
+      font-size: 0.74rem;
+      font-weight: 600;
+      line-height: 1.3;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      line-clamp: 2;
+      overflow: hidden;
+      overflow-wrap: anywhere;
+    }
+
+    .cal-event-type {
+      font-size: 0.68rem;
+      font-weight: 500;
+      opacity: 0.85;
+      white-space: nowrap;
+    }
+
+    .cal-event-type::before {
+      content: " (";
+    }
+
+    .cal-event-type::after {
+      content: ")";
+    }
+
+    .cal-event.dropped {
+      background: var(--warning-soft);
+      color: var(--warning);
+    }
+
+    .cal-more {
+      display: block;
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      padding-left: 2px;
+    }
+
+    .selected-date-box {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .selected-date-box h3 {
+      margin: 0 0 8px;
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 26px 14px;
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(23, 23, 23, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 480px;
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: 0 18px 40px rgba(23, 23, 23, 0.2);
+      max-height: 90vh;
+      max-height: 90dvh;
+      overflow-y: auto;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      gap: 8px;
+    }
+
+    .modal-header h2 {
+      margin: 0;
+      font-size: 1.08rem;
+      word-break: keep-all;
+    }
+
+    .modal-footer {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 18px;
+    }
+
+    .date-quick-row {
+      display: flex;
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      background: #1e293b;
+      color: #ffffff;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 0.86rem;
+      font-weight: 500;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 60;
+      max-width: min(92vw, 420px);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Admin / GitHub Sync */
+    .main-grid.read-only {
+      grid-template-columns: 1fr;
+    }
+
+    .sync-status {
+      display: inline-flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      min-height: 30px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .sync-status.syncing {
+      color: var(--warning);
+    }
+
+    .sync-status.ok {
+      color: var(--success);
+    }
+
+    .sync-status.error {
+      color: var(--danger);
+    }
+
+    .admin-note {
+      margin: 0 0 14px;
+      font-size: 0.83rem;
+      line-height: 1.65;
+      color: var(--text-muted);
+    }
+
+    .admin-note code {
+      background: var(--surface-muted);
+      padding: 1px 5px;
+      border-radius: 5px;
+      font-size: 0.79rem;
+    }
+
+    .admin-state {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 12px;
+      padding: 8px 11px;
+      border-radius: var(--radius-sm);
+      background: var(--success-soft);
+      color: var(--success);
+      font-size: 0.83rem;
+      font-weight: 600;
+    }
+
+    .admin-error {
+      min-height: 1.1em;
+      margin: 8px 0 0;
+      font-size: 0.81rem;
+      font-weight: 600;
+      color: var(--danger);
+    }
+
+    @media (max-width: 960px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+      .stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .rec-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 540px) {
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+      .stats-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+      .calendar-days,
+      .calendar-weekdays {
+        gap: 2px;
+      }
+      .cal-day {
+        min-height: 84px;
+        padding: 4px 2px;
+        gap: 3px;
+        border-radius: 8px;
+      }
+      .cal-num {
+        font-size: 0.74rem;
+      }
+      .cal-count {
+        font-size: 0.62rem;
+        padding: 0 4px;
+      }
+      .cal-event {
+        display: block;
+        font-size: 0.58rem;
+        line-height: 1.25;
+        padding: 1px 2px;
+        border-radius: 4px;
+      }
+      .cal-event-title,
+      .cal-event-type {
+        display: block;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .cal-event-type {
+        font-size: 0.54rem;
+      }
+      .cal-event-type::before,
+      .cal-event-type::after {
+        content: "";
+      }
+      .cal-more {
+        font-size: 0.6rem;
+        padding-left: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <header class="header">
+      <div class="header-title">
+        <h1>📺 Watchlist</h1>
+        <p>작품별 별점, 시청 날짜 및 시청 상태를 한곳에서 관리합니다.</p>
+      </div>
+      <div class="header-actions">
+        <span class="sync-status" id="syncStatus" aria-live="polite"></span>
+        <button type="button" class="btn btn-secondary btn-sm" id="adminBtn">🔒 관리자</button>
+        <button type="button" class="btn btn-secondary btn-sm" id="logoutBtn" hidden>로그아웃</button>
+        <button type="button" class="btn btn-secondary btn-sm" id="exportJsonBtn">JSON 내보내기</button>
+        <button type="button" class="btn btn-secondary btn-sm" id="importJsonBtn" hidden>JSON 가져오기</button>
+        <input type="file" id="importFileInput" accept=".json,application/json" style="display:none;" />
+      </div>
+    </header>
+
+    <section class="stats-grid" aria-label="시청 통계">
+      <div class="stat-card">
+        <div class="stat-label">전체 등록 작품</div>
+        <div class="stat-value" id="statTotal">0</div>
+        <div class="stat-sub" id="statTypeBreakdown">드라마 0 · 애니 0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">시청 완료</div>
+        <div class="stat-value" id="statDone">0</div>
+        <div class="stat-sub">완료된 작품 수</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">중도 하차</div>
+        <div class="stat-value" id="statDropped">0</div>
+        <div class="stat-sub">목록에 별도 표시</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">달력 기록 날짜</div>
+        <div class="stat-value" id="statDated">0</div>
+        <div class="stat-sub">시청 날짜가 등록된 작품</div>
+      </div>
+    </section>
+
+    <!-- Full-Width Calendar -->
+    <section class="panel calendar-panel" aria-labelledby="calendarTitle">
+      <h2 class="panel-title" id="calendarTitle">
+        <span>월간 시청 달력</span>
+        <span class="hint">시청 날짜가 있는 작품만 제목과 함께 표시</span>
+      </h2>
+
+      <div class="calendar-header">
+        <button type="button" class="btn btn-secondary btn-sm" id="prevMonthBtn">◀ 이전 달</button>
+        <div class="calendar-nav-center">
+          <div class="calendar-month-label" id="calendarMonthLabel"></div>
+          <button type="button" class="btn btn-secondary btn-sm" id="todayMonthBtn">오늘</button>
+        </div>
+        <button type="button" class="btn btn-secondary btn-sm" id="nextMonthBtn">다음 달 ▶</button>
+      </div>
+
+      <div class="calendar-weekdays">
+        <div>일</div><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div>토</div>
+      </div>
+      <div class="calendar-days" id="calendarDays"></div>
+
+      <div class="selected-date-box" id="selectedDateBox">
+        <h3 id="selectedDateTitle">날짜를 선택하세요</h3>
+        <div id="selectedDateRecords">
+          <div class="empty-state">달력에서 날짜를 클릭하면 해당 날짜에 본 작품을 확인할 수 있습니다.</div>
+        </div>
+      </div>
+    </section>
+
+    <div class="main-grid read-only" id="mainGrid">
+      <div id="addPanelWrap" hidden>
+        <!-- Add Form -->
+        <section class="panel" aria-labelledby="addFormTitle">
+          <h2 class="panel-title" id="addFormTitle">
+            <span>새 작품 기록 추가</span>
+            <span class="hint"><code>/</code>로 구분해 여러 작품 일괄 등록 가능</span>
+          </h2>
+          <form id="addRecordForm">
+            <div class="form-grid">
+              <div class="form-group full">
+                <label for="titleInput">작품 제목 <span class="hint">(예: 너의 이름은 / 기생수 / 룩백)</span></label>
+                <input type="text" id="titleInput" placeholder="작품 제목을 입력하세요 (여러 개는 / 로 구분)" required />
+              </div>
+
+              <div class="form-group">
+                <label for="typeInput">작품 종류</label>
+                <select id="typeInput">
+                  <option value="애니메이션">애니메이션</option>
+                  <option value="드라마">드라마</option>
+                  <option value="영화">영화</option>
+                  <option value="예능/다큐">예능/다큐</option>
+                  <option value="기타">기타</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="genreInput">영화 장르 <span class="hint">(영화일 때 선택)</span></label>
+                <select id="genreInput">
+                  <option value="">미지정</option>
+                  <option value="액션">액션</option>
+                  <option value="SF·판타지">SF·판타지</option>
+                  <option value="로맨스">로맨스</option>
+                  <option value="드라마">드라마</option>
+                  <option value="스릴러·범죄">스릴러·범죄</option>
+                  <option value="코미디">코미디</option>
+                  <option value="애니·가족">애니·가족</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="statusInput">시청 상태</label>
+                <select id="statusInput">
+                  <option value="시청 완료">시청 완료</option>
+                  <option value="시청 중">시청 중</option>
+                  <option value="시청 예정">시청 예정</option>
+                  <option value="중도 하차">중도 하차</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label>별점</label>
+                <div class="star-picker" id="addStarPicker" role="group" aria-label="별점 선택">
+                  <button type="button" class="star-btn" data-star="1" aria-label="별 1개">★</button>
+                  <button type="button" class="star-btn" data-star="2" aria-label="별 2개">★</button>
+                  <button type="button" class="star-btn" data-star="3" aria-label="별 3개">★</button>
+                  <button type="button" class="star-btn" data-star="4" aria-label="별 4개">★</button>
+                  <button type="button" class="star-btn" data-star="5" aria-label="별 5개">★</button>
+                  <button type="button" class="star-clear-btn" id="addStarClearBtn">미지정</button>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="dateInput">시청 날짜 <span class="hint">(모르면 비워두기)</span></label>
+                <input type="date" id="dateInput" />
+              </div>
+
+              <div class="form-group full">
+                <button type="submit" class="btn btn-primary">작품 등록하기</button>
+              </div>
+            </div>
+          </form>
+        </section>
+      </div>
+
+      <div>
+        <!-- Record List -->
+        <section class="panel" aria-labelledby="listTitle">
+          <h2 class="panel-title" id="listTitle">
+            <span>작품 목록</span>
+            <span class="hint" id="filteredCountLabel">0개 표시 중</span>
+          </h2>
+
+          <div class="tabs" id="typeTabs" role="tablist" aria-label="작품 종류 분류">
+            <button type="button" class="tab-btn active" data-type="전체">전체</button>
+            <button type="button" class="tab-btn" data-type="드라마">드라마</button>
+            <button type="button" class="tab-btn" data-type="애니메이션">애니메이션</button>
+            <button type="button" class="tab-btn" data-type="영화">영화</button>
+            <button type="button" class="tab-btn" data-type="예능/다큐">예능/다큐</button>
+            <button type="button" class="tab-btn" data-type="기타">기타</button>
+          </div>
+          <div class="tabs" id="movieGenreTabs" aria-label="영화 장르 필터" style="margin-top:6px;" hidden>
+            <button type="button" class="tab-btn active" data-movie-genre="전체">전체 장르</button>
+            <button type="button" class="tab-btn" data-movie-genre="액션">액션</button>
+            <button type="button" class="tab-btn" data-movie-genre="SF·판타지">SF·판타지</button>
+            <button type="button" class="tab-btn" data-movie-genre="로맨스">로맨스</button>
+            <button type="button" class="tab-btn" data-movie-genre="드라마">드라마</button>
+            <button type="button" class="tab-btn" data-movie-genre="스릴러·범죄">스릴러·범죄</button>
+            <button type="button" class="tab-btn" data-movie-genre="코미디">코미디</button>
+            <button type="button" class="tab-btn" data-movie-genre="애니·가족">애니·가족</button>
+            <button type="button" class="tab-btn" data-movie-genre="미지정">미지정</button>
+          </div>
+
+          <div class="filter-bar">
+            <input type="text" id="searchInput" placeholder="작품명, 시청 날짜 또는 메모 검색..." />
+            <select id="statusFilter" aria-label="시청 상태 필터">
+              <option value="전체">모든 상태</option>
+              <option value="시청 완료">시청 완료</option>
+              <option value="시청 중">시청 중</option>
+              <option value="시청 예정">시청 예정</option>
+              <option value="중도 하차">중도 하차</option>
+            </select>
+            <select id="ratingFilter" aria-label="별점 필터">
+              <option value="전체">모든 별점</option>
+              <option value="5">5점 (★★★★★)</option>
+              <option value="4">4점 (★★★★)</option>
+              <option value="3">3점 (★★★)</option>
+              <option value="2">2점 (★★)</option>
+              <option value="1">1점 (★)</option>
+              <option value="미지정">미지정</option>
+            </select>
+            <select id="sortSelect" aria-label="정렬">
+              <option value="dateDesc">시청 날짜 최신순</option>
+              <option value="ratingDesc">별점 높은순</option>
+              <option value="titleAsc">제목 가나다순</option>
+              <option value="createdDesc">최근 등록순</option>
+            </select>
+            <button type="button" class="btn btn-secondary btn-sm" id="resetFilterBtn">초기화</button>
+          </div>
+
+          <div class="record-list" id="recordList"></div>
+          <div id="recordPagination" style="margin-top:14px;display:flex;justify-content:center;align-items:center;gap:6px;flex-wrap:wrap;" hidden></div>
+        </section>
+      </div>
+    </div>
+
+    <!-- Algorithmic Taste Recommendations -->
+    <section class="panel rec-panel" aria-labelledby="recTitle">
+      <h2 class="panel-title" id="recTitle">
+        <span>🎯 알고리즘 취향 추천 &amp; 기억 보완</span>
+        <span class="hint" id="recSubtitle">등록된 별점·상태·하차 이력을 분석해 추천합니다</span>
+      </h2>
+
+      <div class="rec-header-controls">
+        <div class="rec-mode-tabs" role="tablist" aria-label="추천 보기 방식">
+          <button type="button" class="rec-mode-btn active" data-rec-mode="daily">✨ 오늘의 새 추천 (10개)</button>
+          <button type="button" class="rec-mode-btn" data-rec-mode="top30">📊 전체 알고리즘 추천 (TOP 30)</button>
+        </div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-secondary btn-sm" id="rerollDailyBtn">🔄 오늘의 10개 다시 뽑기</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="resetDismissedBtn" hidden>제외 목록 복원</button>
+        </div>
+      </div>
+
+      <div class="tabs" id="recTypeTabs" aria-label="추천 매체 필터">
+        <button type="button" class="tab-btn active" data-rec-type="애니메이션">애니메이션</button>
+        <button type="button" class="tab-btn" data-rec-type="드라마">드라마</button>
+        <button type="button" class="tab-btn" data-rec-type="영화">영화</button>
+        <button type="button" class="tab-btn" data-rec-type="예능/다큐">예능/다큐</button>
+        <button type="button" class="tab-btn" data-rec-type="기타">기타</button>
+      </div>
+
+      <div class="taste-summary-bar" id="tasteSummaryBar"></div>
+      <div class="rec-grid" id="recGrid"></div>
+    </section>
+
+  </div>
+
+  <!-- Watched Quick Modal ('이미 봄' 날짜/별점 지정) -->
+  <div class="modal-backdrop" id="watchedModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="watchedModalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="watchedModalTitle">✔ 이미 본 작품 기록</h2>
+        <button type="button" class="btn btn-secondary btn-sm" id="closeWatchedModalBtn">닫기</button>
+      </div>
+      <form id="watchedQuickForm">
+        <input type="hidden" id="watchedItemTitle" />
+        <input type="hidden" id="watchedItemType" />
+        <p class="admin-note" id="watchedItemDisplay" style="font-weight:700; color:var(--text); margin-bottom:12px;"></p>
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="watchedDateInput">시청 날짜 <span class="hint">(모르면 비워두기)</span></label>
+            <input type="date" id="watchedDateInput" />
+            <div class="date-quick-row">
+              <button type="button" class="btn btn-secondary btn-sm" id="watchedSetTodayBtn">오늘</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="watchedClearDateBtn">날짜 미지정</button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>별점</label>
+            <div class="star-picker" id="watchedStarPicker" role="group" aria-label="별점 선택">
+              <button type="button" class="star-btn" data-star="1" aria-label="별 1개">★</button>
+              <button type="button" class="star-btn" data-star="2" aria-label="별 2개">★</button>
+              <button type="button" class="star-btn" data-star="3" aria-label="별 3개">★</button>
+              <button type="button" class="star-btn" data-star="4" aria-label="별 4개">★</button>
+              <button type="button" class="star-btn" data-star="5" aria-label="별 5개">★</button>
+              <button type="button" class="star-clear-btn" id="watchedStarClearBtn">미지정</button>
+            </div>
+          </div>
+
+          <div class="form-group full">
+            <label for="watchedMemoInput">한줄 메모 <span class="hint">(선택)</span></label>
+            <input type="text" id="watchedMemoInput" placeholder="기억나는 장면이나 감상을 간단히 남겨보세요" />
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" id="cancelWatchedModalBtn">취소</button>
+          <button type="submit" class="btn btn-primary">시청 완료로 등록</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Edit Modal -->
+  <div class="modal-backdrop" id="editModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="editModalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="editModalTitle">작품 기록 수정</h2>
+        <button type="button" class="btn btn-secondary btn-sm" id="closeEditModalBtn">닫기</button>
+      </div>
+      <form id="editRecordForm">
+        <input type="hidden" id="editIdInput" />
+        <div class="form-grid">
+          <div class="form-group full">
+            <label for="editTitleInput">작품 제목</label>
+            <input type="text" id="editTitleInput" required />
+          </div>
+          <div class="form-group">
+            <label for="editTypeInput">작품 종류</label>
+            <select id="editTypeInput">
+              <option value="애니메이션">애니메이션</option>
+              <option value="드라마">드라마</option>
+              <option value="영화">영화</option>
+              <option value="예능/다큐">예능/다큐</option>
+              <option value="기타">기타</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="editStatusInput">시청 상태</label>
+            <select id="editStatusInput">
+              <option value="시청 완료">시청 완료</option>
+              <option value="시청 중">시청 중</option>
+              <option value="시청 예정">시청 예정</option>
+              <option value="중도 하차">중도 하차</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>별점</label>
+            <div class="star-picker" id="editStarPicker" role="group" aria-label="별점 선택">
+              <button type="button" class="star-btn" data-star="1" aria-label="별 1개">★</button>
+              <button type="button" class="star-btn" data-star="2" aria-label="별 2개">★</button>
+              <button type="button" class="star-btn" data-star="3" aria-label="별 3개">★</button>
+              <button type="button" class="star-btn" data-star="4" aria-label="별 4개">★</button>
+              <button type="button" class="star-btn" data-star="5" aria-label="별 5개">★</button>
+              <button type="button" class="star-clear-btn" id="editStarClearBtn">미지정</button>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="editDateInput">시청 날짜</label>
+            <input type="date" id="editDateInput" />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" id="clearEditDateBtn">날짜 비우기</button>
+          <button type="submit" class="btn btn-primary">저장하기</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Memo Modal -->
+  <div class="modal-backdrop" id="memoModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="memoModalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="memoModalTitle">작품 메모</h2>
+        <button type="button" class="btn btn-secondary btn-sm" id="closeMemoModalBtn">닫기</button>
+      </div>
+      <div class="memo-meta-line" id="memoModalMeta"></div>
+      <div id="memoReadonlyWrap">
+        <div class="memo-readonly-box" id="memoReadonlyBox"></div>
+        <p class="memo-hint">메모를 작성하거나 수정하려면 상단 '🔒 관리자'에서 잠금을 해제하세요.</p>
+      </div>
+      <form id="memoEditForm" style="display: none;">
+        <input type="hidden" id="memoIdInput" />
+        <div class="form-group full">
+          <label for="memoTextarea">메모 / 기억해 둘 장면·정보</label>
+          <textarea id="memoTextarea" class="memo-textarea" rows="6" placeholder="기억해 두고 싶은 장면, 명대사, 감상평 등을 자유롭게 적어 보세요."></textarea>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" id="clearMemoBtn">내용 비우기</button>
+          <button type="submit" class="btn btn-primary">저장하기</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Admin Token Modal -->
+  <div class="modal-backdrop" id="adminModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="adminModalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="adminModalTitle">🔒 관리자 잠금 해제</h2>
+        <button type="button" class="btn btn-secondary btn-sm" id="closeAdminModalBtn">닫기</button>
+      </div>
+      <form id="adminTokenForm">
+        <p class="admin-note">
+          관리자 비밀번호를 입력하면 이 브라우저에서만 기록을 추가·수정·삭제할 수 있습니다.
+          잠금이 풀린 키는 이 브라우저의 <code>localStorage</code>에만 저장되고, GitHub API 호출에만 사용됩니다.
+        </p>
+        <div class="admin-state" id="adminConnectedState" hidden>✅ 관리자 모드 활성화됨</div>
+        <div class="form-group full">
+          <label for="tokenInput">관리자 비밀번호</label>
+          <input type="password" id="tokenInput" autocomplete="current-password" spellcheck="false" placeholder="관리자 비밀번호를 입력하세요" />
+        </div>
+        <p class="admin-error" id="adminError"></p>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" id="logoutBtnModal" hidden>로그아웃</button>
+          <button type="submit" class="btn btn-primary" id="adminConnectBtn">잠금 해제</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      const OWNER = 'Tokyo-Flash';
+      const REPO = 'viewing-log';
+      const FILE_PATH = 'data.json';
+      const API_BASE = `https://api.github.com/repos/${OWNER}/${REPO}`;
+      const CONTENTS_URL = `${API_BASE}/contents/${FILE_PATH}`;
+      const TOKEN_KEY = 'viewing_log_gh_token';
+      const DISMISSED_KEY = 'viewing_log_dismissed_recs_v1';
+      const DAILY_SHOWN_KEY = 'viewing_log_daily_shown_v1';
+
+      // 관리자 잠금 상자 — PBKDF2-SHA256(250,000회) + AES-256-GCM으로 감싼 관리자 키.
+      const ADMIN_BOX = {"salt":"IrwvNdJ17KR1Pt/VyCOZKg==","iv":"MR8KouSVL6rzso7+","data":"zipzRmj5chAQtsY6SK8foIYNBjp2E8rZoX6O+yb2c4Ru3X78A1TRm/JgEwmVk9utWry1IqYD+US+5jDsT5rSymwE04QfuDzkN6ng5H400NwVh5+0RMMpVYuuorluvQFS9C2Xt5ZLiOCVzffIZw==","iterations":250000};
+
+      // 알고리즘 취향 분석용 내장 카탈로그 (애니메이션, 드라마, 영화, 예능/다큐, 기타)
+      const CATALOG = [
+        // 애니메이션
+        { title: '장송의 프리렌', type: '애니메이션', tags: ['판타지', '일상/치유', '감동/휴먼', '성장/모험'], pop: 9.8, related: ['약사의 혼잣말', '던전밥', '충사', '바이올렛 에버가든', '나츠메 우인장'] },
+        { title: '약사의 혼잣말', type: '애니메이션', tags: ['추리/스릴러', '역사/시대극', '일상/치유', '성장/모험'], pop: 9.6, related: ['장송의 프리렌', '빙과', '십이국기', '채운국 이야기'] },
+        { title: '던전밥', type: '애니메이션', tags: ['판타지', '코미디', '성장/모험', '일상/치유'], pop: 9.4, related: ['장송의 프리렌', '메이드 인 어비스', '이 멋진 세계에 축복을!'] },
+        { title: '진격의 거인', type: '애니메이션', tags: ['액션/배틀', '다크/느와르', 'SF/미스터리', '판타지'], pop: 9.9, related: ['빈란드 사가', '강철의 연금술사 BROTHERHOOD', '기생수', '코드 기아스'] },
+        { title: '강철의 연금술사 BROTHERHOOD', type: '애니메이션', tags: ['판타지', '액션/배틀', '성장/모험', '감동/휴먼'], pop: 9.9, related: ['진격의 거인', '헌터×헌터', '주술회전', '귀멸의 칼날'] },
+        { title: '슈타인즈 게이트', type: '애니메이션', tags: ['SF/미스터리', '추리/스릴러', '감동/휴먼', '로맨스/청춘'], pop: 9.7, related: ['리제로', '마법소녀 마도카☆마기카', '나만이 없는 거리', '서머타임 렌더'] },
+        { title: '나만이 없는 거리', type: '애니메이션', tags: ['추리/스릴러', 'SF/미스터리', '감동/휴먼'], pop: 9.1, related: ['슈타인즈 게이트', '서머타임 렌더', '데스노트'] },
+        { title: '서머타임 렌더', type: '애니메이션', tags: ['추리/스릴러', 'SF/미스터리', '액션/배틀'], pop: 9.0, related: ['슈타인즈 게이트', '나만이 없는 거리', '기생수', '도쿄 리벤저스'] },
+        { title: '데스노트', type: '애니메이션', tags: ['추리/스릴러', '다크/느와르', '두뇌/서바이벌'], pop: 9.7, related: ['코드 기아스', '몬스터', '사이코패스', '카이지'] },
+        { title: '코드 기아스', type: '애니메이션', tags: ['SF/미스터리', '액션/배틀', '두뇌/서바이벌', '다크/느와르'], pop: 9.5, related: ['데스노트', '진격의 거인', '길티 크라운', '86 -에이티식스-'] },
+        { title: '사이코패스', type: '애니메이션', tags: ['SF/미스터리', '추리/스릴러', '다크/느와르', '액션/배틀'], pop: 9.2, related: ['공각기동대 S.A.C.', '데스노트', '몬스터', '기생수'] },
+        { title: '기생수', type: '애니메이션', tags: ['SF/미스터리', '액션/배틀', '다크/느와르'], pop: 9.2, related: ['진격의 거인', '도쿄 구울', '사이코패스', '아인'] },
+        { title: '빈란드 사가', type: '애니메이션', tags: ['역사/시대극', '액션/배틀', '감동/휴먼', '성장/모험'], pop: 9.4, related: ['진격의 거인', '베르세르크', '귀멸의 칼날', '도로로'] },
+        { title: '모브사이코 100', type: '애니메이션', tags: ['액션/배틀', '코미디', '성장/모험', '감동/휴먼'], pop: 9.5, related: ['원펀맨', '주술회전', '나의 히어로 아카데미아', '단다단'] },
+        { title: '원펀맨', type: '애니메이션', tags: ['액션/배틀', '코미디', 'SF/미스터리'], pop: 9.4, related: ['모브사이코 100', '나의 히어로 아카데미아', '체인소 맨', '단다단'] },
+        { title: '주술회전', type: '애니메이션', tags: ['액션/배틀', '판타지', '다크/느와르'], pop: 9.5, related: ['귀멸의 칼날', '체인소 맨', '헌터×헌터', '블리치'] },
+        { title: '귀멸의 칼날', type: '애니메이션', tags: ['액션/배틀', '판타지', '역사/시대극', '감동/휴먼'], pop: 9.6, related: ['주술회전', '도로로', '강철의 연금술사 BROTHERHOOD', '진격의 거인'] },
+        { title: '체인소 맨', type: '애니메이션', tags: ['액션/배틀', '다크/느와르', '코미디'], pop: 9.1, related: ['주술회전', '단다단', '기생수', '도로헤도로'] },
+        { title: '단다단', type: '애니메이션', tags: ['액션/배틀', '코미디', 'SF/미스터리', '로맨스/청춘'], pop: 9.2, related: ['모브사이코 100', '체인소 맨', '원펀맨'] },
+        { title: '봇치 더 록!', type: '애니메이션', tags: ['음악/예술', '코미디', '일상/치유', '성장/모험'], pop: 9.4, related: ['케이온!', '걸즈 밴드 크라이', '울려라! 유포니엄', '4월은 너의 거짓말'] },
+        { title: '바이올렛 에버가든', type: '애니메이션', tags: ['감동/휴먼', '일상/치유', '판타지'], pop: 9.5, related: ['장송의 프리렌', '4월은 너의 거짓말', '나츠메 우인장'] },
+        { title: '4월은 너의 거짓말', type: '애니메이션', tags: ['음악/예술', '로맨스/청춘', '감동/휴먼'], pop: 9.3, related: ['바이올렛 에버가든', '울려라! 유포니엄', '언어의 정원'] },
+        { title: '빙과', type: '애니메이션', tags: ['추리/스릴러', '일상/치유', '로맨스/청춘'], pop: 9.1, related: ['약사의 혼잣말', '스즈미야 하루히의 우울', '청춘 돼지 시리즈', '역시 내 청춘 러브코메디는 잘못됐다'] },
+        { title: '스파이 패밀리', type: '애니메이션', tags: ['코미디', '일상/치유', '액션/배틀'], pop: 9.4, related: ['카구야 님은 고백받고 싶어', '사카모토 데이즈', '모브사이코 100'] },
+        { title: '카구야 님은 고백받고 싶어', type: '애니메이션', tags: ['로맨스/청춘', '코미디', '두뇌/서바이벌'], pop: 9.4, related: ['스파이 패밀리', '호리미야', '내 마음의 위험한 녀석', '봇치 더 록!'] },
+        { title: '호리미야', type: '애니메이션', tags: ['로맨스/청춘', '일상/치유', '코미디'], pop: 9.0, related: ['카구야 님은 고백받고 싶어', '너에게 닿기를', '내 마음의 위험한 녀석', '스킵과 로퍼'] },
+        { title: '스킵과 로퍼', type: '애니메이션', tags: ['일상/치유', '로맨스/청춘', '성장/모험'], pop: 9.1, related: ['호리미야', '봇치 더 록!', '유루캠△', '빙과'] },
+        { title: '하이큐!!', type: '애니메이션', tags: ['스포츠', '성장/모험', '감동/휴먼', '코미디'], pop: 9.7, related: ['슬램덩크', '블루 록', '바람이 강하게 불고 있다', '쿠로코의 농구'] },
+        { title: '블루 록', type: '애니메이션', tags: ['스포츠', '두뇌/서바이벌', '액션/배틀'], pop: 9.0, related: ['하이큐!!', '쿠로코의 농구', '카이지'] },
+        { title: '바람이 강하게 불고 있다', type: '애니메이션', tags: ['스포츠', '감동/휴먼', '성장/모험', '일상/치유'], pop: 9.2, related: ['하이큐!!', '3월의 라이온', '스킵과 로퍼'] },
+        { title: '3월의 라이온', type: '애니메이션', tags: ['일상/치유', '감동/휴먼', '성장/모험'], pop: 9.3, related: ['나츠메 우인장', '바람이 강하게 불고 있다', '바이올렛 에버가든'] },
+        { title: '나츠메 우인장', type: '애니메이션', tags: ['일상/치유', '판타지', '감동/휴먼'], pop: 9.3, related: ['충사', '장송의 프리렌', '3월의 라이온'] },
+        { title: '충사', type: '애니메이션', tags: ['판타지', '일상/치유', 'SF/미스터리'], pop: 9.1, related: ['나츠메 우인장', '장송의 프리렌', '모노노케'] },
+        { title: '유루캠△', type: '애니메이션', tags: ['일상/치유', '코미디'], pop: 9.0, related: ['스킵과 로퍼', '케이온!', '봇치 더 록!'] },
+        { title: '메이드 인 어비스', type: '애니메이션', tags: ['판타지', '성장/모험', '다크/느와르', 'SF/미스터리'], pop: 9.2, related: ['던전밥', '약속의 네버랜드', '마법소녀 마도카☆마기카'] },
+        { title: '약속의 네버랜드', type: '애니메이션', tags: ['추리/스릴러', '두뇌/서바이벌', '판타지'], pop: 9.0, related: ['메이드 인 어비스', '데스노트', '진격의 거인'] },
+        { title: '마법소녀 마도카☆마기카', type: '애니메이션', tags: ['판타지', '다크/느와르', 'SF/미스터리'], pop: 9.3, related: ['슈타인즈 게이트', '메이드 인 어비스', '리제로'] },
+        { title: '최애의 아이', type: '애니메이션', tags: ['추리/스릴러', '음악/예술', '감동/휴먼'], pop: 9.2, related: ['카구야 님은 고백받고 싶어', '4월은 너의 거짓말', '퍼펙트 블루'] },
+        { title: '헌터×헌터', type: '애니메이션', tags: ['액션/배틀', '판타지', '성장/모험', '두뇌/서바이벌'], pop: 9.7, related: ['강철의 연금술사 BROTHERHOOD', '주술회전', '유유백서'] },
+        { title: '사이버펑크: 엣지러너', type: '애니메이션', tags: ['SF/미스터리', '액션/배틀', '다크/느와르', '로맨스/청춘'], pop: 9.4, related: ['아케인', '사이코패스', '카우보이 비밥'] },
+        { title: '아케인', type: '애니메이션', tags: ['판타지', '액션/배틀', '다크/느와르', '감동/휴먼'], pop: 9.6, related: ['사이버펑크: 엣지러너', '진격의 거인', '강철의 연금술사 BROTHERHOOD'] },
+        { title: '카우보이 비밥', type: '애니메이션', tags: ['SF/미스터리', '액션/배틀', '음악/예술', '다크/느와르'], pop: 9.4, related: ['사무라이 참프루', '사이버펑크: 엣지러너', '트라이건'] },
+        { title: '86 -에이티식스-', type: '애니메이션', tags: ['SF/미스터리', '액션/배틀', '감동/휴먼'], pop: 9.1, related: ['코드 기아스', '진격의 거인', '바이올렛 에버가든'] },
+
+        // 드라마
+        { title: '비밀의 숲', type: '드라마', tags: ['추리/스릴러', '다크/느와르', '두뇌/서바이벌'], pop: 9.7, related: ['시그널', '괴물', '악의 꽃', '라이프 온 마스'] },
+        { title: '시그널', type: '드라마', tags: ['추리/스릴러', 'SF/미스터리', '감동/휴먼'], pop: 9.6, related: ['비밀의 숲', '터널', '라이프 온 마스', '365: 운명을 거스르는 1년'] },
+        { title: '괴물', type: '드라마', tags: ['추리/스릴러', '다크/느와르'], pop: 9.3, related: ['비밀의 숲', '시그널', '악의 꽃', '마우스'] },
+        { title: '악의 꽃', type: '드라마', tags: ['추리/스릴러', '로맨스/청춘', '다크/느와르'], pop: 9.2, related: ['비밀의 숲', '괴물', '마우스'] },
+        { title: '나의 아저씨', type: '드라마', tags: ['감동/휴먼', '일상/치유'], pop: 9.8, related: ['미생', '나의 해방일지', '우리들의 블루스', '눈이 부시게'] },
+        { title: '미생', type: '드라마', tags: ['감동/휴먼', '일상/치유', '성장/모험'], pop: 9.6, related: ['나의 아저씨', '스토브리그', '멜로가 체질'] },
+        { title: '나의 해방일지', type: '드라마', tags: ['일상/치유', '감동/휴먼', '로맨스/청춘'], pop: 9.3, related: ['나의 아저씨', '멜로가 체질', '우리들의 블루스'] },
+        { title: '스토브리그', type: '드라마', tags: ['스포츠', '감동/휴먼', '두뇌/서바이벌', '성장/모험'], pop: 9.6, related: ['미생', '슬기로운 의사생활', '핫스팟'] },
+        { title: '슬기로운 의사생활', type: '드라마', tags: ['일상/치유', '감동/휴먼', '코미디', '음악/예술'], pop: 9.5, related: ['응답하라 1988', '슬기로운 감빵생활', '미생'] },
+        { title: '슬기로운 감빵생활', type: '드라마', tags: ['코미디', '감동/휴먼', '일상/치유'], pop: 9.4, related: ['슬기로운 의사생활', '응답하라 1988', '스토브리그'] },
+        { title: '응답하라 1988', type: '드라마', tags: ['일상/치유', '감동/휴먼', '로맨스/청춘', '코미디'], pop: 9.7, related: ['슬기로운 의사생활', '스물다섯 스물하나', '응답하라 1994'] },
+        { title: '스물다섯 스물하나', type: '드라마', tags: ['로맨스/청춘', '감동/휴먼', '스포츠', '성장/모험'], pop: 9.3, related: ['응답하라 1988', '그 해 우리는', '선재 업고 튀어'] },
+        { title: '선재 업고 튀어', type: '드라마', tags: ['로맨스/청춘', 'SF/미스터리', '코미디'], pop: 9.4, related: ['스물다섯 스물하나', '어쩌다 발견한 하루', '그 해 우리는'] },
+        { title: '그 해 우리는', type: '드라마', tags: ['로맨스/청춘', '일상/치유', '감동/휴먼'], pop: 9.1, related: ['멜로가 체질', '스물다섯 스물하나', '나의 해방일지'] },
+        { title: '멜로가 체질', type: '드라마', tags: ['코미디', '로맨스/청춘', '일상/치유'], pop: 9.2, related: ['그 해 우리는', '나의 해방일지', '미생'] },
+        { title: '무빙', type: '드라마', tags: ['액션/배틀', '판타지', '감동/휴먼', '로맨스/청춘'], pop: 9.5, related: ['킹덤', '경이로운 소문', '더 보이즈'] },
+        { title: '킹덤', type: '드라마', tags: ['역사/시대극', '액션/배틀', '다크/느와르', '추리/스릴러'], pop: 9.5, related: ['시그널', '무빙', '지금 우리 학교는'] },
+        { title: '더 글로리', type: '드라마', tags: ['추리/스릴러', '다크/느와르', '두뇌/서바이벌'], pop: 9.6, related: ['비밀의 숲', '모범택시', '부부의 세계'] },
+        { title: '도깨비', type: '드라마', tags: ['판타지', '로맨스/청춘', '감동/휴먼', '코미디'], pop: 9.6, related: ['미스터 션샤인', '호텔 델루나', '사랑의 불시착'] },
+        { title: '미스터 션샤인', type: '드라마', tags: ['역사/시대극', '로맨스/청춘', '감동/휴먼', '액션/배틀'], pop: 9.6, related: ['도깨비', '옷소매 붉은 끝동', '파친코'] },
+        { title: '사랑의 불시착', type: '드라마', tags: ['로맨스/청춘', '코미디', '감동/휴먼'], pop: 9.5, related: ['도깨비', '눈물의 여왕', '별에서 온 그대'] },
+        { title: 'D.P.', type: '드라마', tags: ['다크/느와르', '감동/휴먼', '액션/배틀'], pop: 9.4, related: ['비밀의 숲', '수리남', '약한영웅 Class 1'] },
+        { title: '약한영웅 Class 1', type: '드라마', tags: ['액션/배틀', '다크/느와르', '성장/모험'], pop: 9.3, related: ['D.P.', '무빙', '인간수업'] },
+        { title: '라이프 온 마스', type: '드라마', tags: ['추리/스릴러', 'SF/미스터리', '코미디'], pop: 9.3, related: ['시그널', '비밀의 숲', '터널'] },
+        { title: '눈이 부시게', type: '드라마', tags: ['감동/휴먼', 'SF/미스터리', '일상/치유'], pop: 9.4, related: ['나의 아저씨', '시그널', '우리들의 블루스'] },
+        { title: '브레이킹 배드', type: '드라마', tags: ['다크/느와르', '추리/스릴러', '두뇌/서바이벌'], pop: 9.9, related: ['베터 콜 사울', '비밀의 숲', '오자크'] },
+        { title: '베터 콜 사울', type: '드라마', tags: ['다크/느와르', '추리/스릴러', '감동/휴먼'], pop: 9.6, related: ['브레이킹 배드', '비밀의 숲'] },
+        { title: '기묘한 이야기', type: '드라마', tags: ['SF/미스터리', '판타지', '성장/모험'], pop: 9.5, related: ['다크', '무빙', '지금 우리 학교는'] },
+        { title: '셜록', type: '드라마', tags: ['추리/스릴러', '두뇌/서바이벌', '코미디'], pop: 9.6, related: ['비밀의 숲'] },
+        { title: '언내추럴', type: '드라마', tags: ['추리/스릴러', '감동/휴먼', '일상/치유'], pop: 9.4, related: ['MIU404', '시그널', '비밀의 숲'] },
+        { title: 'MIU404', type: '드라마', tags: ['추리/스릴러', '액션/배틀', '코미디', '감동/휴먼'], pop: 9.2, related: ['언내추럴', '라이프 온 마스', '시그널'] },
+        { title: '도망치는 건 부끄럽지만 도움이 된다', type: '드라마', tags: ['로맨스/청춘', '코미디', '일상/치유'], pop: 9.1, related: ['언내추럴', '멜로가 체질'] },
+        { title: '브러쉬 업 라이프', type: '드라마', tags: ['코미디', '일상/치유', 'SF/미스터리', '감동/휴먼'], pop: 9.4, related: ['핫스팟', '눈이 부시게', '멜로가 체질'] },
+
+        // 영화
+        { title: '너의 이름은', type: '영화', tags: ['로맨스/청춘', '판타지', '감동/휴먼', '음악/예술'], pop: 9.6, related: ['날씨의 아이', '스즈메의 문단속', '언어의 정원', '시간을 달리는 소녀'] },
+        { title: '룩백', type: '영화', tags: ['감동/휴먼', '음악/예술', '성장/모험', '일상/치유'], pop: 9.5, related: ['목소리의 형태', '이별의 아침에 약속의 꽃을 장식하자'] },
+        { title: '목소리의 형태', type: '영화', tags: ['감동/휴먼', '로맨스/청춘', '일상/치유'], pop: 9.4, related: ['룩백', '너의 췌장을 먹고 싶어'] },
+        { title: '센과 치히로의 행방불명', type: '영화', tags: ['판타지', '성장/모험', '감동/휴먼'], pop: 9.8, related: ['하울의 움직이는 성', '원령공주'] },
+        { title: '하울의 움직이는 성', type: '영화', tags: ['판타지', '로맨스/청춘', '성장/모험'], pop: 9.6, related: ['센과 치히로의 행방불명', '마녀 배달부 키키'] },
+        { title: '스즈메의 문단속', type: '영화', tags: ['판타지', '성장/모험', '감동/휴먼'], pop: 9.1, related: ['너의 이름은', '날씨의 아이', '센과 치히로의 행방불명'] },
+        { title: '시간을 달리는 소녀', type: '영화', tags: ['SF/미스터리', '로맨스/청춘', '성장/모험'], pop: 9.3, related: ['너의 이름은', '썸머 워즈', '늑대아이'] },
+        { title: '썸머 워즈', type: '영화', tags: ['SF/미스터리', '코미디', '감동/휴먼', '액션/배틀'], pop: 9.2, related: ['시간을 달리는 소녀', '늑대아이'] },
+        { title: '더 퍼스트 슬램덩크', type: '영화', tags: ['스포츠', '감동/휴먼', '성장/모험'], pop: 9.6, related: [] },
+        { title: '기생충', type: '영화', tags: ['다크/느와르', '추리/스릴러', '코미디'], pop: 9.8, related: ['살인의 추억', '헤어질 결심', '올드보이', '나이브스 아웃'] },
+        { title: '헤어질 결심', type: '영화', tags: ['추리/스릴러', '로맨스/청춘', '다크/느와르'], pop: 9.4, related: ['기생충', '아가씨'] },
+        { title: '살인의 추억', type: '영화', tags: ['추리/스릴러', '다크/느와르', '역사/시대극'], pop: 9.7, related: ['기생충', '추격자'] },
+        { title: '서울의 봄', type: '영화', tags: ['역사/시대극', '다크/느와르', '두뇌/서바이벌'], pop: 9.5, related: ['남산의 부장들', '1987', '택시운전사'] },
+        { title: '인터스텔라', type: '영화', tags: ['SF/미스터리', '감동/휴먼', '성장/모험'], pop: 9.8, related: ['인셉션', '마션', '컨택트', '오펜하이머'] },
+        { title: '인셉션', type: '영화', tags: ['SF/미스터리', '액션/배틀', '추리/스릴러', '두뇌/서바이벌'], pop: 9.8, related: ['인터스텔라', '테넷', '셔터 아일랜드', '메멘토'] },
+        { title: '컨택트', type: '영화', tags: ['SF/미스터리', '감동/휴먼'], pop: 9.2, related: ['인터스텔라', '듄', '블레이드 러너 2049'] },
+        { title: '나이브스 아웃', type: '영화', tags: ['추리/스릴러', '코미디', '두뇌/서바이벌'], pop: 9.3, related: ['기생충', '오리엔트 특급 살인'] },
+        { title: '위플래쉬', type: '영화', tags: ['음악/예술', '다크/느와르', '성장/모험'], pop: 9.5, related: ['라라랜드', '블랙 스완'] },
+        { title: '라라랜드', type: '영화', tags: ['음악/예술', '로맨스/청춘', '감동/휴먼'], pop: 9.4, related: ['위플래쉬', '비긴 어게인'] },
+        { title: '어바웃 타임', type: '영화', tags: ['로맨스/청춘', 'SF/미스터리', '감동/휴먼', '일상/치유'], pop: 9.5, related: ['너의 이름은', '라라랜드'] },
+        { title: '리틀 포레스트', type: '영화', tags: ['일상/치유', '감동/휴먼'], pop: 9.1, related: [] },
+        { title: '스파이더맨: 뉴 유니버스', type: '영화', tags: ['액션/배틀', 'SF/미스터리', '성장/모험', '음악/예술'], pop: 9.5, related: ['인터스텔라'] },
+        { title: '에브리씽 에브리웨어 올 앳 원스', type: '영화', tags: ['SF/미스터리', '액션/배틀', '코미디', '감동/휴먼'], pop: 9.3, related: ['인셉션', '어바웃 타임'] },
+
+        // 예능/다큐
+        { title: '데블스 플랜', type: '예능/다큐', tags: ['두뇌/서바이벌', '추리/스릴러'], pop: 9.3, related: ['더 지니어스: 블랙가넷', '피의 게임', '크라임씬', '대탈출'] },
+        { title: '더 지니어스: 블랙가넷', type: '예능/다큐', tags: ['두뇌/서바이벌', '추리/스릴러'], pop: 9.6, related: ['데블스 플랜', '피의 게임', '소사이어티 게임'] },
+        { title: '크라임씬', type: '예능/다큐', tags: ['추리/스릴러', '두뇌/서바이벌', '코미디'], pop: 9.5, related: ['대탈출', '여고추리반', '데블스 플랜'] },
+        { title: '대탈출', type: '예능/다큐', tags: ['추리/스릴러', 'SF/미스터리', '코미디', '성장/모험'], pop: 9.5, related: ['여고추리반', '크라임씬', '데블스 플랜'] },
+        { title: '여고추리반', type: '예능/다큐', tags: ['추리/스릴러', '두뇌/서바이벌', '코미디'], pop: 9.2, related: ['대탈출', '크라임씬'] },
+        { title: '흑백요리사: 요리 계급 전쟁', type: '예능/다큐', tags: ['두뇌/서바이벌', '감동/휴먼', '일상/치유'], pop: 9.6, related: ['피지컬: 100'] },
+        { title: '피지컬: 100', type: '예능/다큐', tags: ['스포츠', '두뇌/서바이벌', '액션/배틀'], pop: 9.2, related: ['흑백요리사: 요리 계급 전쟁', '최강야구', '강철부대'] },
+        { title: '최강야구', type: '예능/다큐', tags: ['스포츠', '감동/휴먼', '성장/모험'], pop: 9.3, related: ['피지컬: 100'] },
+        { title: '지구오락실', type: '예능/다큐', tags: ['코미디', '일상/치유'], pop: 9.4, related: ['신서유기', '콩콩팥팥', '윤식당'] },
+        { title: '신서유기', type: '예능/다큐', tags: ['코미디', '성장/모험'], pop: 9.5, related: ['지구오락실', '1박 2일', '무한도전'] },
+        { title: '나는 SOLO', type: '예능/다큐', tags: ['로맨스/청춘', '코미디', '일상/치유'], pop: 9.1, related: ['환승연애', '솔로지옥', '하트시그널'] },
+        { title: '환승연애', type: '예능/다큐', tags: ['로맨스/청춘', '감동/휴먼'], pop: 9.3, related: ['나는 SOLO', '하트시그널'] },
+        { title: '유 퀴즈 온 더 블럭', type: '예능/다큐', tags: ['감동/휴먼', '일상/치유'], pop: 9.2, related: [] },
+        { title: '플래닛 어스', type: '예능/다큐', tags: ['일상/치유', '감동/휴먼'], pop: 9.4, related: [] },
+
+        // 기타
+        { title: '셜록 홈즈 전집 (오디오북/드라마 컬렉션)', type: '기타', tags: ['추리/스릴러', '두뇌/서바이벌'], pop: 8.8, related: [] },
+        { title: '기동전사 건담 수성의 마녀', type: '애니메이션', tags: ['SF/미스터리', '액션/배틀', '로맨스/청춘'], pop: 8.9, related: ['코드 기아스', '86 -에이티식스-'] },
+        { title: '오드 택시', type: '애니메이션', tags: ['추리/스릴러', '다크/느와르', '일상/치유'], pop: 9.2, related: ['빙과', '사이코패스'] },
+        { title: '리제로부터 시작하는 이세계 생활', type: '애니메이션', tags: ['판타지', '다크/느와르', 'SF/미스터리', '성장/모험'], pop: 9.1, related: ['슈타인즈 게이트', '마법소녀 마도카☆마기카', '던전밥'] },
+        { title: '나 혼자만 레벨업', type: '애니메이션', tags: ['액션/배틀', '판타지', '성장/모험'], pop: 9.2, related: ['주술회전', '귀멸의 칼날', '헌터×헌터'] },
+        { title: '천원돌파 그렌라간', type: '애니메이션', tags: ['액션/배틀', 'SF/미스터리', '성장/모험', '감동/휴먼'], pop: 9.3, related: ['킬라킬', '모브사이코 100', '코드 기아스'] },
+        { title: '무직전생', type: '애니메이션', tags: ['판타지', '성장/모험', '일상/치유'], pop: 9.0, related: ['장송의 프리렌', '던전밥', '리제로부터 시작하는 이세계 생활'] },
+        { title: '나의 히어로 아카데미아', type: '애니메이션', tags: ['액션/배틀', '성장/모험', '감동/휴먼'], pop: 9.1, related: ['원펀맨', '모브사이코 100', '하이큐!!'] },
+        { title: '걸즈 밴드 크라이', type: '애니메이션', tags: ['음악/예술', '성장/모험', '감동/휴먼'], pop: 9.0, related: ['봇치 더 록!', '울려라! 유포니엄', '케이온!'] },
+        { title: '경이로운 소문', type: '드라마', tags: ['액션/배틀', '판타지', '감동/휴먼', '코미디'], pop: 9.0, related: ['무빙', '모범택시', '도깨비'] },
+        { title: '모범택시', type: '드라마', tags: ['액션/배틀', '추리/스릴러', '다크/느와르'], pop: 9.2, related: ['더 글로리', '경이로운 소문', '시그널'] },
+        { title: '우리들의 블루스', type: '드라마', tags: ['감동/휴먼', '일상/치유', '로맨스/청춘'], pop: 9.2, related: ['나의 아저씨', '나의 해방일지', '눈이 부시게'] },
+        { title: '소년심판', type: '드라마', tags: ['다크/느와르', '추리/스릴러', '감동/휴먼'], pop: 9.1, related: ['비밀의 숲', 'D.P.', '더 글로리'] },
+        { title: '중증외상센터', type: '드라마', tags: ['감동/휴먼', '코미디', '액션/배틀'], pop: 9.3, related: ['슬기로운 의사생활', '스토브리그', '모범택시'] }
+      ];
+
+      function b64ToBytes(b64) {
+        const bin = window.atob(b64);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i += 1) bytes[i] = bin.charCodeAt(i);
+        return bytes;
+      }
+
+      async function decryptAdminBox(password) {
+        const subtle = window.crypto && window.crypto.subtle;
+        if (!subtle) {
+          throw new Error('이 브라우저에서는 관리자 잠금을 열 수 없습니다. (HTTPS 연결 필요)');
+        }
+        const baseKey = await subtle.importKey(
+          'raw',
+          new TextEncoder().encode(password),
+          'PBKDF2',
+          false,
+          ['deriveKey']
+        );
+        const key = await subtle.deriveKey(
+          { name: 'PBKDF2', salt: b64ToBytes(ADMIN_BOX.salt), iterations: ADMIN_BOX.iterations, hash: 'SHA-256' },
+          baseKey,
+          { name: 'AES-GCM', length: 256 },
+          false,
+          ['decrypt']
+        );
+        let plain;
+        try {
+          plain = await subtle.decrypt({ name: 'AES-GCM', iv: b64ToBytes(ADMIN_BOX.iv) }, key, b64ToBytes(ADMIN_BOX.data));
+        } catch (e) {
+          throw new Error('비밀번호가 올바르지 않습니다.');
+        }
+        return new TextDecoder().decode(plain).trim();
+      }
+
+      const LEGACY_TIER_TO_RATING = {
+        '0티어': 5,
+        '1티어': 4,
+        '2티어': 3,
+        '3티어': 2,
+        '4티어': 1,
+        '미지정': null
+      };
+
+      const STATUS_OPTIONS = ['시청 완료', '시청 중', '시청 예정', '중도 하차'];
+      const STATUS_BADGE_CLASS = {
+        '시청 완료': 'badge-status-done',
+        '시청 중': 'badge-status-watching',
+        '시청 예정': 'badge-status-planned',
+        '중도 하차': 'badge-status-dropped'
+      };
+      const LEGACY_STATUS_MAP = { '감상 완료': '시청 완료' };
+
+      function normalizeStatus(status, dropped) {
+        if (status === '중도 하차' || dropped === true) return '중도 하차';
+        if (STATUS_OPTIONS.indexOf(status) !== -1) return status;
+        if (LEGACY_STATUS_MAP[status]) return LEGACY_STATUS_MAP[status];
+        return '시청 완료';
+      }
+
+      function statusBadgeClass(status) {
+        return STATUS_BADGE_CLASS[status] || STATUS_BADGE_CLASS['시청 완료'];
+      }
+
+      // 달력 칸 및 추천 제목 접두사용 축약 이름 (애니메이션 → 애니)
+      const TYPE_SHORT_LABEL = { '애니메이션': '애니' };
+      const TYPE_CLASS = {
+        '애니메이션': 'type-anime',
+        '드라마': 'type-drama',
+        '영화': 'type-movie',
+        '예능/다큐': 'type-variety',
+        '기타': 'type-etc'
+      };
+
+      function typeLabel(type) {
+        return TYPE_SHORT_LABEL[type] || type;
+      }
+
+      function typeClass(type) {
+        return TYPE_CLASS[type] || TYPE_CLASS['기타'];
+      }
+
+      let records = [];
+      let lastSavedRecords = [];
+      let fileSha = null;
+      let adminToken = '';
+      let isAdmin = false;
+      let syncing = false;
+      let commitQueued = false;
+      let queuedLabel = '';
+      let isLoadingData = false;
+      let dataLoaded = false;
+      let loadError = '';
+      let syncStatusTimer = null;
+      let selectedType = '전체';
+      let selectedMovieGenre = '전체';
+      let calendarYear = new Date().getFullYear();
+      let calendarMonth = new Date().getMonth();
+      let selectedDate = '';
+
+      // 추천 시스템 상태 (매체 완전 격리 + 상충 장르 분리)
+      let recMode = 'daily'; // 'daily' (10개) | 'top30' (30개)
+      let recTypeFilter = '애니메이션';
+      let recMoodFilter = '전체';
+      let dailyRerollSeed = 0;
+
+      function safeGetStorage(key) {
+        try {
+          return window.localStorage.getItem(key);
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function safeSetStorage(key, val) {
+        try {
+          window.localStorage.setItem(key, val);
+          return true;
+        } catch (e) {
+          return false;
+        }
+      }
+
+      function safeRemoveStorage(key) {
+        try {
+          window.localStorage.removeItem(key);
+        } catch (e) {}
+      }
+
+      function getTodayDateStr() {
+        const now = new Date();
+        return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+      }
+
+      function getYesterdayDateStr() {
+        const d = new Date();
+        d.setDate(d.getDate() - 1);
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      }
+
+      function getDismissedSet() {
+        try {
+          const raw = safeGetStorage(DISMISSED_KEY);
+          if (!raw) return new Set();
+          const arr = JSON.parse(raw);
+          return Array.isArray(arr) ? new Set(arr.filter((v) => typeof v === 'string')) : new Set();
+        } catch (e) {
+          return new Set();
+        }
+      }
+
+      function saveDismissedSet(set) {
+        safeSetStorage(DISMISSED_KEY, JSON.stringify(Array.from(set)));
+      }
+
+      const titleKeyCache = new Map();
+      function normalizeTitleKey(str) {
+        const raw = String(str || '');
+        let cached = titleKeyCache.get(raw);
+        if (cached === undefined) {
+          cached = raw.toLowerCase().replace(/[\s\-_:·.,!?()[\]{}'"`~]/g, '');
+          if (titleKeyCache.size < 5000) titleKeyCache.set(raw, cached);
+        }
+        return cached;
+      }
+
+      function generateId() {
+        return 'rec_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
+      }
+
+      function isValidDateStr(str) {
+        if (typeof str !== 'string') return false;
+        const m = str.trim().match(/^(\d{4})-(\d{2})-(\d{2})$/);
+        if (!m) return false;
+        const y = Number(m[1]);
+        const mo = Number(m[2]);
+        const d = Number(m[3]);
+        if (mo < 1 || mo > 12 || d < 1 || d > 31) return false;
+        const dt = new Date(Date.UTC(y, mo - 1, d));
+        return dt.getUTCFullYear() === y && dt.getUTCMonth() === mo - 1 && dt.getUTCDate() === d;
+      }
+
+      function normalizeRating(raw) {
+        const ratingInput = raw.rating;
+        if (ratingInput !== null && ratingInput !== undefined && ratingInput !== '') {
+          const numRating = Number(ratingInput);
+          if (Number.isInteger(numRating) && numRating >= 1 && numRating <= 5) return numRating;
+        }
+        const legacyTier = typeof raw.tier === 'string' ? raw.tier.trim() : '';
+        if (legacyTier && Object.prototype.hasOwnProperty.call(LEGACY_TIER_TO_RATING, legacyTier)) {
+          return LEGACY_TIER_TO_RATING[legacyTier];
+        }
+        return null;
+      }
+
+      function normalizeRecord(raw, idx) {
+        if (!raw || typeof raw !== 'object') return null;
+        const title = String(raw.title || raw.name || '').trim();
+        if (!title) return null;
+
+        const type = String(raw.type || raw.category || raw.genre || '기타').trim() || '기타';
+        const rawDate = String(raw.watchDate || raw.date || '').trim();
+        const watchDate = isValidDateStr(rawDate) ? rawDate : '';
+        const watchPeriod = String(raw.watchPeriod || raw.period || '').trim();
+        const status = normalizeStatus(raw.status, raw.dropped);
+        const rating = normalizeRating(raw);
+        const memo = String(raw.memo || '').trim();
+        // 영화 장르는 추가 폼이 저장하는 필드이므로 불러올 때 버리면 안 된다.
+        // (종류가 영화가 아니거나 장르 값이 종류 자체인 레거시 값은 제외)
+        const rawGenre = String(raw.genre || '').trim();
+        const genre = type === '영화' && rawGenre && rawGenre !== type ? rawGenre : '';
+        const createdAtNum = Number(raw.createdAt);
+
+        return {
+          id: raw.id !== null && raw.id !== undefined && raw.id !== '' ? String(raw.id) : generateId() + '_' + idx,
+          title,
+          type,
+          ...(genre ? { genre } : {}),
+          watchPeriod,
+          watchDate,
+          rating,
+          status,
+          memo,
+          createdAt: Number.isFinite(createdAtNum) && createdAtNum > 0 ? createdAtNum : Date.now() - idx
+        };
+      }
+
+      // ---------- 알고리즘 취향 분석 엔진 (매체 완전 격리 + 상충 장르 차단) ----------
+      const CONFLICT_MOOD_PAIRS = [
+        ['로맨스/청춘', '액션/배틀'],
+        ['로맨스/청춘', '다크/느와르'],
+        ['일상/치유', '다크/느와르'],
+        ['일상/치유', '액션/배틀'],
+        ['코미디', '다크/느와르']
+      ];
+
+      function makeMoodPairKey(a, b) {
+        return [a, b].sort().join('|');
+      }
+
+      function getConflictPairsInTags(tags) {
+        const set = new Set(tags || []);
+        const found = new Set();
+        for (const [a, b] of CONFLICT_MOOD_PAIRS) {
+          if (set.has(a) && set.has(b)) found.add(makeMoodPairKey(a, b));
+        }
+        return found;
+      }
+
+      function hasConflictBetweenSeedAndCandidate(seedTags, candTags) {
+        const sSet = new Set(seedTags || []);
+        const cSet = new Set(candTags || []);
+        for (const [a, b] of CONFLICT_MOOD_PAIRS) {
+          // 시드가 순수 A만 가졌는데 후보가 B를 포함하면 매칭 차단 (예: 어바웃 타임 -> 베놈 계열 차단)
+          if (sSet.has(a) && !sSet.has(b) && cSet.has(b)) return true;
+          if (sSet.has(b) && !sSet.has(a) && cSet.has(a)) return true;
+        }
+        return false;
+      }
+
+      function getRecordSeedWeight(r) {
+        if (r.status === '중도 하차') return -4.0;
+        if (r.rating !== null && r.rating !== undefined) {
+          if (r.rating === 5) return 5.0;
+          if (r.rating === 4) return 3.5;
+          if (r.rating === 3) return 1.2;
+          if (r.rating === 2) return -2.0;
+          if (r.rating === 1) return -3.5;
+        }
+        if (r.status === '시청 완료') return 2.4;
+        if (r.status === '시청 중') return 1.8;
+        if (r.status === '시청 예정') return 0.8;
+        return 0;
+      }
+
+      function computeRecommendations() {
+        // 1단계: 현재 선택된 매체(recTypeFilter)의 시청 기록과 카탈로그만 완전 격리 추출
+        const typeRecords = records.filter((r) => r.type === recTypeFilter);
+        const watchedKeys = new Set(typeRecords.map((r) => normalizeTitleKey(r.title)));
+        const dismissedSet = getDismissedSet();
+
+        const sameTypeCatalog = CATALOG.filter((item) => item.type === recTypeFilter);
+        const catalogByKey = new Map();
+        sameTypeCatalog.forEach((item) => catalogByKey.set(normalizeTitleKey(item.title), item));
+
+        const posSeeds = [];
+        const negSeeds = [];
+        const moodAxisScores = {};
+        const explicitHybridPairs = new Set();
+
+        typeRecords.forEach((r) => {
+          const weight = getRecordSeedWeight(r);
+          if (weight === 0) return;
+
+          const key = normalizeTitleKey(r.title);
+          let matched = catalogByKey.get(key);
+
+          // 동일 매체 내부에서만 부분 제목 일치 허용 (다른 매체 작품 참조 원천 차단)
+          if (!matched && key.length >= 2) {
+            matched = sameTypeCatalog.find((cat) => {
+              const catKey = normalizeTitleKey(cat.title);
+              return catKey.length >= 2 && (key.includes(catKey) || catKey.includes(key));
+            });
+          }
+
+          if (!matched) return;
+
+          const tags = Array.isArray(matched.tags) ? matched.tags : [];
+          const primaryMood = matched.primaryMood || tags[0] || '감동/휴먼';
+          // 연관작도 동일 매체 카탈로그에 존재하는 작품만 허용
+          const relatedKeys = new Set(
+            (Array.isArray(matched.related) ? matched.related : [])
+              .map((t) => normalizeTitleKey(t))
+              .filter((rk) => catalogByKey.has(rk))
+          );
+
+          const seedObj = {
+            title: r.title,
+            titleKey: key,
+            weight,
+            tags,
+            tagsSet: new Set(tags),
+            primaryMood,
+            relatedKeys
+          };
+
+          if (weight > 0) {
+            posSeeds.push(seedObj);
+            moodAxisScores[primaryMood] = (moodAxisScores[primaryMood] || 0) + weight;
+            // 단일 작품 안에서 상충 장르 조합을 ★4~5점으로 직접 좋아한 경우에만 예외 허용
+            if (weight >= 3.5) {
+              getConflictPairsInTags(tags).forEach((pk) => explicitHybridPairs.add(pk));
+            }
+          } else {
+            negSeeds.push(seedObj);
+            moodAxisScores[primaryMood] = (moodAxisScores[primaryMood] || 0) + weight;
+          }
+        });
+
+        const sortedMoods = Object.entries(moodAxisScores).sort((a, b) => b[1] - a[1]);
+        const topPositiveMoods = sortedMoods.filter(([, v]) => v > 0.5).slice(0, 4);
+        const topNegativeMoods = sortedMoods.filter(([, v]) => v < -1.0).slice(-2);
+
+        if (recMoodFilter !== '전체' && !topPositiveMoods.some(([m]) => m === recMoodFilter)) {
+          recMoodFilter = '전체';
+        }
+
+        // 2단계: 개별 시드 최고 일치(Max-Pooling) + 상충 장르 차단 채점
+        const scored = [];
+        sameTypeCatalog.forEach((item) => {
+          const key = normalizeTitleKey(item.title);
+          if (watchedKeys.has(key)) return;
+          if (dismissedSet.has(`${item.type}|${key}`) || dismissedSet.has(key)) return;
+
+          const itemTags = Array.isArray(item.tags) ? item.tags : [];
+          const itemPrimaryMood = item.primaryMood || itemTags[0] || '감동/휴먼';
+          if (recMoodFilter !== '전체' && itemPrimaryMood !== recMoodFilter) return;
+
+          const candSet = new Set(itemTags);
+          const candConflicts = getConflictPairsInTags(itemTags);
+
+          let bestSeedScore = 0;
+          let bestSeed = null;
+          let bestReasonType = 'popular';
+          let bestMatchedTags = [];
+          let sameMoodSupporters = 0;
+
+          for (const s of posSeeds) {
+            // 상충 분위기 시드 간 점수 교차 차단 (베놈 시드 ↔ 어바웃 타임 시드 혼합 방지)
+            if (hasConflictBetweenSeedAndCandidate(s.tags, itemTags)) continue;
+
+            const sSet = s.tagsSet;
+            const commonTags = [...sSet].filter((t) => candSet.has(t));
+            const unionSize = new Set([...sSet, ...candSet]).size || 1;
+            const jaccard = commonTags.length / unionSize;
+
+            let seedScore = 0;
+            if (s.primaryMood === itemPrimaryMood) {
+              seedScore += s.weight * 2.4;
+            } else if (sSet.has(itemPrimaryMood)) {
+              seedScore += s.weight * 1.1;
+            }
+
+            seedScore += s.weight * jaccard * 3.0;
+
+            const isDirectRelated =
+              s.relatedKeys.has(key) ||
+              (Array.isArray(item.related) && item.related.some((rt) => normalizeTitleKey(rt) === s.titleKey));
+
+            if (isDirectRelated) {
+              seedScore += s.weight * 2.2;
+            }
+
+            if (seedScore > bestSeedScore) {
+              bestSeedScore = seedScore;
+              bestSeed = s;
+              bestReasonType = isDirectRelated ? 'related' : 'mood';
+              bestMatchedTags = commonTags;
+            }
+
+            if (s.primaryMood === itemPrimaryMood && seedScore > 3.0) {
+              sameMoodSupporters += 1;
+            }
+          }
+
+          // 동일 핵심 분위기 시드가 여러 개일 때만 소폭 가산 (이종 장르 합산 방지)
+          if (sameMoodSupporters > 1) {
+            bestSeedScore *= Math.min(1.22, 1 + 0.08 * (sameMoodSupporters - 1));
+          }
+
+          // 부정 시드(하차/저평점) 감점
+          let negPenalty = 0;
+          for (const ns of negSeeds) {
+            if (ns.primaryMood === itemPrimaryMood) {
+              negPenalty += Math.abs(ns.weight) * 1.4;
+            }
+            const overlap = ns.tags.filter((t) => candSet.has(t)).length;
+            negPenalty += Math.abs(ns.weight) * overlap * 0.6;
+          }
+
+          // 미검증 상충 혼합작 페널티 (사용자가 직접 좋아한 적 없는 액션+로맨스 짬뽕작 감점)
+          let hybridPenalty = 0;
+          for (const ck of candConflicts) {
+            if (!explicitHybridPairs.has(ck)) {
+              hybridPenalty += 7.5;
+            }
+          }
+
+          const totalScore = bestSeedScore - negPenalty - hybridPenalty + (item.pop || 8.5) * 0.45;
+
+          let reason = '';
+          if (bestSeed && bestReasonType === 'related') {
+            reason = `${recTypeFilter} 「${bestSeed.title}」 결이 맞는 추천작`;
+          } else if (bestSeed && bestMatchedTags.length > 0) {
+            reason = `「${bestSeed.title}」 축 · #${bestMatchedTags.slice(0, 2).join(' #')} 일치`;
+          } else if (typeRecords.length === 0) {
+            reason = `${recTypeFilter} 평점·화제성 상위 추천작 (#${itemTags.slice(0, 2).join(' #')})`;
+          } else {
+            reason = `${recTypeFilter} 분야 인기작 (#${itemTags.slice(0, 2).join(' #')})`;
+          }
+
+          scored.push({
+            ...item,
+            primaryMood: itemPrimaryMood,
+            key,
+            rawScore: totalScore,
+            reason
+          });
+        });
+
+        scored.sort((a, b) => b.rawScore - a.rawScore || b.pop - a.pop);
+
+        const top30 = scored.slice(0, 30);
+        const maxScore = top30.length > 0 ? top30[0].rawScore : 10;
+        const minScore = top30.length > 0 ? top30[top30.length - 1].rawScore : 0;
+        const span = Math.max(maxScore - minScore, 1);
+
+        top30.forEach((item, idx) => {
+          item.rank = idx + 1;
+          item.matchPct = typeRecords.length === 0
+            ? Math.round(item.pop * 10)
+            : Math.min(99, Math.max(74, Math.round(76 + ((item.rawScore - minScore) / span) * 22)));
+        });
+
+        const daily10 = pickDailyTen(top30);
+
+        return {
+          top30,
+          daily10,
+          typeRecordCount: typeRecords.length,
+          topPositiveMoods,
+          topNegativeMoods,
+          dismissedCount: dismissedSet.size
+        };
+      }
+
+      function hashString(str) {
+        let h = 2166136261;
+        for (let i = 0; i < str.length; i++) {
+          h ^= str.charCodeAt(i);
+          h = Math.imul(h, 16777619);
+        }
+        return h >>> 0;
+      }
+
+      function pickDailyTen(top30) {
+        if (top30.length <= 10) return top30.slice();
+        const todayStr = getTodayDateStr();
+        const yesterdayStr = getYesterdayDateStr();
+        const todayBucket = `${todayStr}|${recTypeFilter}`;
+        const yesterdayBucket = `${yesterdayStr}|${recTypeFilter}`;
+
+        let stored = {};
+        try {
+          const raw = safeGetStorage(DAILY_SHOWN_KEY);
+          if (raw) {
+            const parsedStored = JSON.parse(raw);
+            if (parsedStored && typeof parsedStored === 'object' && !Array.isArray(parsedStored)) {
+              stored = parsedStored;
+            }
+          }
+        } catch (e) {
+          stored = {};
+        }
+
+        const yesterdayKeys = new Set(Array.isArray(stored[yesterdayBucket]) ? stored[yesterdayBucket] : []);
+        const freshPool = top30.filter((it) => !yesterdayKeys.has(it.key));
+        const fallbackPool = top30.filter((it) => yesterdayKeys.has(it.key));
+
+        const seedBase = `${todayStr}|${recTypeFilter}|${recMoodFilter}|${dailyRerollSeed}`;
+        const weightedShuffle = (arr) =>
+          arr
+            .map((item, idx) => {
+              const rand = (hashString(`${seedBase}|${item.key}`) % 10000) / 10000;
+              const rankBonus = (30 - idx) / 30;
+              return { item, sortKey: rand * 0.72 + rankBonus * 0.28 };
+            })
+            .sort((a, b) => b.sortKey - a.sortKey)
+            .map((x) => x.item);
+
+        const picked = weightedShuffle(freshPool).slice(0, 10);
+        if (picked.length < 10) {
+          const need = 10 - picked.length;
+          picked.push(...weightedShuffle(fallbackPool).slice(0, need));
+        }
+
+        if (recMoodFilter === '전체' && dailyRerollSeed === 0) {
+          const nextStore = {};
+          Object.keys(stored).forEach((k) => {
+            if (k.startsWith(todayStr) || k.startsWith(yesterdayStr)) {
+              nextStore[k] = stored[k];
+            }
+          });
+          nextStore[todayBucket] = picked.map((p) => p.key);
+          const serialized = JSON.stringify(nextStore);
+          if (serialized !== safeGetStorage(DAILY_SHOWN_KEY)) {
+            safeSetStorage(DAILY_SHOWN_KEY, serialized);
+          }
+        }
+
+        return picked;
+      }
+
+      function renderRecommendations() {
+        const summaryEl = document.getElementById('tasteSummaryBar');
+        const gridEl = document.getElementById('recGrid');
+        const resetBtn = document.getElementById('resetDismissedBtn');
+        const rerollBtn = document.getElementById('rerollDailyBtn');
+
+        // 불러오는 중에는 아직 완성되지 않은 기록으로 추천을 계산하지 않는다.
+        // (계산 과정에서 오늘의 추천 목록이 localStorage에 저장되는 부작용 방지)
+        if (isLoadingData) {
+          summaryEl.innerHTML = '';
+          gridEl.innerHTML = '<div class="empty-state" style="grid-column:1/-1;">기록을 불러오는 중입니다…</div>';
+          return;
+        }
+
+        const {
+          top30,
+          daily10,
+          typeRecordCount,
+          topPositiveMoods,
+          topNegativeMoods,
+          dismissedCount
+        } = computeRecommendations();
+
+        resetBtn.hidden = dismissedCount === 0;
+        rerollBtn.hidden = recMode !== 'daily';
+
+        if (typeRecordCount === 0) {
+          summaryEl.innerHTML = `<span>💡 아직 등록된 <strong>${escapeHtml(recTypeFilter)}</strong> 기록이 없어 <strong>${escapeHtml(recTypeFilter)} 인기·명작</strong>만 독립 추천합니다. (다른 매체 기록은 섞이지 않습니다)</span>`;
+        } else {
+          const allChipActive = recMoodFilter === '전체' ? ' style="background:var(--primary); color:#fff; border-color:var(--primary); cursor:pointer;"' : ' style="cursor:pointer;"';
+          const allChip = `<button type="button" class="taste-chip" data-mood-filter="전체"${allChipActive}>전체 축</button>`;
+
+          const posHtml = topPositiveMoods.length > 0
+            ? topPositiveMoods.map(([m]) => {
+                const isActive = recMoodFilter === m;
+                const activeStyle = isActive
+                  ? ' style="background:var(--primary); color:#fff; border-color:var(--primary); cursor:pointer;"'
+                  : ' style="cursor:pointer;"';
+                return `<button type="button" class="taste-chip" data-mood-filter="${escapeHtml(m)}"${activeStyle}>👍 #${escapeHtml(m)}</button>`;
+              }).join('')
+            : '<span class="taste-chip">📊 기록 분석 중</span>';
+
+          const negHtml = topNegativeMoods.length > 0
+            ? topNegativeMoods.map(([m]) => `<span class="taste-chip negative">⚠️ 감점: #${escapeHtml(m)}</span>`).join('')
+            : '';
+
+          summaryEl.innerHTML = `<span style="font-weight:600; color:var(--text);">${escapeHtml(recTypeFilter)} 취향 축 (클릭 시 단독 필터):</span> ${allChip} ${posHtml} ${negHtml}`;
+        }
+
+        const list = recMode === 'daily' ? daily10 : top30;
+        if (list.length === 0) {
+          gridEl.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">선택한 <strong>${escapeHtml(recTypeFilter)}</strong> 조건에 추천할 새 작품이 없습니다. 다른 매체 탭이나 '전체 축'을 선택해 보세요.</div>`;
+          return;
+        }
+
+        gridEl.innerHTML = list.map((item) => {
+          const shortGenre = typeLabel(item.type);
+          const tClass = typeClass(item.type);
+          const tagsHtml = item.tags.map((tg) => `<span class="rec-tag">#${escapeHtml(tg)}</span>`).join('');
+          return `
+            <article class="rec-card">
+              <div>
+                <div class="rec-card-top">
+                  <div class="rec-title-wrap">
+                    <span class="rec-rank">#${item.rank}</span>
+                    <span class="rec-title"><span class="rec-genre-prefix ${tClass}">(${escapeHtml(shortGenre)})</span>${escapeHtml(item.title)}</span>
+                  </div>
+                  <span class="rec-score-pill">취향 ${item.matchPct}%</span>
+                </div>
+                <div class="rec-reason">${escapeHtml(item.reason)}</div>
+                <div class="rec-tags">${tagsHtml}</div>
+              </div>
+              <div class="rec-actions">
+                <button type="button" class="btn btn-secondary btn-sm btn-watched rec-watched-btn" data-rec-title="${escapeHtml(item.title)}" data-rec-type="${escapeHtml(item.type)}">✔ 이미 봄</button>
+                <button type="button" class="btn btn-secondary btn-sm btn-plan rec-plan-btn" data-rec-title="${escapeHtml(item.title)}" data-rec-type="${escapeHtml(item.type)}">📌 볼 작품</button>
+                <button type="button" class="btn btn-sm btn-dismiss rec-dismiss-btn" data-rec-key="${escapeHtml(item.type + '|' + item.key)}" title="추천에서 제외">✕</button>
+              </div>
+            </article>
+          `;
+        }).join('');
+      }
+
+      // ---------- GitHub 동기화 ----------
+      function authHeaders(extra) {
+        const headers = Object.assign({ Accept: 'application/vnd.github+json' }, extra || {});
+        if (adminToken) headers.Authorization = `Bearer ${adminToken}`;
+        return headers;
+      }
+
+      async function fetchDataFromApi() {
+        const res = await fetch(`${CONTENTS_URL}?t=${Date.now()}`, {
+          headers: authHeaders({ Accept: 'application/vnd.github.raw+json' }),
+          cache: 'no-store'
+        });
+        if (!res.ok) throw new Error(`GitHub API ${res.status}`);
+        const text = await res.text();
+        const parsed = JSON.parse(text);
+        if (!Array.isArray(parsed)) throw new Error('data.json 형식이 올바르지 않습니다.');
+        return parsed;
+      }
+
+      // 정적 data.json을 직접 읽는다. 일반 방문자는 브라우저 캐시를 그대로
+      // 써서 Contents API를 부르지 않고, 관리자(isAdmin)는 저장 직후 바뀐
+      // 내용을 바로 확인해야 하므로 같은 정적 파일에 캐시 무력화 쿼리만 붙인다.
+      // Contents API(fetchDataFromApi)는 Pages 읽기가 실패할 때만 폴백으로 쓴다.
+      async function fetchDataFromPages(fresh) {
+        const url = fresh ? `./data.json?t=${Date.now()}` : './data.json';
+        const res = await fetch(url, fresh ? { cache: 'no-store' } : {});
+        if (!res.ok) throw new Error(`data.json ${res.status}`);
+        const parsed = await res.json();
+        if (!Array.isArray(parsed)) throw new Error('data.json 형식이 올바르지 않습니다.');
+        return parsed;
+      }
+
+      async function fetchRemoteSha() {
+        const res = await fetch(`${CONTENTS_URL}?t=${Date.now()}`, {
+          headers: authHeaders(),
+          cache: 'no-store'
+        });
+        if (!res.ok) throw new Error(`data.json 정보를 가져오지 못했습니다 (${res.status})`);
+        const data = await res.json();
+        if (!data || !data.sha) throw new Error('data.json의 SHA를 확인할 수 없습니다.');
+        fileSha = data.sha;
+        return fileSha;
+      }
+
+      function utf8ToBase64(text) {
+        const bytes = new TextEncoder().encode(text);
+        let binary = '';
+        const chunkSize = 0x8000;
+        for (let i = 0; i < bytes.length; i += chunkSize) {
+          binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunkSize));
+        }
+        return btoa(binary);
+      }
+
+      function backupPreviousRecords() {
+        try {
+          window.localStorage.setItem('viewing_log_backup_records', JSON.stringify({
+            savedAt: new Date().toISOString(),
+            records: lastSavedRecords
+          }));
+        } catch (e) {}
+      }
+
+      async function pushRecordsToGitHub() {
+        if (!adminToken) throw new Error('관리자 토큰이 없습니다.');
+        backupPreviousRecords();
+        // 저장 중 생긴 변경이 저장된 것으로 표시되지 않게, 실제로 보낸 내용을 기록한다.
+        const sentRecords = JSON.parse(JSON.stringify(records));
+        const content = utf8ToBase64(JSON.stringify(sentRecords, null, 2) + '\n');
+        const bodyFor = (sha) =>
+          JSON.stringify({
+            message: `Watchlist 동기화 (${sentRecords.length}개)`,
+            content,
+            branch: 'main',
+            ...(sha ? { sha } : {})
+          });
+        const send = (sha) =>
+          fetch(CONTENTS_URL, {
+            method: 'PUT',
+            headers: authHeaders({ 'Content-Type': 'application/json' }),
+            body: bodyFor(sha)
+          });
+
+        let sha = fileSha || (await fetchRemoteSha());
+        let res = await send(sha);
+
+        if (res.status === 409) {
+          // 다른 기기/탭이 먼저 저장한 상태. 새 SHA로 곧바로 덮어쓰면 그 변경이
+          // 사라지므로, SHA만 갱신하고 오류로 알려 사용자가 선택하게 한다.
+          // ('다시 저장'을 누르면 그때 현재 내용으로 저장된다)
+          await fetchRemoteSha();
+          const conflictErr = new Error('다른 기기에서 먼저 저장됐습니다. ‘다시 저장’은 현재 내용으로 덮어쓰고, 새로고침하면 현재 변경은 사라집니다.');
+          conflictErr.isConflict = true;
+          throw conflictErr;
+        }
+
+        if (!res.ok) {
+          let detail = `HTTP ${res.status}`;
+          try {
+            const errBody = await res.json();
+            if (errBody && errBody.message) detail = `${res.status} · ${errBody.message}`;
+          } catch (e) {}
+          throw new Error(detail);
+        }
+
+        const data = await res.json();
+        if (data && data.content && data.content.sha) fileSha = data.content.sha;
+        return sentRecords;
+      }
+
+      function setSyncStatus(state, detail) {
+        const el = document.getElementById('syncStatus');
+        if (!el) return;
+        clearTimeout(syncStatusTimer);
+        el.classList.remove('syncing', 'ok', 'error');
+        el.textContent = '';
+        if (state === 'syncing') {
+          el.textContent = '동기화 중...';
+          el.classList.add('syncing');
+        } else if (state === 'done') {
+          el.textContent = 'GitHub에 저장 완료!';
+          el.classList.add('ok');
+          syncStatusTimer = setTimeout(() => {
+            el.textContent = '';
+            el.classList.remove('ok');
+          }, 5000);
+        } else if (state === 'error') {
+          el.textContent = `저장 실패: ${detail || '알 수 없는 오류'}`;
+          el.classList.add('error');
+          const retry = document.createElement('button');
+          retry.type = 'button';
+          retry.className = 'btn btn-secondary btn-sm';
+          retry.id = 'retrySyncBtn';
+          retry.textContent = '다시 저장';
+          el.appendChild(retry);
+
+          const revert = document.createElement('button');
+          revert.type = 'button';
+          revert.className = 'btn btn-secondary btn-sm';
+          revert.id = 'revertSyncBtn';
+          revert.textContent = '변경 취소';
+          el.appendChild(revert);
+        }
+      }
+
+      function updateAdminUi() {
+        document.body.classList.toggle('admin-mode', isAdmin);
+        document.body.classList.toggle('read-only', !isAdmin);
+        document.getElementById('mainGrid').classList.toggle('read-only', !isAdmin);
+        document.getElementById('addPanelWrap').hidden = !isAdmin;
+        document.getElementById('importJsonBtn').hidden = !isAdmin;
+        document.getElementById('logoutBtn').hidden = !isAdmin;
+        const adminBtn = document.getElementById('adminBtn');
+        adminBtn.textContent = !isAdmin ? '🔒 관리자' : syncing ? '🔓 관리자 (동기화 중)' : '🔓 관리자';
+        adminBtn.title = isAdmin ? '관리자 모드가 켜져 있습니다. 기록 변경은 GitHub에 자동 저장됩니다.' : '관리자 비밀번호로 관리자 모드를 엽니다.';
+      }
+
+      async function commitToGitHub(label) {
+        renderAll();
+        if (!isAdmin) {
+          showToast(`${label} (화면 반영됨 · GitHub 영구 저장은 🔒 관리자 잠금 해제 필요)`);
+          return false;
+        }
+        if (!dataLoaded) {
+          showToast('원본 기록을 불러오지 못해 저장할 수 없습니다. 페이지를 새로고침해 주세요.');
+          return false;
+        }
+        if (syncing) {
+          commitQueued = true;
+          queuedLabel = label;
+          return true;
+        }
+        syncing = true;
+        updateAdminUi();
+        setSyncStatus('syncing');
+        try {
+          lastSavedRecords = await pushRecordsToGitHub();
+          setSyncStatus('done');
+          showToast(`${label} · GitHub에 저장 완료!`);
+          return true;
+        } catch (err) {
+          // 충돌이면 대기 중이던 자동 재저장이 덮어쓰지 않도록 큐를 비운다.
+          if (err && err.isConflict) {
+            commitQueued = false;
+            queuedLabel = '';
+          }
+          // 실패 시 현재 변경 상태를 유지해 '다시 저장'이 정상 동작하도록 보장
+          renderAll();
+          setSyncStatus('error', err && err.message ? err.message : '알 수 없는 오류');
+          showToast(`GitHub 저장 실패: 상단의 '다시 저장'을 눌러 재시도할 수 있습니다.`);
+          return false;
+        } finally {
+          syncing = false;
+          updateAdminUi();
+          if (commitQueued) {
+            const nextLabel = queuedLabel || '변경 사항 동기화';
+            commitQueued = false;
+            queuedLabel = '';
+            commitToGitHub(nextLabel);
+          }
+        }
+      }
+
+      function ensureDataLoaded() {
+        if (dataLoaded) return true;
+        showToast('기록을 아직 불러오지 못했습니다. 불러온 뒤 다시 시도해 주세요.');
+        return false;
+      }
+
+      let loadSeq = 0;
+      async function loadRecords() {
+        if (syncing) return;
+        const seq = ++loadSeq;
+        isLoadingData = true;
+        loadError = '';
+        renderAll();
+        try {
+          let raw;
+          try {
+            raw = await fetchDataFromPages(isAdmin);
+          } catch (pagesErr) {
+            raw = await fetchDataFromApi();
+          }
+          if (seq !== loadSeq) return;
+          const seenIds = new Set();
+          records = raw.map((item, idx) => normalizeRecord(item, idx)).filter(Boolean).map((r, idx) => {
+            // 중복 id는 수정/삭제가 엉뚱한 작품에 닿으므로 뒤쪽 것만 새 id를 준다.
+            if (seenIds.has(r.id)) return { ...r, id: generateId() + '_' + idx };
+            seenIds.add(r.id);
+            return r;
+          });
+          lastSavedRecords = JSON.parse(JSON.stringify(records));
+          dataLoaded = true;
+        } catch (err) {
+          if (seq !== loadSeq) return;
+          records = [];
+          dataLoaded = false;
+          loadError = err && err.message ? err.message : '알 수 없는 오류';
+        } finally {
+          if (seq === loadSeq) {
+            isLoadingData = false;
+            renderAll();
+          }
+        }
+      }
+
+      function showToast(msg) {
+        const toast = document.getElementById('toast');
+        toast.textContent = msg;
+        toast.classList.add('show');
+        clearTimeout(showToast._timer);
+        showToast._timer = setTimeout(() => toast.classList.remove('show'), 2800);
+      }
+
+      function setPickerRating(pickerEl, rating) {
+        const value = Number.isInteger(rating) && rating >= 1 && rating <= 5 ? rating : 0;
+        pickerEl.dataset.rating = value ? String(value) : '';
+        pickerEl.querySelectorAll('.star-btn').forEach((btn) => {
+          const s = Number(btn.dataset.star);
+          btn.classList.toggle('active', s <= value);
+        });
+      }
+
+      function getPickerRating(pickerEl) {
+        const value = Number(pickerEl.dataset.rating);
+        return Number.isInteger(value) && value >= 1 && value <= 5 ? value : null;
+      }
+
+      function setupStarPicker(pickerEl, clearBtnEl) {
+        pickerEl.querySelectorAll('.star-btn').forEach((btn) => {
+          btn.addEventListener('click', () => setPickerRating(pickerEl, Number(btn.dataset.star)));
+        });
+        clearBtnEl.addEventListener('click', () => setPickerRating(pickerEl, null));
+        setPickerRating(pickerEl, null);
+      }
+
+      function parsePeriodScore(periodStr) {
+        if (!periodStr) return 0;
+        const m = periodStr.match(/^(\d{4})(?:[.\-/](\d{1,2}))?/);
+        if (!m) return 0;
+        const y = Number(m[1]);
+        const mo = m[2] ? Number(m[2]) : 0;
+        return y * 100 + (mo >= 1 && mo <= 12 ? mo : 0);
+      }
+
+      function escapeHtml(str) {
+        if (str === null || str === undefined) return '';
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function formatWatchDate(r) {
+        if (isValidDateStr(r.watchDate)) return `날짜: ${escapeHtml(r.watchDate)}`;
+        if (r.watchPeriod) return `날짜: ${escapeHtml(r.watchPeriod)}`;
+        return '날짜 미지정';
+      }
+
+      // textContent에 넣을 때 쓰는 이스케이프 없는 버전 (이중 이스케이프 방지)
+      function formatWatchDateText(r) {
+        if (isValidDateStr(r.watchDate)) return `날짜: ${r.watchDate}`;
+        if (r.watchPeriod) return `날짜: ${r.watchPeriod}`;
+        return '날짜 미지정';
+      }
+
+      function watchDateScore(r) {
+        if (isValidDateStr(r.watchDate)) {
+          const parts = r.watchDate.split('-').map(Number);
+          return parts[0] * 10000 + parts[1] * 100 + parts[2];
+        }
+        const p = parsePeriodScore(r.watchPeriod);
+        if (!p) return 0;
+        return Math.floor(p / 100) * 10000 + (p % 100) * 100;
+      }
+
+      function renderStarsHtml(rating, id) {
+        if (!rating) {
+          if (isAdmin && id) {
+            return `<span class="inline-star-picker" data-id="${escapeHtml(id)}" role="group" aria-label="별점 바로 매기기">${[1, 2, 3, 4, 5]
+              .map((n) => `<button type="button" class="inline-star-btn" data-id="${escapeHtml(id)}" data-value="${n}" aria-label="${n}점">★</button>`)
+              .join('')}</span>`;
+          }
+          return '<span class="stars-unrated">별점 미지정</span>';
+        }
+        return `<span class="stars-display" aria-label="별점 ${rating}점">${'★'.repeat(rating)}</span>`;
+      }
+
+      function renderStats() {
+        const total = records.length;
+        let dramaCount = 0;
+        let aniCount = 0;
+        let doneCount = 0;
+        let droppedCount = 0;
+        let datedCount = 0;
+        records.forEach((r) => {
+          if (r.type === '드라마') dramaCount += 1;
+          else if (r.type === '애니메이션') aniCount += 1;
+          if (r.status === '시청 완료') doneCount += 1;
+          else if (r.status === '중도 하차') droppedCount += 1;
+          if (isValidDateStr(r.watchDate)) datedCount += 1;
+        });
+
+        document.getElementById('statTotal').textContent = String(total);
+        document.getElementById('statTypeBreakdown').textContent = `드라마 ${dramaCount} · 애니 ${aniCount}`;
+        document.getElementById('statDone').textContent = String(doneCount);
+        document.getElementById('statDropped').textContent = String(droppedCount);
+        document.getElementById('statDated').textContent = String(datedCount);
+      }
+
+      function getFilteredRecords() {
+        const query = document.getElementById('searchInput').value.trim().toLowerCase();
+        const statusFilter = document.getElementById('statusFilter').value;
+        const ratingFilter = document.getElementById('ratingFilter').value;
+        const sortBy = document.getElementById('sortSelect').value;
+
+        const filtered = records.filter((r) => {
+          if (selectedType !== '전체' && r.type !== selectedType) return false;
+          if (selectedType === '영화' && selectedMovieGenre !== '전체') {
+            const g = r.genre || '미지정';
+            if (g !== selectedMovieGenre) return false;
+          }
+          if (statusFilter !== '전체' && r.status !== statusFilter) return false;
+          if (ratingFilter === '미지정') {
+            if (r.rating !== null) return false;
+          } else if (ratingFilter !== '전체' && String(r.rating) !== ratingFilter) {
+            return false;
+          }
+          if (query) {
+            const hay = `${r.title} ${r.watchPeriod} ${r.watchDate} ${r.type} ${r.memo || ''}`.toLowerCase();
+            if (!hay.includes(query)) return false;
+          }
+          return true;
+        });
+
+        filtered.sort((a, b) => {
+          if (sortBy === 'dateDesc') {
+            const diff = watchDateScore(b) - watchDateScore(a);
+            if (diff !== 0) return diff;
+            return b.createdAt - a.createdAt;
+          }
+          if (sortBy === 'ratingDesc') {
+            const diff = (b.rating || 0) - (a.rating || 0);
+            if (diff !== 0) return diff;
+            return a.title.localeCompare(b.title, 'ko');
+          }
+          if (sortBy === 'titleAsc') {
+            return a.title.localeCompare(b.title, 'ko');
+          }
+          return b.createdAt - a.createdAt;
+        });
+
+        return filtered;
+      }
+
+      let currentPage = 1;
+      const PAGE_SIZE = 5;
+
+      function renderRecordList() {
+        const listEl = document.getElementById('recordList');
+        const pageEl = document.getElementById('recordPagination');
+        if (isLoadingData) {
+          document.getElementById('filteredCountLabel').textContent = '불러오는 중';
+          listEl.innerHTML = '<div class="empty-state">기록을 불러오는 중입니다…</div>';
+          if (pageEl) pageEl.hidden = true;
+          return;
+        }
+        if (loadError) {
+          document.getElementById('filteredCountLabel').textContent = '0개 표시 중';
+          listEl.innerHTML = `<div class="empty-state">기록을 불러오지 못했습니다.<br><span style="font-size:0.78rem;">${escapeHtml(loadError)}</span><br><br><button type="button" class="btn btn-secondary btn-sm" id="retryLoadBtn">다시 시도</button></div>`;
+          if (pageEl) pageEl.hidden = true;
+          return;
+        }
+        const filtered = getFilteredRecords();
+        document.getElementById('filteredCountLabel').textContent = `${filtered.length}개 표시 중`;
+
+        if (filtered.length === 0) {
+          listEl.innerHTML = '<div class="empty-state">조건에 맞는 작품이 없습니다.</div>';
+          if (pageEl) pageEl.hidden = true;
+          return;
+        }
+
+        const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+        if (currentPage > totalPages) currentPage = totalPages;
+        if (currentPage < 1) currentPage = 1;
+
+        const startIdx = (currentPage - 1) * PAGE_SIZE;
+        const visible = filtered.slice(startIdx, startIdx + PAGE_SIZE);
+
+        if (pageEl) {
+          if (totalPages > 1) {
+            pageEl.hidden = false;
+            let btns = `<button type="button" class="btn btn-secondary btn-sm" data-page="${currentPage - 1}" ${currentPage === 1 ? 'disabled' : ''}>◀ 이전</button>`;
+            for (let p = 1; p <= totalPages; p++) {
+              const activeStyle = p === currentPage ? 'background:var(--primary);color:#fff;border-color:var(--primary);' : '';
+              btns += `<button type="button" class="btn btn-secondary btn-sm" data-page="${p}" style="min-width:34px;${activeStyle}">${p}</button>`;
+            }
+            btns += `<button type="button" class="btn btn-secondary btn-sm" data-page="${currentPage + 1}" ${currentPage === totalPages ? 'disabled' : ''}>다음 ▶</button>`;
+            pageEl.innerHTML = btns;
+          } else {
+            pageEl.hidden = true;
+            pageEl.innerHTML = '';
+          }
+        }
+
+        listEl.innerHTML = visible.map((r) => {
+          const isDropped = r.status === '중도 하차';
+          const statusClass = statusBadgeClass(r.status);
+          const dateText = formatWatchDate(r);
+
+          return `
+            <article class="record-card ${isDropped ? 'dropped' : ''}" data-id="${escapeHtml(r.id)}">
+              <div class="record-main">
+                <div class="record-title-row">
+                  <span class="record-title">${escapeHtml(r.title)}</span>
+                  <span class="badge badge-type ${typeClass(r.type)}">${escapeHtml(r.type)}</span>
+                  ${r.type === '영화' && r.genre ? `<span class="badge" style="background:#efede8;color:#3a3733;">🎬 ${escapeHtml(r.genre)}</span>` : ''}
+                  <span class="badge ${statusClass}">${escapeHtml(r.status)}</span>
+                </div>
+                <div class="record-meta">
+                  ${renderStarsHtml(r.rating, r.id)}
+                  <span>· ${dateText}</span>
+                </div>
+                ${r.memo ? `<div class="record-memo-preview">📝 ${escapeHtml(r.memo)}</div>` : ''}
+              </div>
+              <div class="record-actions">
+                <button type="button" class="btn btn-secondary btn-sm memo-btn ${r.memo ? 'has-memo' : ''}" data-id="${escapeHtml(r.id)}">📝 메모${r.memo ? ' · 있음' : ''}</button>
+                ${isAdmin ? `
+                <button type="button" class="btn btn-secondary btn-sm edit-btn" data-id="${escapeHtml(r.id)}">수정</button>
+                <button type="button" class="btn btn-danger-ghost delete-btn" data-id="${escapeHtml(r.id)}">삭제</button>
+                ` : ''}
+              </div>
+            </article>
+          `;
+        }).join('');
+      }
+
+      function renderCalendar() {
+        const labelEl = document.getElementById('calendarMonthLabel');
+        const daysEl = document.getElementById('calendarDays');
+        labelEl.textContent = `${calendarYear}년 ${calendarMonth + 1}월`;
+
+        const firstDay = new Date(calendarYear, calendarMonth, 1).getDay();
+        const daysInMonth = new Date(calendarYear, calendarMonth + 1, 0).getDate();
+        const todayStr = getTodayDateStr();
+
+        const monthPrefix = `${calendarYear}-${String(calendarMonth + 1).padStart(2, '0')}-`;
+        const dateMap = {};
+        records.forEach((r) => {
+          if (isValidDateStr(r.watchDate) && r.watchDate.startsWith(monthPrefix)) {
+            if (!dateMap[r.watchDate]) dateMap[r.watchDate] = [];
+            dateMap[r.watchDate].push(r);
+          }
+        });
+
+        let html = '';
+        for (let i = 0; i < firstDay; i++) {
+          html += '<div class="cal-day empty"></div>';
+        }
+
+        for (let day = 1; day <= daysInMonth; day++) {
+          const dateStr = `${calendarYear}-${String(calendarMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+          const items = dateMap[dateStr] || [];
+          const isSelected = selectedDate === dateStr;
+          const isToday = todayStr === dateStr;
+          const visibleItems = items.slice(0, 3);
+          const eventsHtml = visibleItems.map((it) =>
+            `<span class="cal-event ${typeClass(it.type)}${it.status === '중도 하차' ? ' dropped' : ''}" title="${escapeHtml(it.title)} (${escapeHtml(it.type)})"><span class="cal-event-title">${escapeHtml(it.title)}</span><span class="cal-event-type">${escapeHtml(typeLabel(it.type))}</span></span>`
+          ).join('');
+          const moreHtml = items.length > 3 ? `<span class="cal-more">+${items.length - 3}개 더보기</span>` : '';
+          const countHtml = items.length > 0 ? `<span class="cal-count">${items.length}</span>` : '';
+
+          html += `
+            <button type="button" class="cal-day ${isSelected ? 'selected' : ''} ${isToday ? 'today' : ''}" data-date="${dateStr}">
+              <span class="cal-day-top">
+                <span class="cal-num">${day}</span>
+                ${countHtml}
+              </span>
+              <span class="cal-events">${eventsHtml}${moreHtml}</span>
+            </button>
+          `;
+        }
+
+        daysEl.innerHTML = html;
+        renderSelectedDateRecords();
+      }
+
+      function renderSelectedDateRecords() {
+        const titleEl = document.getElementById('selectedDateTitle');
+        const containerEl = document.getElementById('selectedDateRecords');
+
+        if (!selectedDate) {
+          titleEl.textContent = '날짜를 선택하세요';
+          containerEl.innerHTML = '<div class="empty-state">달력에서 날짜를 클릭하면 해당 날짜에 본 작품을 확인할 수 있습니다.</div>';
+          return;
+        }
+
+        titleEl.textContent = `${selectedDate} 작품`;
+        const matched = records.filter((r) => r.watchDate === selectedDate);
+
+        if (matched.length === 0) {
+          containerEl.innerHTML = '<div class="empty-state">이 날짜에 등록된 작품이 없습니다.</div>';
+          return;
+        }
+
+        containerEl.innerHTML = `<div class="record-list">${matched.map((r) => `
+          <div class="record-card ${r.status === '중도 하차' ? 'dropped' : ''}">
+            <div class="record-main">
+              <div class="record-title-row">
+                <span class="record-title">${escapeHtml(r.title)}</span>
+                <span class="badge badge-type ${typeClass(r.type)}">${escapeHtml(r.type)}</span>
+                <span class="badge ${statusBadgeClass(r.status)}">${escapeHtml(r.status)}</span>
+              </div>
+              <div class="record-meta">
+                ${renderStarsHtml(r.rating, r.id)}
+                <span>· ${formatWatchDate(r)}</span>
+              </div>
+              ${r.memo ? `<div class="record-memo-preview">📝 ${escapeHtml(r.memo)}</div>` : ''}
+            </div>
+            <div class="record-actions">
+              <button type="button" class="btn btn-secondary btn-sm memo-btn ${r.memo ? 'has-memo' : ''}" data-id="${escapeHtml(r.id)}">📝 메모${r.memo ? ' · 있음' : ''}</button>
+              ${isAdmin ? `<button type="button" class="btn btn-secondary btn-sm edit-btn" data-id="${escapeHtml(r.id)}">수정</button>` : ''}
+            </div>
+          </div>
+        `).join('')}</div>`;
+      }
+
+      function renderAll() {
+        renderStats();
+        renderRecommendations();
+        renderRecordList();
+        renderCalendar();
+      }
+
+      // ---------- 모달 접근성: 포커스 복귀 ----------
+      // 모달을 열 때 포커스가 있던 요소를 기억해 두었다가, 모달을 닫을 때 되돌린다.
+      let lastFocusedElement = null;
+      function rememberFocusedElement() {
+        lastFocusedElement = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+      }
+      function restoreFocusedElement() {
+        if (lastFocusedElement && document.contains(lastFocusedElement)) {
+          lastFocusedElement.focus();
+        }
+        lastFocusedElement = null;
+      }
+
+      // ---------- '이미 봄' 즉시 날짜 지정 모달 ----------
+      function openWatchedModal(title, type) {
+        rememberFocusedElement();
+        document.getElementById('watchedItemTitle').value = title;
+        document.getElementById('watchedItemType').value = type;
+        document.getElementById('watchedItemDisplay').textContent = `(${typeLabel(type)})${title}`;
+        document.getElementById('watchedDateInput').value = getTodayDateStr();
+        document.getElementById('watchedMemoInput').value = '';
+        setPickerRating(document.getElementById('watchedStarPicker'), null);
+        document.getElementById('watchedModalBackdrop').classList.add('open');
+      }
+
+      function closeWatchedModal() {
+        const backdrop = document.getElementById('watchedModalBackdrop');
+        if (!backdrop.classList.contains('open')) return;
+        backdrop.classList.remove('open');
+        restoreFocusedElement();
+      }
+
+      function openEditModal(id) {
+        const target = records.find((r) => r.id === id);
+        if (!target) return;
+        rememberFocusedElement();
+        document.getElementById('editIdInput').value = target.id;
+        document.getElementById('editTitleInput').value = target.title;
+        document.getElementById('editTypeInput').value = target.type;
+        document.getElementById('editStatusInput').value = target.status;
+        document.getElementById('editDateInput').value = target.watchDate || '';
+        setPickerRating(document.getElementById('editStarPicker'), target.rating);
+        document.getElementById('editModalBackdrop').classList.add('open');
+      }
+
+      function closeEditModal() {
+        const backdrop = document.getElementById('editModalBackdrop');
+        if (!backdrop.classList.contains('open')) return;
+        backdrop.classList.remove('open');
+        restoreFocusedElement();
+      }
+
+      function openMemoModal(id) {
+        const target = records.find((r) => r.id === id);
+        if (!target) return;
+        rememberFocusedElement();
+        document.getElementById('memoModalTitle').textContent = `📝 ${target.title}`;
+        const ratingLabel = target.rating ? `★ ${target.rating}점` : '별점 미지정';
+        document.getElementById('memoModalMeta').textContent = `${target.type} · ${target.status} · ${formatWatchDateText(target)} · ${ratingLabel}`;
+
+        const readonlyWrap = document.getElementById('memoReadonlyWrap');
+        const readonlyBox = document.getElementById('memoReadonlyBox');
+        const editForm = document.getElementById('memoEditForm');
+
+        if (isAdmin) {
+          readonlyWrap.style.display = 'none';
+          editForm.style.display = 'block';
+          document.getElementById('memoIdInput').value = target.id;
+          document.getElementById('memoTextarea').value = target.memo || '';
+        } else {
+          editForm.style.display = 'none';
+          readonlyWrap.style.display = 'block';
+          if (target.memo) {
+            readonlyBox.textContent = target.memo;
+            readonlyBox.classList.remove('empty');
+          } else {
+            readonlyBox.textContent = '아직 작성된 메모가 없습니다.';
+            readonlyBox.classList.add('empty');
+          }
+        }
+        document.getElementById('memoModalBackdrop').classList.add('open');
+      }
+
+      function closeMemoModal() {
+        const backdrop = document.getElementById('memoModalBackdrop');
+        if (!backdrop.classList.contains('open')) return;
+        backdrop.classList.remove('open');
+        restoreFocusedElement();
+      }
+
+      // Event Listeners
+      setupStarPicker(document.getElementById('addStarPicker'), document.getElementById('addStarClearBtn'));
+      setupStarPicker(document.getElementById('editStarPicker'), document.getElementById('editStarClearBtn'));
+      setupStarPicker(document.getElementById('watchedStarPicker'), document.getElementById('watchedStarClearBtn'));
+
+      document.getElementById('watchedSetTodayBtn').addEventListener('click', () => {
+        document.getElementById('watchedDateInput').value = getTodayDateStr();
+      });
+
+      document.getElementById('watchedClearDateBtn').addEventListener('click', () => {
+        document.getElementById('watchedDateInput').value = '';
+      });
+
+      document.getElementById('closeWatchedModalBtn').addEventListener('click', closeWatchedModal);
+      document.getElementById('cancelWatchedModalBtn').addEventListener('click', closeWatchedModal);
+      document.getElementById('watchedModalBackdrop').addEventListener('click', (e) => {
+        if (e.target === e.currentTarget) closeWatchedModal();
+      });
+
+      document.getElementById('watchedQuickForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (!ensureDataLoaded()) return;
+        const title = document.getElementById('watchedItemTitle').value.trim();
+        const type = document.getElementById('watchedItemType').value;
+        if (!title) return;
+
+        const rawDate = document.getElementById('watchedDateInput').value.trim();
+        const watchDate = isValidDateStr(rawDate) ? rawDate : '';
+        const rating = getPickerRating(document.getElementById('watchedStarPicker'));
+        const memo = document.getElementById('watchedMemoInput').value.trim();
+
+        const duplicate = records.some((r) => normalizeTitleKey(r.title) === normalizeTitleKey(title) && r.type === type);
+        if (duplicate) {
+          closeWatchedModal();
+          showToast('이미 목록에 등록된 작품입니다.');
+          return;
+        }
+
+        records.unshift({
+          id: generateId(),
+          title,
+          type,
+          watchPeriod: '',
+          watchDate,
+          rating,
+          status: '시청 완료',
+          memo,
+          createdAt: Date.now()
+        });
+
+        if (watchDate) {
+          const [y, m] = watchDate.split('-').map(Number);
+          calendarYear = y;
+          calendarMonth = m - 1;
+          selectedDate = watchDate;
+        }
+
+        closeWatchedModal();
+        commitToGitHub(`"${title}" 시청 완료 등록`);
+      });
+
+      // 추천 탭 & 액션 버튼 이벤트
+      document.querySelectorAll('.rec-mode-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          recMode = btn.dataset.recMode;
+          document.querySelectorAll('.rec-mode-btn').forEach((b) => b.classList.toggle('active', b === btn));
+          renderRecommendations();
+        });
+      });
+
+      document.getElementById('recTypeTabs').addEventListener('click', (e) => {
+        const btn = e.target.closest('.tab-btn');
+        if (!btn) return;
+        recTypeFilter = btn.dataset.recType;
+        recMoodFilter = '전체';
+        document.querySelectorAll('#recTypeTabs .tab-btn').forEach((b) => b.classList.toggle('active', b === btn));
+        renderRecommendations();
+      });
+
+      document.getElementById('tasteSummaryBar').addEventListener('click', (e) => {
+        const chip = e.target.closest('[data-mood-filter]');
+        if (!chip) return;
+        recMoodFilter = chip.dataset.moodFilter;
+        renderRecommendations();
+      });
+
+      document.getElementById('rerollDailyBtn').addEventListener('click', () => {
+        dailyRerollSeed += 1;
+        renderRecommendations();
+        showToast('오늘의 새로운 추천 10개를 다시 뽑았습니다.');
+      });
+
+      document.getElementById('resetDismissedBtn').addEventListener('click', () => {
+        safeRemoveStorage(DISMISSED_KEY);
+        renderRecommendations();
+        showToast('제외했던 추천 목록을 복원했습니다.');
+      });
+
+      document.getElementById('addRecordForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (!isAdmin || !ensureDataLoaded()) return;
+        const rawTitle = document.getElementById('titleInput').value;
+        const titles = rawTitle.split('/').map((t) => t.trim()).filter(Boolean);
+        if (titles.length === 0) {
+          showToast('작품 제목을 입력해주세요.');
+          return;
+        }
+
+        const type = document.getElementById('typeInput').value;
+        const status = document.getElementById('statusInput').value;
+        const rating = getPickerRating(document.getElementById('addStarPicker'));
+        const rawDate = document.getElementById('dateInput').value.trim();
+        const watchDate = isValidDateStr(rawDate) ? rawDate : '';
+
+        let addedCount = 0;
+        let skippedCount = 0;
+        const now = Date.now();
+
+        const genre = type === '영화' ? (document.getElementById('genreInput')?.value || '') : '';
+        titles.forEach((title, idx) => {
+          const duplicate = records.some((r) => normalizeTitleKey(r.title) === normalizeTitleKey(title) && r.type === type);
+          if (duplicate) {
+            skippedCount++;
+            return;
+          }
+          records.unshift({
+            id: generateId() + '_' + idx,
+            title,
+            type,
+            ...(genre ? { genre } : {}),
+            watchPeriod: '',
+            watchDate,
+            rating,
+            status,
+            memo: '',
+            createdAt: now + idx
+          });
+          addedCount++;
+        });
+
+        if (addedCount === 0) {
+          renderAll();
+          showToast('이미 동일한 종류로 등록된 작품입니다.');
+          return;
+        }
+
+        document.getElementById('titleInput').value = '';
+        document.getElementById('dateInput').value = '';
+
+        if (skippedCount > 0) {
+          showToast(`${addedCount}개 등록 (중복 ${skippedCount}개 제외)`);
+        } else {
+          showToast(`${addedCount}개 작품이 등록되었습니다.`);
+        }
+        commitToGitHub(`${addedCount}개 작품 등록`);
+      });
+
+      document.getElementById('typeTabs').addEventListener('click', (e) => {
+        const btn = e.target.closest('.tab-btn');
+        if (!btn) return;
+        selectedType = btn.dataset.type;
+        selectedMovieGenre = '전체';
+        currentPage = 1;
+        document.querySelectorAll('#typeTabs .tab-btn').forEach((b) => b.classList.toggle('active', b === btn));
+        const genreBar = document.getElementById('movieGenreTabs');
+        if (genreBar) {
+          genreBar.hidden = (selectedType !== '영화');
+          genreBar.querySelectorAll('.tab-btn').forEach((b) => b.classList.toggle('active', b.dataset.movieGenre === '전체'));
+        }
+        renderRecordList();
+      });
+
+      document.getElementById('movieGenreTabs')?.addEventListener('click', (e) => {
+        const btn = e.target.closest('.tab-btn');
+        if (!btn) return;
+        selectedMovieGenre = btn.dataset.movieGenre;
+        currentPage = 1;
+        document.querySelectorAll('#movieGenreTabs .tab-btn').forEach((b) => b.classList.toggle('active', b === btn));
+        renderRecordList();
+      });
+
+      ['searchInput', 'statusFilter', 'ratingFilter', 'sortSelect'].forEach((id) => {
+        const el = document.getElementById(id);
+        el.addEventListener(id === 'searchInput' ? 'input' : 'change', () => {
+          currentPage = 1;
+          renderRecordList();
+        });
+      });
+
+      document.getElementById('resetFilterBtn')?.addEventListener('click', () => {
+        selectedType = '전체';
+        selectedMovieGenre = '전체';
+        currentPage = 1;
+        const genreBar = document.getElementById('movieGenreTabs');
+        if (genreBar) genreBar.hidden = true;
+        document.getElementById('searchInput').value = '';
+        document.getElementById('statusFilter').value = '전체';
+        document.getElementById('ratingFilter').value = '전체';
+        document.getElementById('sortSelect').value = 'dateDesc';
+        document.querySelectorAll('#typeTabs .tab-btn').forEach((b) => b.classList.toggle('active', b.dataset.type === '전체'));
+        renderRecordList();
+      });
+
+      document.addEventListener('click', (e) => {
+        if (e.target.closest('#retryLoadBtn')) {
+          loadRecords();
+          return;
+        }
+        if (e.target.closest('#retrySyncBtn')) {
+          commitToGitHub('다시 저장');
+          return;
+        }
+        if (e.target.closest('#revertSyncBtn')) {
+          records = JSON.parse(JSON.stringify(lastSavedRecords));
+          setSyncStatus('idle');
+          renderAll();
+          showToast('저장되지 않은 변경 사항을 취소했습니다.');
+          return;
+        }
+        const recWatchedBtn = e.target.closest('.rec-watched-btn');
+        if (recWatchedBtn) {
+          openWatchedModal(recWatchedBtn.dataset.recTitle, recWatchedBtn.dataset.recType);
+          return;
+        }
+        const recPlanBtn = e.target.closest('.rec-plan-btn');
+        if (recPlanBtn) {
+          const title = recPlanBtn.dataset.recTitle;
+          const type = recPlanBtn.dataset.recType;
+          if (!ensureDataLoaded()) return;
+          const duplicate = records.some((r) => normalizeTitleKey(r.title) === normalizeTitleKey(title) && r.type === type);
+          if (duplicate) {
+            showToast('이미 목록에 등록된 작품입니다.');
+            return;
+          }
+          records.unshift({
+            id: generateId(),
+            title,
+            type,
+            watchPeriod: '',
+            watchDate: '',
+            rating: null,
+            status: '시청 예정',
+            memo: '',
+            createdAt: Date.now()
+          });
+          commitToGitHub(`"${title}" 시청 예정 추가`);
+          return;
+        }
+        const recDismissBtn = e.target.closest('.rec-dismiss-btn');
+        if (recDismissBtn) {
+          const set = getDismissedSet();
+          set.add(recDismissBtn.dataset.recKey);
+          saveDismissedSet(set);
+          renderRecommendations();
+          showToast('추천 목록에서 제외했습니다.');
+          return;
+        }
+        const inlineStarBtn = e.target.closest('.inline-star-btn');
+        if (inlineStarBtn) {
+          if (!isAdmin) return;
+          const id = inlineStarBtn.dataset.id;
+          const value = Number(inlineStarBtn.dataset.value);
+          const target = records.find((r) => r.id === id);
+          if (!target || target.rating || !Number.isInteger(value) || value < 1 || value > 5) return;
+          target.rating = value;
+          showToast(`"${target.title}" ★${value}점 저장 중...`);
+          commitToGitHub(`"${target.title}" 별점 ${value}점 등록`);
+          return;
+        }
+        const memoBtn = e.target.closest('.memo-btn');
+        if (memoBtn) {
+          openMemoModal(memoBtn.dataset.id);
+          return;
+        }
+        const editBtn = e.target.closest('.edit-btn');
+        if (editBtn) {
+          if (!isAdmin) return;
+          openEditModal(editBtn.dataset.id);
+          return;
+        }
+        const delBtn = e.target.closest('.delete-btn');
+        if (delBtn) {
+          if (!isAdmin) return;
+          const id = delBtn.dataset.id;
+          const target = records.find((r) => r.id === id);
+          if (!target) return;
+          if (!window.confirm(`'${target.title}' 작품을 삭제할까요?\n삭제 후에는 다시 등록해야 합니다.`)) return;
+          records = records.filter((r) => r.id !== id);
+          commitToGitHub(`"${target.title}" 삭제`);
+          return;
+        }
+        const calDayBtn = e.target.closest('.cal-day[data-date]');
+        if (calDayBtn) {
+          selectedDate = calDayBtn.dataset.date;
+          renderCalendar();
+        }
+      });
+
+      document.addEventListener('mouseover', (e) => {
+        const starBtn = e.target.closest('.inline-star-btn');
+        if (!starBtn) return;
+        const picker = starBtn.closest('.inline-star-picker');
+        if (!picker) return;
+        const val = Number(starBtn.dataset.value);
+        picker.querySelectorAll('.inline-star-btn').forEach((btn) => {
+          btn.classList.toggle('preview', Number(btn.dataset.value) <= val);
+        });
+      });
+
+      document.addEventListener('mouseout', (e) => {
+        const starBtn = e.target.closest('.inline-star-btn');
+        if (!starBtn) return;
+        const picker = starBtn.closest('.inline-star-picker');
+        if (!picker) return;
+        if (e.relatedTarget && picker.contains(e.relatedTarget)) return;
+        picker.querySelectorAll('.inline-star-btn').forEach((btn) => btn.classList.remove('preview'));
+      });
+
+      document.getElementById('recordPagination')?.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-page]');
+        if (!btn || btn.disabled) return;
+        currentPage = Number(btn.dataset.page);
+        renderRecordList();
+        document.getElementById('recordList')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+
+      document.getElementById('prevMonthBtn').addEventListener('click', () => {
+        calendarMonth--;
+        if (calendarMonth < 0) {
+          calendarMonth = 11;
+          calendarYear--;
+        }
+        renderCalendar();
+      });
+
+      document.getElementById('todayMonthBtn').addEventListener('click', () => {
+        const now = new Date();
+        calendarYear = now.getFullYear();
+        calendarMonth = now.getMonth();
+        selectedDate = getTodayDateStr();
+        renderCalendar();
+      });
+
+      document.getElementById('nextMonthBtn').addEventListener('click', () => {
+        calendarMonth++;
+        if (calendarMonth > 11) {
+          calendarMonth = 0;
+          calendarYear++;
+        }
+        renderCalendar();
+      });
+
+      document.getElementById('closeEditModalBtn').addEventListener('click', closeEditModal);
+      document.getElementById('editModalBackdrop').addEventListener('click', (e) => {
+        if (e.target === e.currentTarget) closeEditModal();
+      });
+      document.getElementById('closeMemoModalBtn').addEventListener('click', closeMemoModal);
+      document.getElementById('memoModalBackdrop').addEventListener('click', (e) => {
+        if (e.target === e.currentTarget) closeMemoModal();
+      });
+
+      // Esc 키로 열려 있는 모달 닫기
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          closeWatchedModal();
+          closeEditModal();
+          closeMemoModal();
+          closeAdminModal();
+        }
+      });
+
+      document.getElementById('clearMemoBtn').addEventListener('click', () => {
+        document.getElementById('memoTextarea').value = '';
+      });
+      document.getElementById('memoEditForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (!isAdmin) return;
+        const id = document.getElementById('memoIdInput').value;
+        const idx = records.findIndex((r) => r.id === id);
+        if (idx === -1) return;
+        const memo = document.getElementById('memoTextarea').value.trim();
+        records[idx] = {
+          ...records[idx],
+          memo
+        };
+        closeMemoModal();
+        commitToGitHub(`"${records[idx].title}" 메모 저장`);
+      });
+      document.getElementById('clearEditDateBtn').addEventListener('click', () => {
+        document.getElementById('editDateInput').value = '';
+      });
+
+      document.getElementById('editRecordForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (!isAdmin) return;
+        const id = document.getElementById('editIdInput').value;
+        const idx = records.findIndex((r) => r.id === id);
+        if (idx === -1) return;
+
+        const title = document.getElementById('editTitleInput').value.trim();
+        if (!title) {
+          showToast('작품 제목을 입력해주세요.');
+          return;
+        }
+        const type = document.getElementById('editTypeInput').value;
+        const status = document.getElementById('editStatusInput').value;
+        const rating = getPickerRating(document.getElementById('editStarPicker'));
+        const rawDate = document.getElementById('editDateInput').value.trim();
+        const watchDate = isValidDateStr(rawDate) ? rawDate : '';
+        const watchPeriod = records[idx].watchPeriod || '';
+
+        const duplicate = records.some((r, i) => i !== idx && normalizeTitleKey(r.title) === normalizeTitleKey(title) && r.type === type);
+        if (duplicate) {
+          showToast('이미 동일한 종류로 등록된 작품입니다.');
+          return;
+        }
+
+        const nextRecord = {
+          ...records[idx],
+          title,
+          type,
+          status,
+          rating,
+          watchPeriod,
+          watchDate
+        };
+        if (type !== '영화') delete nextRecord.genre;
+        records[idx] = nextRecord;
+
+        closeEditModal();
+        commitToGitHub('작품 기록 수정');
+      });
+
+      // JSON Export / Import
+      document.getElementById('exportJsonBtn').addEventListener('click', () => {
+        if (records.length === 0) {
+          showToast('내보낼 시청 기록이 없습니다.');
+          return;
+        }
+        const blob = new Blob([JSON.stringify(records, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `viewing_log_backup_${getTodayDateStr()}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast('JSON 백업 파일을 다운로드했습니다.');
+      });
+
+      document.getElementById('importJsonBtn').addEventListener('click', () => {
+        document.getElementById('importFileInput').click();
+      });
+
+      document.getElementById('importFileInput').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        if (!isAdmin || !ensureDataLoaded()) {
+          e.target.value = '';
+          return;
+        }
+        const reader = new FileReader();
+        reader.onerror = () => showToast('파일을 읽지 못했습니다.');
+        reader.onload = () => {
+          // 파일을 읽는 사이에 로그아웃했거나 기록을 다시 불러온 경우 반영하지 않는다.
+          if (!isAdmin || !ensureDataLoaded()) return;
+          try {
+            const parsed = JSON.parse(String(reader.result));
+            const list = Array.isArray(parsed)
+              ? parsed
+              : (parsed && Array.isArray(parsed.records) ? parsed.records : null);
+            if (!list) throw new Error('Invalid format');
+            let added = 0;
+            list.forEach((raw, idx) => {
+              const norm = normalizeRecord(raw, idx);
+              if (!norm) return;
+              const exists = records.some((r) => normalizeTitleKey(r.title) === normalizeTitleKey(norm.title) && r.type === norm.type);
+              if (!exists) {
+                if (records.some((r) => r.id === norm.id)) norm.id = generateId() + '_' + idx;
+                records.push(norm);
+                added++;
+              }
+            });
+            if (added === 0) {
+              renderAll();
+              showToast('추가할 새 기록이 없습니다.');
+              return;
+            }
+            showToast(`가져오기 완료: ${added}개 작품이 추가되었습니다.`);
+            commitToGitHub(`가져오기 ${added}개`);
+          } catch (err) {
+            showToast('올바른 JSON 파일이 아닙니다.');
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+
+      // ---------- 관리자 모드 ----------
+      function openAdminModal() {
+        rememberFocusedElement();
+        document.getElementById('adminError').textContent = '';
+        document.getElementById('tokenInput').value = '';
+        document.getElementById('adminConnectedState').hidden = !isAdmin;
+        document.getElementById('logoutBtnModal').hidden = !isAdmin;
+        document.getElementById('adminModalBackdrop').classList.add('open');
+        if (!isAdmin) {
+          setTimeout(() => document.getElementById('tokenInput').focus(), 40);
+        }
+      }
+
+      function closeAdminModal() {
+        const backdrop = document.getElementById('adminModalBackdrop');
+        if (!backdrop.classList.contains('open')) return;
+        backdrop.classList.remove('open');
+        document.getElementById('tokenInput').value = '';
+        document.getElementById('adminError').textContent = '';
+        restoreFocusedElement();
+      }
+
+      async function validateToken(token) {
+        let res;
+        try {
+          res = await fetch(`${API_BASE}?t=${Date.now()}`, {
+            headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json' },
+            cache: 'no-store'
+          });
+        } catch (e) {
+          const netErr = new Error('네트워크 오류로 GitHub에 연결하지 못했습니다.');
+          netErr.status = 0;
+          throw netErr;
+        }
+        if (!res.ok) {
+          const messages = {
+            401: '토큰이 올바르지 않거나 만료되었습니다.',
+            403: '토큰 권한이 부족합니다. Contents 읽기/쓰기 권한을 확인해주세요.',
+            404: '저장소를 찾을 수 없습니다. 토큰이 Tokyo-Flash/viewing-log에 접근할 수 있는지 확인해주세요.'
+          };
+          const err = new Error(messages[res.status] || `GitHub 응답 오류 (${res.status})`);
+          err.status = res.status;
+          throw err;
+        }
+        const data = await res.json();
+        if (!data || !data.permissions || data.permissions.push === false) {
+          const err = new Error('이 토큰에는 viewing-log 저장소 쓰기(push) 권한이 없습니다.');
+          err.status = 403;
+          throw err;
+        }
+        return data;
+      }
+
+      function logout() {
+        if (syncing) {
+          showToast('동기화 중입니다. 완료 후 로그아웃해 주세요.');
+          return;
+        }
+        safeRemoveStorage(TOKEN_KEY);
+        adminToken = '';
+        isAdmin = false;
+        fileSha = null;
+        closeAdminModal();
+        updateAdminUi();
+        setSyncStatus('idle');
+        showToast('관리자 모드에서 로그아웃했습니다. 읽기 전용으로 전환됩니다.');
+        loadRecords();
+      }
+
+      document.getElementById('adminBtn').addEventListener('click', openAdminModal);
+      document.getElementById('closeAdminModalBtn').addEventListener('click', closeAdminModal);
+      document.getElementById('adminModalBackdrop').addEventListener('click', (e) => {
+        if (e.target === e.currentTarget) closeAdminModal();
+      });
+      document.getElementById('logoutBtn').addEventListener('click', logout);
+      document.getElementById('logoutBtnModal').addEventListener('click', logout);
+
+      document.getElementById('adminTokenForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const input = document.getElementById('tokenInput');
+        const errorEl = document.getElementById('adminError');
+        const submitBtn = document.getElementById('adminConnectBtn');
+        const value = input.value.trim();
+        if (!value) {
+          errorEl.textContent = '관리자 비밀번호를 입력해주세요.';
+          return;
+        }
+        errorEl.textContent = '';
+        submitBtn.disabled = true;
+        submitBtn.textContent = '확인 중...';
+        try {
+          const token = (value.indexOf('github_pat_') === 0 || value.indexOf('ghp_') === 0)
+            ? value
+            : await decryptAdminBox(value);
+          await validateToken(token);
+          adminToken = token;
+          const persisted = safeSetStorage(TOKEN_KEY, token);
+          isAdmin = true;
+          fileSha = null;
+          input.value = '';
+          closeAdminModal();
+          updateAdminUi();
+          await loadRecords();
+          showToast(persisted
+            ? '관리자 모드로 연결되었습니다.'
+            : '관리자 모드로 연결되었습니다. (이 브라우저에 저장되지 않아 새로고침 시 다시 로그인해야 합니다)');
+        } catch (err) {
+          errorEl.textContent = err && err.message ? err.message : '잠금을 해제하지 못했습니다.';
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.textContent = '잠금 해제';
+        }
+      });
+
+      async function initAdmin() {
+        const saved = safeGetStorage(TOKEN_KEY);
+        if (!saved) {
+          isAdmin = false;
+          updateAdminUi();
+          await loadRecords();
+          return;
+        }
+        adminToken = saved;
+        try {
+          await validateToken(saved);
+          isAdmin = true;
+        } catch (err) {
+          const status = err && err.status;
+          if (status === 401 || status === 403 || status === 404) {
+            safeRemoveStorage(TOKEN_KEY);
+            adminToken = '';
+            isAdmin = false;
+            showToast('저장된 관리자 토큰이 만료되었거나 권한이 없습니다. 다시 연결해주세요.');
+          } else {
+            isAdmin = true;
+          }
+        }
+        updateAdminUi();
+        await loadRecords();
+      }
+
+      initAdmin();
+    })();
+  </script>
+
+<div aria-label="버전 3.6.4" style="position:fixed;right:10px;bottom:10px;z-index:9999;padding:2px 8px;border:1px solid #e4e1da;border-radius:999px;background:#fff;color:#6e6c66;font:11px/1.5 -apple-system,BlinkMacSystemFont,sans-serif;pointer-events:none">v3.6.4</div>
+</body>
+</html>
