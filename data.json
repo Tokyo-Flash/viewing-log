@@ -704,18 +704,6 @@
     "createdAt": 1796828654459
   },
   {
-    "id": "movie_20210313_063",
-    "title": "캐리비안의 해적: 낯선 조류",
-    "type": "영화",
-    "genre": "SF·판타지",
-    "watchPeriod": "",
-    "watchDate": "2021-03-13",
-    "rating": 4,
-    "status": "시청 완료",
-    "memo": "",
-    "createdAt": 1796828654461
-  },
-  {
     "id": "movie_20210508_065",
     "title": "나우 유 씨 미 2",
     "type": "영화",
