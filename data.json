@@ -680,18 +680,6 @@
     "createdAt": 1796828654449
   },
   {
-    "id": "movie_20190629_052",
-    "title": "미션 임파서블: 폴아웃",
-    "type": "영화",
-    "genre": "액션",
-    "watchPeriod": "",
-    "watchDate": "2019-06-29",
-    "rating": 4,
-    "status": "시청 완료",
-    "memo": "",
-    "createdAt": 1796828654450
-  },
-  {
     "id": "movie_20190810_053",
     "title": "스타워즈: 제국의 역습",
     "type": "영화",
