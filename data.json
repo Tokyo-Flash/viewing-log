@@ -332,18 +332,6 @@
     "createdAt": 1796828654402
   },
   {
-    "id": "movie_20140610_005",
-    "title": "혹성탈출: 진화의 시작",
-    "type": "영화",
-    "genre": "SF·판타지",
-    "watchPeriod": "",
-    "watchDate": "2014-06-10",
-    "rating": 4,
-    "status": "시청 완료",
-    "memo": "",
-    "createdAt": 1796828654403
-  },
-  {
     "id": "movie_20151008_007",
     "title": "마션",
     "type": "영화",
