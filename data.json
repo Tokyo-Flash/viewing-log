@@ -716,18 +716,6 @@
     "createdAt": 1796828654453
   },
   {
-    "id": "movie_20200215_056",
-    "title": "캐리비안의 해적: 망자의 함",
-    "type": "영화",
-    "genre": "SF·판타지",
-    "watchPeriod": "",
-    "watchDate": "2020-02-15",
-    "rating": 4,
-    "status": "시청 완료",
-    "memo": "",
-    "createdAt": 1796828654454
-  },
-  {
     "id": "movie_20200411_058",
     "title": "고질라",
     "type": "영화",
