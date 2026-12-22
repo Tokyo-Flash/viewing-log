@@ -440,18 +440,6 @@
     "createdAt": 1796828654422
   },
   {
-    "id": "movie_20171225_025",
-    "title": "어벤져스: 인피니티 워",
-    "type": "영화",
-    "genre": "액션",
-    "watchPeriod": "",
-    "watchDate": "2017-12-25",
-    "rating": 3,
-    "status": "시청 완료",
-    "memo": "",
-    "createdAt": 1796828654423
-  },
-  {
     "id": "movie_20171227_026",
     "title": "스파이더맨",
     "type": "영화",
