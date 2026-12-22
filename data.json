@@ -668,18 +668,6 @@
     "createdAt": 1796828654438
   },
   {
-    "id": "movie_20180718_041",
-    "title": "포레스트 검프",
-    "type": "영화",
-    "genre": "드라마",
-    "watchPeriod": "",
-    "watchDate": "2018-07-18",
-    "rating": 3,
-    "status": "시청 완료",
-    "memo": "",
-    "createdAt": 1796828654439
-  },
-  {
     "id": "movie_20181031_042",
     "title": "보헤미안 랩소디",
     "type": "영화",
