@@ -716,18 +716,6 @@
     "createdAt": 1796828654443
   },
   {
-    "id": "movie_20190518_046",
-    "title": "캐리비안의 해적: 블랙 펄의 저주",
-    "type": "영화",
-    "genre": "SF·판타지",
-    "watchPeriod": "",
-    "watchDate": "2019-05-18",
-    "rating": 3,
-    "status": "시청 완료",
-    "memo": "",
-    "createdAt": 1796828654444
-  },
-  {
     "id": "movie_20190620_047",
     "title": "미션 임파서블",
     "type": "영화",
