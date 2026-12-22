@@ -584,18 +584,6 @@
     "createdAt": 1796828654430
   },
   {
-    "id": "movie_20180315_033",
-    "title": "해리 포터와 아즈카반의 죄수",
-    "type": "영화",
-    "genre": "SF·판타지",
-    "watchPeriod": "",
-    "watchDate": "2018-03-15",
-    "rating": 3,
-    "status": "시청 완료",
-    "memo": "",
-    "createdAt": 1796828654431
-  },
-  {
     "id": "movie_20180415_040",
     "title": "투모로우",
     "type": "영화",
