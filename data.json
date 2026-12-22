@@ -440,18 +440,6 @@
     "createdAt": 1796828654412
   },
   {
-    "id": "movie_20171207_017",
-    "title": "엑스맨 탄생: 울버린",
-    "type": "영화",
-    "genre": "액션",
-    "watchPeriod": "",
-    "watchDate": "2017-12-07",
-    "rating": 4,
-    "status": "시청 완료",
-    "memo": "",
-    "createdAt": 1796828654415
-  },
-  {
     "id": "movie_20171219_023",
     "title": "어벤져스",
     "type": "영화",
