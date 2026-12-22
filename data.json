@@ -656,30 +656,6 @@
     "createdAt": 1796828654447
   },
   {
-    "id": "movie_20190626_050",
-    "title": "미션 임파서블: 고스트 프로토콜",
-    "type": "영화",
-    "genre": "액션",
-    "watchPeriod": "",
-    "watchDate": "2019-06-26",
-    "rating": 4,
-    "status": "시청 완료",
-    "memo": "",
-    "createdAt": 1796828654448
-  },
-  {
-    "id": "movie_20190628_051",
-    "title": "미션 임파서블: 로그네이션",
-    "type": "영화",
-    "genre": "액션",
-    "watchPeriod": "",
-    "watchDate": "2019-06-28",
-    "rating": 4,
-    "status": "시청 완료",
-    "memo": "",
-    "createdAt": 1796828654449
-  },
-  {
     "id": "movie_20190810_053",
     "title": "스타워즈: 제국의 역습",
     "type": "영화",
