@@ -968,18 +968,6 @@
     "createdAt": 1796828654463
   },
   {
-    "id": "movie_20210511_066",
-    "title": "나우 유 씨 미 3",
-    "type": "영화",
-    "genre": "스릴러·범죄",
-    "watchPeriod": "",
-    "watchDate": "2021-05-11",
-    "rating": 3,
-    "status": "시청 완료",
-    "memo": "",
-    "createdAt": 1796828654464
-  },
-  {
     "id": "movie_20211110_067",
     "title": "라이언 일병 구하기",
     "type": "영화",
