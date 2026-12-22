@@ -620,30 +620,6 @@
     "createdAt": 1796828654433
   },
   {
-    "id": "movie_20180322_036",
-    "title": "해리 포터와 혼혈 왕자",
-    "type": "영화",
-    "genre": "SF·판타지",
-    "watchPeriod": "",
-    "watchDate": "2018-03-22",
-    "rating": 3,
-    "status": "시청 완료",
-    "memo": "",
-    "createdAt": 1796828654434
-  },
-  {
-    "id": "movie_20180325_037",
-    "title": "해리 포터와 죽음의 성물 1",
-    "type": "영화",
-    "genre": "SF·판타지",
-    "watchPeriod": "",
-    "watchDate": "2018-03-25",
-    "rating": 3,
-    "status": "시청 완료",
-    "memo": "",
-    "createdAt": 1796828654435
-  },
-  {
     "id": "movie_20180415_040",
     "title": "투모로우",
     "type": "영화",
