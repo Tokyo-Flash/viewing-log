@@ -115,7 +115,7 @@
     "type": "애니메이션",
     "watchPeriod": "2025",
     "watchDate": "",
-    "rating": 2,
+    "rating": 1,
     "status": "시청 완료",
     "memo": "",
     "createdAt": 1796811267253
@@ -148,7 +148,7 @@
     "type": "애니메이션",
     "watchPeriod": "2025",
     "watchDate": "",
-    "rating": 3,
+    "rating": 2,
     "status": "시청 완료",
     "memo": "",
     "createdAt": 1796811267283
@@ -225,7 +225,7 @@
     "type": "애니메이션",
     "watchPeriod": "2025",
     "watchDate": "",
-    "rating": 1,
+    "rating": 2,
     "status": "중도 하차",
     "memo": "",
     "createdAt": 1796811267353
@@ -1166,7 +1166,7 @@
     "genre": "액션",
     "watchPeriod": "",
     "watchDate": "2024-10-27",
-    "rating": 3,
+    "rating": 2,
     "status": "시청 완료",
     "memo": "",
     "createdAt": 1796828654480
