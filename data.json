@@ -536,18 +536,6 @@
     "createdAt": 1796828654428
   },
   {
-    "id": "movie_20180310_031",
-    "title": "해리 포터와 마법사의 돌",
-    "type": "영화",
-    "genre": "SF·판타지",
-    "watchPeriod": "",
-    "watchDate": "2018-03-10",
-    "rating": 4,
-    "status": "시청 완료",
-    "memo": "",
-    "createdAt": 1796828654429
-  },
-  {
     "id": "movie_20180415_040",
     "title": "투모로우",
     "type": "영화",
