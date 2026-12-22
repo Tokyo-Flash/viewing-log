@@ -824,18 +824,6 @@
     "createdAt": 1796828654451
   },
   {
-    "id": "movie_20190914_054",
-    "title": "300",
-    "type": "영화",
-    "genre": "액션",
-    "watchPeriod": "",
-    "watchDate": "2019-09-14",
-    "rating": 3,
-    "status": "시청 완료",
-    "memo": "",
-    "createdAt": 1796828654452
-  },
-  {
     "id": "movie_20191102_055",
     "title": "킹콩",
     "type": "영화",
