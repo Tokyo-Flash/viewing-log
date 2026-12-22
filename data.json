@@ -728,18 +728,6 @@
     "createdAt": 1796828654454
   },
   {
-    "id": "movie_20200218_057",
-    "title": "캐리비안의 해적: 세상의 끝에서",
-    "type": "영화",
-    "genre": "SF·판타지",
-    "watchPeriod": "",
-    "watchDate": "2020-02-18",
-    "rating": 4,
-    "status": "시청 완료",
-    "memo": "",
-    "createdAt": 1796828654455
-  },
-  {
     "id": "movie_20200411_058",
     "title": "고질라",
     "type": "영화",
