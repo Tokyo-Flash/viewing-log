@@ -632,30 +632,6 @@
     "createdAt": 1796828654445
   },
   {
-    "id": "movie_20190622_048",
-    "title": "미션 임파서블 2",
-    "type": "영화",
-    "genre": "액션",
-    "watchPeriod": "",
-    "watchDate": "2019-06-22",
-    "rating": 4,
-    "status": "시청 완료",
-    "memo": "",
-    "createdAt": 1796828654446
-  },
-  {
-    "id": "movie_20190623_049",
-    "title": "미션 임파서블 3",
-    "type": "영화",
-    "genre": "액션",
-    "watchPeriod": "",
-    "watchDate": "2019-06-23",
-    "rating": 4,
-    "status": "시청 완료",
-    "memo": "",
-    "createdAt": 1796828654447
-  },
-  {
     "id": "movie_20190810_053",
     "title": "스타워즈: 제국의 역습",
     "type": "영화",
