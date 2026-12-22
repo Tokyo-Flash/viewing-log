@@ -500,18 +500,6 @@
     "createdAt": 1796828654424
   },
   {
-    "id": "movie_20171229_027",
-    "title": "스파이더맨 2",
-    "type": "영화",
-    "genre": "액션",
-    "watchPeriod": "",
-    "watchDate": "2017-12-29",
-    "rating": 4,
-    "status": "시청 완료",
-    "memo": "",
-    "createdAt": 1796828654425
-  },
-  {
     "id": "movie_20180103_029",
     "title": "어메이징 스파이더맨",
     "type": "영화",
