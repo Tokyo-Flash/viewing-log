@@ -596,30 +596,6 @@
     "createdAt": 1796828654431
   },
   {
-    "id": "movie_20180317_034",
-    "title": "해리 포터와 불의 잔",
-    "type": "영화",
-    "genre": "SF·판타지",
-    "watchPeriod": "",
-    "watchDate": "2018-03-17",
-    "rating": 3,
-    "status": "시청 완료",
-    "memo": "",
-    "createdAt": 1796828654432
-  },
-  {
-    "id": "movie_20180320_035",
-    "title": "해리 포터와 불사조 기사단",
-    "type": "영화",
-    "genre": "SF·판타지",
-    "watchPeriod": "",
-    "watchDate": "2018-03-20",
-    "rating": 3,
-    "status": "시청 완료",
-    "memo": "",
-    "createdAt": 1796828654433
-  },
-  {
     "id": "movie_20180415_040",
     "title": "투모로우",
     "type": "영화",
