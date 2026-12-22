@@ -380,18 +380,6 @@
     "createdAt": 1796828654406
   },
   {
-    "id": "movie_20160614_009",
-    "title": "메이즈 러너: 스코치 트라이얼",
-    "type": "영화",
-    "genre": "SF·판타지",
-    "watchPeriod": "",
-    "watchDate": "2016-06-14",
-    "rating": 3,
-    "status": "시청 완료",
-    "memo": "",
-    "createdAt": 1796828654407
-  },
-  {
     "id": "movie_20170415_010",
     "title": "쇼생크 탈출",
     "type": "영화",
